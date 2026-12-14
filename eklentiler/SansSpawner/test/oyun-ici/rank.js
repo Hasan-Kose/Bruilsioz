@@ -20,16 +20,16 @@ async function openMenu(bot, p) {
   await H.sleep(1000);
   const p = new Vec3(0, -60, 2);
   // BLAZE: temel %30, silk +%5, sınır %85
-  let w = await openMenu(ali, p); let l = w ? loreOf(w.slots[13]) : '';
-  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /İpeksi Dokunuş › Kullanırsanız \+%5 eklenir\./.test(l) && /Şansınız %30,/.test(l), l);
+  let w = await openMenu(ali, p); let l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /Bonus › Kullanırsanız \+%5 eklenir\./.test(l) && /Kazanma olasılığı %30\./.test(l), l);
   if (w) ali.closeWindow(w);
 
   await H.cmdWait('lp user Ali permission set sansspawner.bonus.5 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali permission set sansspawner.bonus.12.5 true', /Set|ayarland/i, 8000);
   await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
+  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
   H.check('iki bonus yetkisinden en yükseği (+%12,5)', /Rütbeniz \+%12,5 ekliyor/.test(l), l);
-  H.check('toplam %42,5', /Şansınız %42,5,/.test(l));
+  H.check('toplam %42,5', /Kazanma olasılığı %42,5\./.test(l));
   if (w) ali.closeWindow(w);
 
   // Grup üzerinden + sınır
@@ -37,15 +37,15 @@ async function openMenu(bot, p) {
   await H.cmdWait('lp group vip permission set sansspawner.bonus.60 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali parent add vip', /vip/i, 8000);
   await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
+  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
   H.check('grup bonusu (+%60) geçerli', /Rütbeniz \+%60 ekliyor/.test(l), l);
-  H.check('toplam üst sınırda (%85)', /Şansınız %85, sınır %85\./.test(l));
+  H.check('toplam üst sınırda (%85)', /Kazanma olasılığı %85\./.test(l));
   if (w) ali.closeWindow(w);
 
   // false değerli yetki sayılmaz
   await H.cmdWait('lp group vip permission set sansspawner.bonus.60 false', /Set|ayarland/i, 8000);
   await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
+  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
   H.check('false yetki sayılmıyor (+%12,5\'e döndü)', /Rütbeniz \+%12,5 ekliyor/.test(l), l);
   if (w) ali.closeWindow(w);
 
@@ -53,16 +53,16 @@ async function openMenu(bot, p) {
   const CFG = path.join(process.env.SRV, 'plugins/SansSpawner/config.yml');
   fs.writeFileSync(CFG, fs.readFileSync(CFG, 'utf8').replace('cost-multipliers: {}', 'cost-multipliers:\n  test.cag.3: 1.5\n  test.cag.5: 2.5'));
   await H.cmdWait('sansspawner reload', /yenilendi/);
-  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
-  H.check('çarpan izni yokken bedel 25.000', /Bu deneme 25\.000 ⛃ akçe tutar\./.test(l), l);
+  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  H.check('çarpan izni yokken bedel 25.000', /Bir deneme 25\.000 ⛃ akçe\./.test(l), l);
   if (w) ali.closeWindow(w);
   await H.cmdWait('lp user Ali permission set test.cag.3 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali permission set test.cag.5 true', /Set|ayarland/i, 8000);
   await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
-  H.check('en yüksek çarpan (×2,5) → 62.500', /Bu deneme 62\.500 ⛃ akçe tutar\./.test(l), l);
+  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  H.check('en yüksek çarpan (×2,5) → 62.500', /Bir deneme 62\.500 ⛃ akçe\./.test(l), l);
   if (w) {
-    await ali.clickWindow(11, 0, 0).catch(() => {}); await H.sleep(800);
+    await ali.clickWindow(31, 0, 0).catch(() => {}); await H.sleep(800);
   }
   const bal = await H.cmdWait('balance Ali', /\$[\d,.]+/);
   H.check('çarpanlı bedel bakiyeden düştü (37.500 kaldı)', bal && /\$37,500/.test(bal), bal);

@@ -5,17 +5,22 @@ const H = require('./harness');
 const { Vec3 } = H;
 
 const CFG = path.join(process.env.SRV, 'plugins/SansSpawner/config.yml');
+const SPW = path.join(process.env.SRV, 'plugins/SansSpawner/spawners.yml');
+// Menü yuvaları (45 yuvalık düzen)
+const CONFIRM = 31, CANCEL = 40;
+const menuLore = w => w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
 const AUDIT = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
 
 const { text } = H;
 const nameOf = it => it ? text(it.customName) || it.name : null;
 const loreOf = it => { try { return (it.customLore || []).map(text).join(' | '); } catch { return ''; } };
 
-let cfgBase;
+let cfgBase, spwBase;
 async function cfg(edits) {
-  let c = cfgBase;
-  for (const [re, val] of edits) c = c.replace(re, val);
+  let c = cfgBase, sp = spwBase;
+  for (const [re, val] of edits) { c = c.replace(re, val); sp = sp.replace(re, val); }
   fs.writeFileSync(CFG, c);
+  fs.writeFileSync(SPW, sp);
   await H.cmdWait('sansspawner reload', /yenilendi/);
 }
 const zombieChance = v => [/(ZOMBIE:\n(?:.*\n)*?\s+chance: )[\d.]+/, `$1${v}`];
@@ -50,7 +55,7 @@ async function openMenu(bot, p, sneak = true) {
 
 async function confirm(bot, w) {
   const from = bot.chatLog.length;
-  await bot.clickWindow(11, 0, 0).catch(() => {});
+  await bot.clickWindow(CONFIRM, 0, 0).catch(() => {});
   await H.sleep(800);
   return bot.chatLog.slice(from).join(' || ');
 }
@@ -64,6 +69,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
 (async () => {
   await H.startServer();
   cfgBase = fs.readFileSync(CFG, 'utf8');
+  spwBase = fs.readFileSync(SPW, 'utf8');
   H.cmd('gamerule doMobSpawning false'); H.cmd('gamerule spawnerBlocksWork false'); H.cmd('time set day');
   H.cmd('fill -10 -60 -10 10 -55 10 minecraft:air');
   const ali = await H.joinBot('Ali');
@@ -87,16 +93,18 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   let w = await openMenu(ali, p);
   H.check('menü açılıyor', !!w);
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));
-  const infoLore = w ? loreOf(w.slots[13]) : '';
-  H.check('bilgi: bedel 5.000 ⛃ akçe', /Bu deneme 5\.000 ⛃ akçe tutar\./.test(infoLore), infoLore);
-  H.check('bilgi: İpeksi Dokunuş ipucu', /İpeksi Dokunuş › Kullanırsanız \+%10 eklenir\./.test(infoLore));
+  const infoLore = menuLore(w);
+  H.check('bilgi: bedel 5.000 ⛃ akçe', /Bir deneme 5\.000 ⛃ akçe\./.test(infoLore), infoLore);
+  H.check('bilgi: İpeksi Dokunuş ipucu', /Bonus › Kullanırsanız \+%10 eklenir\./.test(infoLore));
   H.check('bilgi: rütbe bonusu yok', /Rütbeniz ek şans vermiyor\./.test(infoLore));
-  H.check('bilgi: toplam şans %100', /Şansınız %100, sınır %100\./.test(infoLore));
-  H.check('onay düğmesi', w && /Onayla/.test(nameOf(w.slots[11])), w && nameOf(w.slots[11]));
+  H.check('bilgi: toplam şans %100', /Kazanma olasılığı %100\./.test(infoLore));
+  H.check('onay düğmesi', w && /Şansını Dene/.test(nameOf(w.slots[CONFIRM])), w && nameOf(w.slots[CONFIRM]));
+  H.check('vazgeç düğmesi alt ortada', w && /Vazgeç/.test(nameOf(w.slots[CANCEL])));
+  H.check('45 yuvalık menü', w && w.slots.length >= 45 && w.inventoryStart === 45, w && w.inventoryStart);
   let out = await confirm(ali, w);
   H.check('başarı mesajı', /yaver gitti/.test(out), out);
   // İkinci satır önek genişliğinde (82 px ≈ 20 boşluk) içeri alınır
-  H.check('ikinci satır önek kadar içeride', /\(✔\)\n {20}Bedel 5\.000 ⛃ akçe ödendi\./.test(out), JSON.stringify(out));
+  H.check('ikinci satır önek kadar içeride', /\(✔\)\n {21}Bedel 5\.000 ⛃ akçe ödendi\./.test(out), JSON.stringify(out));
   H.check('spawner kaldırıldı', await blockName(ali, p) === 'air');
   H.check('envantere 1 spawner geldi', countSpawners(ali) === 1, countSpawners(ali));
   const sp = ali.inventory.items().find(i => i.name === 'spawner');
@@ -147,8 +155,8 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   ali.stopDigging?.();
   H.check('doğal spawner kırılamadı', await blockName(ali, p) === 'spawner');
   H.check('kırma denemesi menüyü açtı', !!w);
-  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /Kazmanız \+%10 ekliyor/.test(loreOf(w.slots[13])), w && loreOf(w.slots[13]));
-  if (w) { await ali.clickWindow(15, 0, 0).catch(() => {}); await H.sleep(500); }
+  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /Kazmanız \+%10 ekliyor/.test(menuLore(w)), menuLore(w));
+  if (w) { await ali.clickWindow(CANCEL, 0, 0).catch(() => {}); await H.sleep(500); }
   H.check('Vazgeç sonrası blok yerinde', await blockName(ali, p) === 'spawner');
   H.check('Vazgeç parayı düşürmedi', await balance('Ali') === 95000);
 
@@ -263,7 +271,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   const wv = await openMenu(veli, p);
   H.check('iki oyuncu da menüyü açtı', !!wa && !!wv);
   const fa = ali.chatLog.length, fv = veli.chatLog.length;
-  await Promise.all([ali.clickWindow(11, 0, 0).catch(() => {}), veli.clickWindow(11, 0, 0).catch(() => {})]);
+  await Promise.all([ali.clickWindow(CONFIRM, 0, 0).catch(() => {}), veli.clickWindow(CONFIRM, 0, 0).catch(() => {})]);
   await H.sleep(1200);
   const both = ali.chatLog.slice(fa).join(' ') + ' ## ' + veli.chatLog.slice(fv).join(' ');
   const wins = (both.match(/yaver gitti/g) || []).length;
@@ -321,6 +329,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('yetkisiz mark reddedildi', await H.waitChat(ali, /yetkiniz yok/, 2000, fm));
 
   fs.writeFileSync(CFG, cfgBase);
+  fs.writeFileSync(SPW, spwBase);
   ali.quit(); veli.quit(); await H.sleep(500);
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);

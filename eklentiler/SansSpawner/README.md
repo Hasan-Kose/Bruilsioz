@@ -11,17 +11,18 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 ## Kurulum
 
 1. `dist/SansSpawner-1.0.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
-2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml` ve `messages.yml` oluşur.
+2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml`, `spawners.yml` ve `messages.yml` oluşur.
+   Eski sürümden geçişte `config.yml`'deki `spawners:` bölümü kendiliğinden `spawners.yml`'e taşınır.
 3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
 
 ## Nasıl çalışır
 
 | Durum | Davranış |
 | :--- | :--- |
-| Doğal spawner + **Shift + Sağ Tık** | Onay menüsü açılır (27 yuva: Onayla · bilgi · Vazgeç) |
+| Doğal spawner + **Shift + Sağ Tık** | 45 yuvalık onay menüsü açılır: bedel, temel şans, İpeksi Dokunuş, toplam şans, rütbe, başarısızlık, bakiye, animasyonlu şans göstergesi, Şansını Dene · Vazgeç |
 | Doğal spawner + Shift'siz sağ tık | Aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu (`hint-on-right-click`) |
 | Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
-| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere) |
+| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere); sunucuya GRAINLORD önekli duyuru, bildirim sesi ve 7 sn'lik animasyonlu sarı BossBar |
 | Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC) |
 | Bakiye yetersiz | Hiçbir şey çekilmez, eksik miktar yazılır |
 | Doğal spawner'ı kazmayla kırma | İptal edilir ve menü açılır (`natural-break-mode: NO_DROP` ile hiçbir şey düşmeden kırılır) |
@@ -174,7 +175,7 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 72/72: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 74/74: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
@@ -182,6 +183,8 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
+- `announce.js` — 21/21: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` ve bypass duyurulmuyor
+- `migrate.js` — 5/5: eski `config.yml`'deki `spawners:` bölümü `spawners.yml`'e fiyatlarıyla taşınıyor, ikinci açılışta tekrar taşınmıyor
 - `types.js` — 14/14: 60 türün hepsi uyarısız yüklenir; Creeper, Wither İskeleti, İnek, Aksolotl, Parched ve Camel Husk spawner'larında menü açılır ve alınır
 - `explode.js` — 3/3: patlamada doğal spawner yerinde kalır, oyuncu spawner'ı vanilla gibi yok olur, ayar kapanınca doğal spawner da yok olur
 - `rank.js` — 9/9: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı

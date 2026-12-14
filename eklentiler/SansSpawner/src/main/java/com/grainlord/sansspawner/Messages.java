@@ -24,7 +24,27 @@ public final class Messages {
     /** <indent>: önek genişliğinde boşluk; iki satırlık mesajın ikinci satırını hizalar. */
     private final TagResolver indent;
 
-    public Messages(JavaPlugin plugin) {
+    /** Mesaj anahtarı → ses olayı. Sonuç sesleri (başarı/başarısızlık) efektlerle ayrıca çalar. */
+    private static final java.util.Map<String, String> MESSAGE_SOUNDS = java.util.Map.ofEntries(
+            java.util.Map.entry("no-permission", "deny"), java.util.Map.entry("creative-denied", "deny"),
+            java.util.Map.entry("unsupported-type", "deny"), java.util.Map.entry("gone", "deny"),
+            java.util.Map.entry("too-far", "deny"), java.util.Map.entry("economy-missing", "deny"),
+            java.util.Map.entry("economy-error", "deny"), java.util.Map.entry("no-money", "no-money"),
+            java.util.Map.entry("egg-blocked", "deny"), java.util.Map.entry("not-owner", "deny"),
+            java.util.Map.entry("cooldown", "cooldown"), java.util.Map.entry("confirm-expired", "cooldown"),
+            java.util.Map.entry("busy", "warning"), java.util.Map.entry("break-blocked", "warning"),
+            java.util.Map.entry("break-no-drop", "warning"), java.util.Map.entry("terms-changed", "warning"),
+            java.util.Map.entry("cancelled", "menu-close"), java.util.Map.entry("silk-pickup", "pickup"),
+            java.util.Map.entry("info.not-spawner", "deny"), java.util.Map.entry("info.world-disabled", "warning"),
+            java.util.Map.entry("command.player-not-found", "deny"), java.util.Map.entry("command.invalid-mob", "deny"),
+            java.util.Map.entry("command.invalid-amount", "deny"), java.util.Map.entry("command.players-only", "deny"),
+            java.util.Map.entry("command.given", "pickup"), java.util.Map.entry("command.marked", "pickup"),
+            java.util.Map.entry("command.unmarked", "pickup"), java.util.Map.entry("command.reloaded", "pickup"));
+
+    private final Settings settings;
+
+    public Messages(JavaPlugin plugin, Settings settings) {
+        this.settings = settings;
         File file = new File(plugin.getDataFolder(), "messages.yml");
         if (!file.exists()) {
             plugin.saveResource("messages.yml", false);
@@ -66,6 +86,15 @@ public final class Messages {
     /** Önekli sohbet mesajı. */
     public void send(Audience to, String key, TagResolver... resolvers) {
         to.sendMessage(prefix.append(get(key, resolvers)));
+        String event = MESSAGE_SOUNDS.get(key);
+        if (event != null && to instanceof org.bukkit.entity.Player) {
+            settings.sound(event).play(to);
+        }
+    }
+
+    /** Önekli bileşen (sunucu geneli duyurular için). */
+    public Component prefixed(String key, TagResolver... resolvers) {
+        return prefix.append(get(key, resolvers));
     }
 
     /** Öneksiz sohbet satırı (bilgi blokları için). */

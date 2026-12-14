@@ -23,7 +23,7 @@ const { Vec3 } = H;
     H.check(`${mob}: menü açıldı`, !!w);
     if (!w) continue;
     const from = ali.chatLog.length;
-    await ali.clickWindow(11, 0, 0).catch(() => {});
+    await ali.clickWindow(31, 0, 0).catch(() => {});
     await H.sleep(900);
     const out = ali.chatLog.slice(from).join(' || ');
     H.check(`${mob}: satın alındı (OP bypass)`, /yaver gitti/.test(out), out);

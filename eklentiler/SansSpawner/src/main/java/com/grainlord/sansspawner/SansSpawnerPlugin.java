@@ -15,6 +15,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
     private SpawnerService service;
     private AuditLog audit;
     private Stats stats;
+    private WinAnnouncer bossBars;
 
     @Override
     public void onEnable() {
@@ -23,6 +24,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         service = new SpawnerService(this);
         audit = new AuditLog(getDataFolder().toPath(), getLogger());
         stats = new Stats(getDataFolder(), getLogger());
+        bossBars = new WinAnnouncer(this);
 
         getServer().getPluginManager().registerEvents(new SpawnerListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
@@ -48,6 +50,9 @@ public final class SansSpawnerPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (bossBars != null) {
+            bossBars.clearAll();
+        }
         if (stats != null) {
             stats.close();
         }
@@ -56,11 +61,42 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         }
     }
 
-    /** config.yml ve messages.yml'i yeniden okur. */
+    /** config.yml, spawners.yml ve messages.yml'i yeniden okur; açık BossBar'ları kaldırır. */
     public void reload() {
         reloadConfig();
-        settings = new Settings(getConfig(), getLogger());
-        messages = new Messages(this);
+        settings = new Settings(getConfig(), loadSpawners(), getLogger());
+        messages = new Messages(this, settings);
+        if (bossBars != null) {
+            bossBars.clearAll();
+        }
+    }
+
+    /**
+     * spawners.yml'i okur. Dosya yoksa: eski sürümlerin config.yml'indeki spawners bölümü varsa
+     * aynen taşınır (sunucunun kendi fiyatları korunur), yoksa varsayılan dosya yazılır.
+     */
+    private org.bukkit.configuration.ConfigurationSection loadSpawners() {
+        java.io.File file = new java.io.File(getDataFolder(), "spawners.yml");
+        if (!file.exists()) {
+            org.bukkit.configuration.ConfigurationSection old = getConfig().getConfigurationSection("spawners");
+            if (old != null && !old.getKeys(false).isEmpty()) {
+                org.bukkit.configuration.file.YamlConfiguration y = new org.bukkit.configuration.file.YamlConfiguration();
+                for (String k : old.getKeys(false)) {
+                    y.set(k, old.get(k));
+                }
+                try {
+                    y.save(file);
+                    getLogger().warning("config.yml içindeki spawners bölümü spawners.yml dosyasına taşındı ("
+                            + old.getKeys(false).size() + " tür). config.yml'deki eski bölümü silebilirsiniz; artık okunmuyor.");
+                } catch (java.io.IOException e) {
+                    getLogger().severe("spawners.yml yazılamadı: " + e.getMessage());
+                    return old;
+                }
+            } else {
+                saveResource("spawners.yml", false);
+            }
+        }
+        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
     }
 
     public Settings settings() {
@@ -73,6 +109,10 @@ public final class SansSpawnerPlugin extends JavaPlugin {
 
     public SpawnerService service() {
         return service;
+    }
+
+    public WinAnnouncer announcer() {
+        return bossBars;
     }
 
     public Stats stats() {

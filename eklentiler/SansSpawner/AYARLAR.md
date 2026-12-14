@@ -1,30 +1,40 @@
 # Şans Spawner · Ayarlar Rehberi
 
-Bu rehber `plugins/SansSpawner/config.yml` dosyasındaki her ayarı ve spawner türlerinin nasıl
-düzenleneceğini anlatır. Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez:
+Bu rehber eklentinin iki ayar dosyasını anlatır:
+
+- `plugins/SansSpawner/spawners.yml` — spawner türleri, bedeller, şanslar, duyuru (bölüm 1)
+- `plugins/SansSpawner/config.yml` — diğer bütün ayarlar (bölüm 2–11)
+
+Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez: Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez:
 
 ```
 /sansspawner reload
 ```
 
-Bu komut `config.yml` ve `messages.yml` dosyalarını yeniden okur. Hatalı bir değer varsa konsola
-`config.yml: ...` ile başlayan bir uyarı düşer ve o değer için varsayılan kullanılır.
+Bu komut `config.yml`, `spawners.yml` ve `messages.yml` dosyalarını yeniden okur, ekrandaki
+BossBar'ları kaldırır. Hatalı bir değer varsa konsola `config.yml: ...` ya da `spawners.yml: ...`
+ile başlayan bir uyarı düşer ve o değer için varsayılan kullanılır.
+
+> **Eski sürümden geçiş:** `spawners.yml` yoksa ve `config.yml` içinde eski `spawners:` bölümü
+> varsa, eklenti ilk açılışta bu bölümü olduğu gibi `spawners.yml`'e taşır; fiyatlarınız korunur.
+> Konsolda "spawners.yml dosyasına taşındı" notu çıkar. Sonra `config.yml`'deki eski bölümü
+> silebilirsiniz, artık okunmaz.
 
 ---
 
-## 1. Spawner türleri (`spawners`)
+## 1. Spawner türleri (`spawners.yml`)
 
-Hangi spawner'ın şansla alınabileceği, ne kadar tuttuğu ve şansı bu bölümde yazılır.
+Hangi spawner'ın şansla alınabileceği, ne kadar tuttuğu ve şansı bu dosyada yazılır.
 **Listede olmayan türdeki doğal spawner şansla alınamaz**; oyuncu "Creeper türü şansla alınamaz."
 mesajını görür.
 
 ```yaml
-spawners:
-  ZOMBIE:
-    display-name: "Zombi Spawnerı"
-    cost: 5000.0
-    chance: 65.0
-    silk-bonus: 10.0
+ZOMBIE:
+  display-name: "Zombi Spawnerı"
+  cost: 5000.0
+  chance: 65.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
 ```
 
 | Alan | Zorunlu | Açıklama |
@@ -34,6 +44,7 @@ spawners:
 | `cost` | Evet | Bir denemenin bedeli (akçe). Başarılı da başarısız da olsa ödenir. Eksik ya da negatifse tür atlanır. `0` yazılırsa deneme bedavadır. |
 | `chance` | Hayır | Temel başarı şansı (%), 0–100. Yazılmazsa 0 olur, yani hiç tutmaz. |
 | `silk-bonus` | Hayır | Elinde İpeksi Dokunuş'lu kazma olana eklenen şans (%). Yazılmazsa `bonuses.silk-touch.default-bonus` kullanılır. |
+| `broadcast-on-win` | Hayır | Bu tür kazanılınca sunucuya duyurulsun mu (sohbet + BossBar, bkz. bölüm 8). Yazılmazsa `true`. Hazır listede ucuz hayvan ve balıklarda `false`, düşman moblar ve 8.000 ⛃ üstü türlerde `true`. |
 
 ### Hazır gelen türler (60)
 
@@ -70,22 +81,19 @@ Fiyatlar başlangıç önerisidir. Oyuncuların harcamasını `/sansspawner stat
 
 ### Yeni tür eklemek
 
-Bölüme yeni bir anahtar eklemeniz yeterli. Örnekler:
+`spawners.yml`'e yeni bir anahtar eklemeniz yeterli. Örnekler:
 
 ```yaml
-  ENDERMAN:
-    display-name: "Enderman Spawnerı"
-    cost: 30000.0
-    chance: 25.0
-    silk-bonus: 5.0
-  WITCH:
-    display-name: "Cadı Spawnerı"
-    cost: 15000.0
-    chance: 40.0
-  CREEPER:
-    display-name: "<#55FF55>Creeper Spawnerı"
-    cost: 12000.0
-    chance: 45.0
+ENDERMAN:
+  display-name: "Enderman Spawnerı"
+  cost: 30000.0
+  chance: 25.0
+  silk-bonus: 5.0
+WITCH:
+  display-name: "Cadı Spawnerı"
+  cost: 15000.0
+  chance: 40.0
+  broadcast-on-win: false
 ```
 
 Sık kullanılan adlar: `ZOMBIE`, `HUSK`, `DROWNED`, `SKELETON`, `STRAY`, `SPIDER`, `CAVE_SPIDER`,
@@ -152,7 +160,7 @@ başarı oranını ve eriyen akçeyi gösterir.
 | `max-total-chance` | `85.0` | Bütün bonuslarla ulaşılabilecek en yüksek şans (%). |
 | `require-shift-right-click` | `true` | Menü yalnızca Shift + Sağ Tık ile açılır. `false` olursa normal sağ tık da açar. |
 | `hint-on-right-click` | `true` | Shift'siz sağ tıklayana aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu gösterilir. Bir oyuncuya en fazla 3 sn'de bir gider. |
-| `confirm-mode` | `GUI` | `GUI` 27 yuvalık onay menüsü açar. `CLICK_TWICE` menü açmaz: bilgi aksiyon çubuğunda görünür ve ikinci Shift + Sağ Tık onaylar. |
+| `confirm-mode` | `GUI` | `GUI` 45 yuvalık onay menüsü açar (bkz. bölüm 9). `CLICK_TWICE` menü açmaz: bilgi aksiyon çubuğunda görünür ve ikinci Shift + Sağ Tık onaylar. |
 | `confirm-seconds` | `5` | `CLICK_TWICE` modunda ikinci tık için süre (sn). |
 | `block-normal-break-on-natural` | `true` | Doğal spawner'ı ödeme yapmadan kazmayla kırmayı engeller. |
 | `natural-break-mode` | `CANCEL` | `CANCEL` kırmayı iptal eder. `NO_DROP` kırılmasına izin verir ama hiçbir şey düşmez (vanilla gibi). |
@@ -233,21 +241,108 @@ cost-multipliers:
 
 ## 7. Sesler (`sounds`)
 
-Minecraft ses adları (`entity.player.levelup` gibi). Bir sesi kapatmak için `""` yazın.
+Her ses `"ad"`, `"ad ses"` ya da `"ad ses perde"` biçiminde yazılır:
 
-| Anahtar | Ne zaman |
-| :--- | :--- |
-| `success`, `success-extra` | Başarılı denemede |
-| `fail`, `fail-extra` | Başarısız denemede |
-| `no-money` | Bakiye yetersizken |
-| `menu-open` | Menü açılınca, ya da `CLICK_TWICE` modunda ilk tıkta |
+```yaml
+sounds:
+  success: "entity.player.levelup 1.0 1.0"
+  hint: "block.note_block.pling 0.3 1.6"
+```
 
-## 8. İşlem kaydı (`audit-log`)
+- **Ad:** Minecraft ses anahtarı (`entity.player.levelup`). Bukkit adı da olur (`ENTITY_PLAYER_LEVELUP`).
+- **Ses:** 0 ve üstü; 1.0 normal yükseklik. **Perde:** 0.5–2.0; 1.0 normal.
+- Bir sesi kapatmak için `""` yazın. Yanlış yazılan ad konsola uyarı düşürür ve o ses çalmaz.
+
+Varsayılanlar sunucunun ses sözlüğündendir: aynı olay her yerde aynı sesi çalar, durum sembolüyle
+eşleşir.
+
+| Anahtar | Varsayılan | Ne zaman |
+| :--- | :--- | :--- |
+| `menu-open` | çan (`block.bell.use`) | Onay menüsü açılınca: geri alınamaz işlem uyarısı |
+| `menu-close` | düğme tıkı | Vazgeç |
+| `confirm-prompt` | pling | `CLICK_TWICE` modunda ilk tık |
+| `hint` | kısık pling | Shift'siz sağ tık ipucu |
+| `success`, `success-extra` | seviye atlama + totem | Kazanınca |
+| `fail`, `fail-extra` | örs kırılması + cam | Kaybedince |
+| `no-money` | köylü "hıh" | Bakiye yetersiz |
+| `deny` | köylü "hıh" | Yetki yok, uzak, desteklenmeyen tür, sahibi değil … (✘) |
+| `cooldown` | bas notası | Spawner dinleniyor, onay süresi doldu (⌛) |
+| `warning` | tiz çan | Kazma engeli, meşgul, bedel/şans değişti (⚠) |
+| `pickup` | tecrübe küresi | İpeksi Dokunuş ile geri alma, yönetici komutları (✔) |
+
+Kazanım duyurusunun sesi `announcements.broadcast.sound` altındadır (bölüm 8).
+
+## 8. Kazanım duyurusu ve BossBar (`announcements`)
+
+Bir oyuncu doğal spawner'ı şansla aldığında bütün sunucuya duyurulur. `sansspawner.bypass` ile
+alınanlar şans olmadığı için duyurulmaz. Tür bazında kapatmak için `spawners.yml`'de
+`broadcast-on-win: false` yazın.
+
+```yaml
+announcements:
+  broadcast:
+    enabled: true
+    sound: "block.note_block.pling 0.7 1.0"
+  bossbar:
+    enabled: true
+    scope: "GLOBAL"
+    duration-seconds: 7
+    color: "YELLOW"
+    overlay: "PROGRESS"
+    animate-progress: true
+    max-concurrent: 2
+```
+
+**Sohbet duyurusu** GRAINLORD sarı önekiyle başlar ve tek cümledir. En uzun ad ve türle de
+320 px'e sığsın diye ikinci satır önek hizasından devam eder:
+
+```
+ɢʀᴀɪɴʟᴏʀᴅ › Hasan, %35 şansla
+            Blaze Spawnerı kazandı. (✔)
+```
+
+| Ayar | Varsayılan | Açıklama |
+| :--- | :--- | :--- |
+| `broadcast.enabled` | `true` | Sohbet duyurusu açık mı. |
+| `broadcast.sound` | pling, 0.7 | Duyuru anında bütün çevrimiçi oyunculara çalan ses. `""` kapatır. |
+| `bossbar.enabled` | `true` | BossBar açık mı. |
+| `bossbar.scope` | `GLOBAL` | Kimler görür: `GLOBAL` bütün sunucu, `WORLD` kazananla aynı dünya, `PLAYER` yalnızca kazanan. |
+| `bossbar.duration-seconds` | `7` | Ekranda kalma süresi. |
+| `bossbar.color` | `YELLOW` | `YELLOW` (GRAINLORD sarısı), `GREEN`, `PURPLE`, `RED`, `BLUE`, `WHITE`, `PINK`. |
+| `bossbar.overlay` | `PROGRESS` | Çubuk biçimi: `PROGRESS` düz, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12`, `NOTCHED_20` bölmeli. |
+| `bossbar.animate-progress` | `true` | `true` iken çubuk 2 tick'te bir 1.0'dan 0.0'a akıcı biçimde azalır; `false` iken dolu kalır ve süre bitince kalkar. |
+| `bossbar.max-concurrent` | `2` | Aynı anda üst üste en fazla kaç çubuk. Aşılırsa en eski çubuk kaldırılır. |
+
+`/sansspawner reload` ve sunucu kapanışı açık bütün çubukları gizler ve zamanlayıcılarını
+durdurur; bellekte iz kalmaz. Metinler `messages.yml` → `announce.chat` ve `announce.bossbar`
+anahtarlarındadır; `<player>`, `<mob>`, `<chance>`, `<cost>` kullanılabilir.
+
+## 9. Onay menüsü
+
+45 yuvalık menü sunucu menü düzenine uyar: bilgi üst ortada, Vazgeç alt ortada.
+
+| Yuva | Öğe | Gösterir |
+| :--- | :--- | :--- |
+| 4 | Spawner | Türün adı ve menünün amacı |
+| 10 | Altın külçe | Bedel |
+| 11 | Tecrübe şişesi | Türün temel şansı |
+| 12 | Kitap / büyülü kitap | İpeksi Dokunuş bonusu (eldeki kazmada varsa parlar) |
+| 13 | Nether yıldızı | Toplam şans ve sınır |
+| 14 | İsim etiketi | Rütbe bonusu (varsa parlar) |
+| 15 | TNT / saat | Başarısızlıkta ne olacağı (`DESTROY` / `COOLDOWN`) ve kaybetme payı |
+| 16 | Ayçiçeği / ölü çalı | Bakiye ve denemeden sonra kalan; yetmiyorsa eksik tutar |
+| 19–25 | Yeşil / kırmızı cam | Şans göstergesi: yeşil yuvalar kazanma, kırmızılar kaybetme payı; açılışta soldan sağa dolar |
+| 31 | Yeşil beton / gri beton | Şansını Dene; bakiye yetmiyorsa "Bakiye Yetersiz" |
+| 40 | Bariyer | Vazgeç |
+
+Bütün metinler `messages.yml` → `menu.*` altındadır (`<ad>-name`, `<ad>-lore`).
+
+## 10. İşlem kaydı (`audit-log`)
 
 `enabled: true` iken her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına bir
 satır olarak yazılır. Satırda tarih, oyuncu, koordinat, tür, bedel, şans, zar ve sonuç bulunur.
 
-## 9. Spawner eşyası (`item`)
+## 11. Spawner eşyası (`item`)
 
 Başarılı denemede verilen eşyanın adı ve açıklaması, MiniMessage biçiminde yazılır.
 
@@ -274,7 +369,7 @@ Değişiklik yalnızca bundan sonra verilen eşyalara uygulanır.
 
 | Komut | Ne yapar |
 | :--- | :--- |
-| `/sansspawner reload` | Ayarları ve mesajları yeniden okur |
+| `/sansspawner reload` | `config.yml`, `spawners.yml`, `messages.yml`'i yeniden okur; BossBar'ları kaldırır |
 | `/sansspawner give <oyuncu> <TÜR> [adet]` | Spawner eşyası verir (ör. `give Ali BLAZE 2`) |
 | `/sansspawner info` | Bakılan spawner'ın kökenini, türünü, bedelini ve şansını gösterir |
 | `/sansspawner stats [oyuncu]` | Tür başına ya da oyuncu başına istatistik |
@@ -308,7 +403,16 @@ settings:
   max-total-chance: 100.0
 ```
 
-**Sabit fiyatlı satış (şans yok):** türde `chance: 100.0` yazın ve `max-total-chance: 100.0` yapın.
+**Duyuruyu yalnızca kazanana göster, sohbeti kapat:**
+```yaml
+announcements:
+  broadcast:
+    enabled: false
+  bossbar:
+    scope: "PLAYER"
+```
+
+**Sabit fiyatlı satış (şans yok):** `spawners.yml`'de türe `chance: 100.0` yazın ve `max-total-chance: 100.0` yapın.
 
 **Mesajları değiştirmek:** metinler `messages.yml` dosyasındadır. Eklentiyi güncelledikten sonra
 yeni metinleri almak için eski `messages.yml` dosyasını silip `/sansspawner reload` yapın.

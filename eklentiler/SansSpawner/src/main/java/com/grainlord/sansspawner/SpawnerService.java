@@ -149,6 +149,7 @@ public final class SpawnerService {
         }
         Quote q = quote(p, entry);
         m().actionBar(p, "hint-actionbar", resolvers(p, q));
+        s().sound("hint").play(p);
     }
 
     public static boolean hasSilkPickaxe(Player p) {
@@ -231,7 +232,7 @@ public final class SpawnerService {
         BlockKey key = BlockKey.of(block);
         if (s().confirmMode == Settings.ConfirmMode.GUI) {
             ConfirmMenu.open(plugin, p, key, q);
-            playSound(p, s().soundMenuOpen);
+            s().sound("menu-open").play(p);
             return;
         }
         long now = System.currentTimeMillis();
@@ -243,7 +244,7 @@ public final class SpawnerService {
         }
         pending.put(p.getUniqueId(), new Pending(key, now + s().confirmSeconds * 1000L, q));
         m().actionBar(p, "confirm-actionbar", resolvers(p, q, Placeholder.unparsed("seconds", Integer.toString(s().confirmSeconds))));
-        playSound(p, s().soundMenuOpen);
+        s().sound("confirm-prompt").play(p);
     }
 
     public void forget(UUID player) {
@@ -296,7 +297,6 @@ public final class SpawnerService {
                     m().send(p, "no-money",
                             Placeholder.unparsed("cost", Format.money(q.cost(), s())),
                             Placeholder.unparsed("missing", Format.money(Math.max(missing, 0), s())));
-                    playSound(p, s().soundNoMoney);
                     log(p, key, q, -1, "NO_MONEY");
                     return;
                 }
@@ -323,6 +323,9 @@ public final class SpawnerService {
                 }
                 log(p, key, q, roll, q.bypass() ? "SUCCESS_BYPASS" : "SUCCESS");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), true, q.bypass() ? 0 : q.cost());
+                if (!q.bypass()) {
+                    plugin.announcer().announce(p, q); // yetkili bypass'ı duyurulmaz: şans değil
+                }
             } else if (s().failMode == FailMode.DESTROY) {
                 block.setType(Material.AIR);
                 failEffects(p, center);
@@ -462,22 +465,16 @@ public final class SpawnerService {
         return rsp == null ? null : rsp.getProvider();
     }
 
-    public static void playSound(Player p, String sound) {
-        if (sound != null && !sound.isBlank()) {
-            p.playSound(p.getLocation(), sound, 1.0f, 1.0f);
-        }
-    }
-
     private void successEffects(Player p, Location c) {
-        playSound(p, s().soundSuccess);
-        playSound(p, s().soundSuccessExtra);
+        s().sound("success").play(p);
+        s().sound("success-extra").play(p);
         c.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, c, 60, 0.4, 0.5, 0.4, 0.25);
         c.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, c, 25, 0.5, 0.5, 0.5, 0.0);
     }
 
     private void failEffects(Player p, Location c) {
-        playSound(p, s().soundFail);
-        playSound(p, s().soundFailExtra);
+        s().sound("fail").play(p);
+        s().sound("fail-extra").play(p);
         c.getWorld().spawnParticle(Particle.LARGE_SMOKE, c, 30, 0.3, 0.4, 0.3, 0.02);
         c.getWorld().spawnParticle(Particle.DUST, c, 40, 0.45, 0.45, 0.45, 0.0,
                 new Particle.DustOptions(org.bukkit.Color.fromRGB(0xFF5C5C), 1.4f));

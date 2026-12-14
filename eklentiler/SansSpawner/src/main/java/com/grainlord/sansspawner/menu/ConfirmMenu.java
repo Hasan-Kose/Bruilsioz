@@ -6,71 +6,170 @@ import com.grainlord.sansspawner.Format;
 import com.grainlord.sansspawner.Messages;
 import com.grainlord.sansspawner.Quote;
 import com.grainlord.sansspawner.SansSpawnerPlugin;
+import com.grainlord.sansspawner.Settings;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 27 yuvalık onay menüsü:
+ * 45 yuvalık onay menüsü (sunucu menü düzeni: bilgi üst ortada, kapat alt ortada).
  * <pre>
- *  ▒ ▒ ▒ ▒ ▒ ▒ ▒ ▒ ▒
- *  ▒ ▒ ✔ ▒ ❖ ▒ ✘ ▒ ▒      11 = Onayla · 13 = bilgi · 15 = Vazgeç
- *  ▒ ▒ ▒ ▒ ▒ ▒ ▒ ▒ ▒
+ *  ▒ ▒ ▒ ▒ ❖ ▒ ▒ ▒ ▒      4  = spawner bilgisi
+ *  ▒ ⛃ ✧ ✎ ★ ♛ ✘ ⛃ ▒      10 bedel · 11 temel şans · 12 İpeksi Dokunuş · 13 toplam şans
+ *  ▒ ■ ■ ■ ■ ■ ■ ■ ▒          14 rütbe · 15 başarısızlık · 16 bakiye
+ *  ▒ · · · ✔ · · · ▒      19-25 şans göstergesi (yeşil kazanma, kırmızı kaybetme payı)
+ *  ▒ ▒ ▒ ▒ ✘ ▒ ▒ ▒ ▒      31 = şansını dene · 40 = vazgeç
  * </pre>
+ * Gösterge açılışta soldan sağa dolar (2 tick'te bir yuva).
  */
 public final class ConfirmMenu implements InventoryHolder {
 
-    public static final int SLOT_CONFIRM = 11;
-    public static final int SLOT_INFO = 13;
-    public static final int SLOT_CANCEL = 15;
+    public static final int SIZE = 45;
+    public static final int SLOT_INFO = 4;
+    public static final int SLOT_COST = 10;
+    public static final int SLOT_BASE = 11;
+    public static final int SLOT_SILK = 12;
+    public static final int SLOT_TOTAL = 13;
+    public static final int SLOT_RANK = 14;
+    public static final int SLOT_RISK = 15;
+    public static final int SLOT_BALANCE = 16;
+    public static final int METER_FIRST = 19;
+    public static final int METER_SIZE = 7;
+    public static final int SLOT_CONFIRM = 31;
+    public static final int SLOT_CANCEL = 40;
+
+    private static final int[] FRAME = {0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44};
+    private static final int[] FLOOR = {28, 29, 30, 32, 33, 34};
 
     private final BlockKey key;
     private final Quote quote;
     private final Inventory inventory;
     private boolean used;
+    private BukkitTask animation;
 
     private ConfirmMenu(BlockKey key, Quote quote, Component title) {
         this.key = key;
         this.quote = quote;
-        this.inventory = Bukkit.createInventory(this, 27, title);
+        this.inventory = Bukkit.createInventory(this, SIZE, title);
     }
 
     public static void open(SansSpawnerPlugin plugin, Player p, BlockKey key, Quote q) {
         Messages m = plugin.messages();
-        String failText = plugin.settings().failMode == FailMode.DESTROY
-                ? m.raw("menu.fail-destroy")
-                : m.raw("menu.fail-cooldown").replace("<time>", Format.duration(plugin.settings().cooldownSeconds));
-        TagResolver r = plugin.service().resolvers(p, q, Placeholder.parsed("fail", failText));
+        Settings s = plugin.settings();
+        Economy eco = plugin.service().economy();
+        double balance = eco == null ? 0 : eco.getBalance(p);
+        boolean affordable = q.bypass() || q.cost() <= 0 || balance + 1e-9 >= q.cost();
+        boolean destroy = s.failMode == FailMode.DESTROY;
+        TagResolver r = plugin.service().resolvers(p, q,
+                Placeholder.unparsed("time", Format.duration(s.cooldownSeconds)),
+                Placeholder.unparsed("missing", Format.money(Math.max(0, q.cost() - balance), s)),
+                Placeholder.unparsed("after", Format.money(Math.max(0, balance - q.cost()), s)),
+                Placeholder.unparsed("lose", Format.percent(100.0 - q.chance())));
 
         ConfirmMenu menu = new ConfirmMenu(key, q, m.get("menu.title", r));
         Inventory inv = menu.inventory;
 
-        ItemStack filler = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE);
-        filler.editMeta(meta -> meta.displayName(Component.empty()));
-        for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, filler);
+        ItemStack frame = pane(Material.GRAY_STAINED_GLASS_PANE);
+        ItemStack floor = pane(Material.BLACK_STAINED_GLASS_PANE);
+        for (int i : FRAME) {
+            inv.setItem(i, frame);
         }
-        inv.setItem(SLOT_CONFIRM, button(Material.LIME_CONCRETE, m.get("menu.confirm-name", r), m.list("menu.confirm-lore", r)));
-        inv.setItem(SLOT_INFO, button(Material.SPAWNER, m.get("menu.info-name", r), m.list("menu.info-lore", r)));
-        inv.setItem(SLOT_CANCEL, button(Material.RED_CONCRETE, m.get("menu.cancel-name", r), m.list("menu.cancel-lore", r)));
+        for (int i : FLOOR) {
+            inv.setItem(i, floor);
+        }
+        for (int i = 0; i < METER_SIZE; i++) {
+            inv.setItem(METER_FIRST + i, floor);
+        }
+
+        inv.setItem(SLOT_INFO, item(Material.SPAWNER, false, m, "menu.info", r));
+        inv.setItem(SLOT_COST, item(Material.GOLD_INGOT, false, m, "menu.cost", r));
+        inv.setItem(SLOT_BASE, item(Material.EXPERIENCE_BOTTLE, false, m, "menu.base", r));
+        boolean silkOn = q.silk() > 0;
+        inv.setItem(SLOT_SILK, item(silkOn ? Material.ENCHANTED_BOOK : Material.BOOK, silkOn, m, "menu.silk", r));
+        inv.setItem(SLOT_TOTAL, item(Material.NETHER_STAR, true, m, "menu.total", r));
+        inv.setItem(SLOT_RANK, item(Material.NAME_TAG, q.rank() > 0, m, "menu.rank", r));
+        inv.setItem(SLOT_RISK, item(destroy ? Material.TNT : Material.CLOCK, false, m,
+                destroy ? "menu.risk-destroy" : "menu.risk-cooldown", r));
+        inv.setItem(SLOT_BALANCE, item(affordable ? Material.SUNFLOWER : Material.DEAD_BUSH, false, m,
+                affordable ? "menu.balance-ok" : "menu.balance-low", r));
+        inv.setItem(SLOT_CONFIRM, item(affordable ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE, affordable, m,
+                affordable ? "menu.confirm" : "menu.confirm-locked", r));
+        inv.setItem(SLOT_CANCEL, item(Material.BARRIER, false, m, "menu.cancel", r));
+
         p.openInventory(inv);
+
+        // Şans göstergesi: kazanma payı kadar yeşil, kalanı kırmızı; soldan sağa dolar.
+        int green = (int) Math.round(q.chance() / 100.0 * METER_SIZE);
+        if (q.chance() > 0 && green == 0) {
+            green = 1;
+        }
+        if (q.chance() < 100 && green == METER_SIZE) {
+            green = METER_SIZE - 1;
+        }
+        ItemStack win = item(Material.LIME_STAINED_GLASS_PANE, false, m, "menu.meter-win", r);
+        ItemStack lose = item(Material.RED_STAINED_GLASS_PANE, false, m, "menu.meter-lose", r);
+        final int g = green;
+        menu.animation = Bukkit.getScheduler().runTaskTimer(plugin, new Runnable() {
+            private int i;
+
+            @Override
+            public void run() {
+                if (i >= METER_SIZE || inv.getViewers().isEmpty()) {
+                    menu.stopAnimation();
+                    return;
+                }
+                inv.setItem(METER_FIRST + i, i < g ? win : lose);
+                i++;
+            }
+        }, 2L, 2L);
     }
 
-    private static ItemStack button(Material mat, Component name, List<Component> lore) {
+    void stopAnimation() {
+        if (animation != null) {
+            animation.cancel();
+            animation = null;
+        }
+    }
+
+    /** Ad ve açıklama messages.yml'deki {@code <key>-name} ve {@code <key>-lore} anahtarlarından gelir. */
+    private static ItemStack item(Material mat, boolean glint, Messages m, String key, TagResolver r) {
         ItemStack it = ItemStack.of(mat);
         it.editMeta(meta -> {
-            meta.displayName(name);
+            meta.displayName(plain(m.get(key + "-name", r)));
+            List<Component> lore = new ArrayList<>();
+            for (Component c : m.list(key + "-lore", r)) {
+                lore.add(plain(c));
+            }
             meta.lore(lore);
+            meta.addItemFlags(ItemFlag.values());
+            if (glint) {
+                meta.setEnchantmentGlintOverride(true);
+            }
         });
         return it;
+    }
+
+    private static ItemStack pane(Material mat) {
+        ItemStack it = ItemStack.of(mat);
+        it.editMeta(meta -> meta.setHideTooltip(true));
+        return it;
+    }
+
+    private static Component plain(Component c) {
+        return c.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     public BlockKey key() {

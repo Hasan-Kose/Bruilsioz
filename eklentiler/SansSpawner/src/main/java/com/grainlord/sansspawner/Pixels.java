@@ -41,8 +41,29 @@ public final class Pixels {
         return w;
     }
 
+    /** Bileşen genişliği; kalın parçalarda her karakter +1 px (boşluk hariç). */
     public static int width(Component c) {
-        return width(PlainTextComponentSerializer.plainText().serialize(c));
+        return width(c, false);
+    }
+
+    private static int width(Component c, boolean parentBold) {
+        net.kyori.adventure.text.format.TextDecoration.State st = c.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD);
+        boolean bold = st == net.kyori.adventure.text.format.TextDecoration.State.NOT_SET ? parentBold
+                : st == net.kyori.adventure.text.format.TextDecoration.State.TRUE;
+        int w = 0;
+        if (c instanceof net.kyori.adventure.text.TextComponent t) {
+            String s = t.content();
+            w += width(s);
+            if (bold) {
+                w += (int) s.codePoints().filter(cp -> cp != ' ').count();
+            }
+        } else if (c.children().isEmpty()) {
+            w += width(PlainTextComponentSerializer.plainText().serialize(c));
+        }
+        for (Component child : c.children()) {
+            w += width(child, bold);
+        }
+        return w;
     }
 
     /** Verilen genişliği aşmayan en uzun boşluk dizisi (boşluk 4 px; px.py pad ile aynı). */

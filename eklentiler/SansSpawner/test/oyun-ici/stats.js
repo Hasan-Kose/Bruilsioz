@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path');
 const H = require('./harness');
 const { Vec3 } = H;
 const CFG = path.join(process.env.SRV, 'plugins/SansSpawner/config.yml');
+const SPW = path.join(process.env.SRV, 'plugins/SansSpawner/spawners.yml');
 async function openMenu(bot, p) {
   bot.setControlState('sneak', true); await H.sleep(300);
   const win = new Promise(r => { bot.once('windowOpen', r); setTimeout(() => r(null), 2500); });
@@ -15,12 +16,12 @@ async function attempt(bot, p) {
   H.cmd('setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
   await H.sleep(600);
   const w = await openMenu(bot, p);
-  if (w) { await bot.clickWindow(11, 0, 0).catch(() => {}); await H.sleep(700); }
+  if (w) { await bot.clickWindow(31, 0, 0).catch(() => {}); await H.sleep(700); }
   return !!w;
 }
 async function chance(v) {
-  const c = fs.readFileSync(CFG, 'utf8').replace(/(ZOMBIE:\n(?:.*\n)*?\s+chance: )[\d.]+/, `$1${v}`).replace(/max-total-chance: [\d.]+/, 'max-total-chance: 100.0');
-  fs.writeFileSync(CFG, c);
+  fs.writeFileSync(SPW, fs.readFileSync(SPW, 'utf8').replace(/(ZOMBIE:\n(?:.*\n)*?\s+chance: )[\d.]+/, `$1${v}`));
+  fs.writeFileSync(CFG, fs.readFileSync(CFG, 'utf8').replace(/max-total-chance: [\d.]+/, 'max-total-chance: 100.0'));
   await H.cmdWait('sansspawner reload', /yenilendi/);
 }
 const papi = async ph => { const l = await H.cmdWait(`papi parse Ali ${ph}`, /INFO\]: (?!\[Essentials\]|CONSOLE)/, 4000); return l ? l.replace(/^.*INFO\]: /, '').trim() : null; };
