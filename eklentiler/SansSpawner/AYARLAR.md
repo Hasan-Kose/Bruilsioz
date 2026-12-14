@@ -35,6 +35,39 @@ spawners:
 | `chance` | Hayır | Temel başarı şansı (%), 0–100. Yazılmazsa 0 olur, yani hiç tutmaz. |
 | `silk-bonus` | Hayır | Elinde İpeksi Dokunuş'lu kazma olana eklenen şans (%). Yazılmazsa `bonuses.silk-touch.default-bonus` kullanılır. |
 
+### Hazır gelen türler (60)
+
+| Grup | Türler | Bedel · şans |
+| :--- | :--- | :--- |
+| Vanilla spawner'ları | Zombi, İskelet, Örümcek, Mağara Örümceği, Gümüşçün, Blaze, Magma Küpü | 5.000–25.000 ⛃ · %30–65 |
+| Yerüstü düşmanlar | `ZOMBIE_VILLAGER`, `HUSK`, `DROWNED`, `STRAY`, `BOGGED`, `PARCHED` | 6.000–7.000 ⛃ · %55–60 |
+| | `CREEPER`, `PHANTOM` · `PILLAGER` · `SLIME`, `WITCH` | 12.000 ⛃ · %45 · 10.000 ⛃ · %50 · 15.000 ⛃ · %40 |
+| | `ENDERMAN`, `GUARDIAN` | 30.000 ⛃ · %25 |
+| Nether | `ZOMBIFIED_PIGLIN` · `PIGLIN` · `HOGLIN` · `GHAST` · `STRIDER` | 20.000 · 15.000 · 12.000 · 30.000 · 8.000 ⛃ |
+| | `WITHER_SKELETON` | 50.000 ⛃ · %15 |
+| Yiyecek hayvanları | `PIG`, `COW`, `SHEEP`, `CHICKEN`, `RABBIT` · `MOOSHROOM` | 4.000 ⛃ · %70 · 8.000 ⛃ · %55 |
+| Diğer hayvanlar | `HORSE`, `DONKEY`, `LLAMA`, `CAMEL`, `CAMEL_HUSK`, `WOLF`, `FOX`, `CAT`, `OCELOT`, `PANDA`, `PARROT`, `POLAR_BEAR`, `GOAT`, `BEE`, `FROG`, `ARMADILLO`, `BAT` | 6.000 ⛃ · %60 |
+| Su canlıları | `COD`, `SALMON`, `PUFFERFISH`, `TROPICAL_FISH`, `SQUID` | 4.000 ⛃ · %70 |
+| | `GLOW_SQUID`, `TURTLE`, `AXOLOTL`, `DOLPHIN`, `NAUTILUS`, `ZOMBIE_NAUTILUS` | 6.000 ⛃ · %60 |
+
+20.000 ⛃ ve üstündeki türlerde İpeksi Dokunuş bonusu +%5, diğerlerinde +%10'dur.
+
+> Vanilla dünya üretimi spawner'a yalnızca ilk 7 türü koyar: zindan, terk edilmiş maden, kale,
+> Nether kalesi ve bastion. Diğer türler doğada kendiliğinden doğan moblardır. Bunlar özel
+> zindan veya yapı eklentilerinin ya da yöneticilerin koyduğu spawner'lar için hazır bekler;
+> böyle bir spawner yoksa oyunda hiçbir şeyi değiştirmezler.
+
+Yeni türlerin adı `<lang:entity.minecraft.creeper> Spawnerı` biçimindedir. `<lang:...>` etiketi
+yaratığın adını oyuncunun kendi dilinde yazar; Türkçe istemcide Türkçe görünür. Kendi adınızı
+yazmak isterseniz düz metin kullanın: `display-name: "Creeper Spawnerı"`.
+
+**Bilerek eklenmeyenler:** boss'lar (Ender Ejderhası, Wither, Warden, Yaşlı Gardiyan), Demir Golem
+(sınırsız demir), Köylü, Shulker, Evoker (ölümsüzlük totemi), Vindicator, Ravager, Breeze ve
+deneme odası mobları. Bunların spawner'ı ekonomiyi bozan çiftliklere yol açar. Yine de eklemek
+isterseniz aynı biçimde yazabilirsiniz.
+
+Fiyatlar başlangıç önerisidir. Oyuncuların harcamasını `/sansspawner stats` ile izleyip ayarlayın.
+
 ### Yeni tür eklemek
 
 Bölüme yeni bir anahtar eklemeniz yeterli. Örnekler:
