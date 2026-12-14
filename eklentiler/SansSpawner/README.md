@@ -6,6 +6,7 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 - Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
 - Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
 - Hazır jar: `dist/SansSpawner-1.0.0.jar` → `plugins/` klasörüne kopyalayın
+- Ayarlar ve spawner türlerini düzenleme: [AYARLAR.md](AYARLAR.md)
 
 ## Kurulum
 
