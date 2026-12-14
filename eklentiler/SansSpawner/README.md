@@ -76,6 +76,8 @@ en sağlıklısı; çağa göre ölçekli bedel istenirse bu ayrı bir geliştir
 | `/sansspawner give <oyuncu> <mob> [adet]` | `sansspawner.admin` |
 | `/sansspawner reload` | `sansspawner.admin` |
 | `/sansspawner stats [oyuncu]` — tür başına deneme, başarı oranı ve eriyen akçe (ya da bir oyuncunun toplamı) | `sansspawner.admin` |
+| `/sansspawner mark [oyuncu]` — bakılan spawner'ı oyuncu spawner'ı sayar (sahibi siz ya da verilen oyuncu); eklenti kurulmadan önce oyuncuların koyduğu spawner'lar için | `sansspawner.admin` |
+| `/sansspawner unmark` — bakılan spawner'ı yeniden doğal sayar | `sansspawner.admin` |
 
 Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
 `sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
@@ -110,7 +112,13 @@ geçer; kalan 2 "nokta yok" hatası yanlış alarmdır: `<silk_line>` ve `<rank_
 tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
 
 Menüdeki İpeksi Dokunuş satırı duruma göre değişir: elinde İpeksi Dokunuş'lu kazma olana
-"Kazmanız +%10 ekliyor.", olmayana "İpeksi Dokunuş'lu kazma +%10 ekler." (ipucu). Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
+"Kazmanız +%10 ekliyor.", olmayana "Kullanırsanız +%10 eklenir." (ipucu).
+
+Sohbet mesajları en uzun tür adıyla (Mağara Örümceği Spawnerı) ve 25.000 akçelik bedelle
+`px.py` ile ölçüldü; 320 px'i aşacak olanlar iki cümleye bölündü (`<newline>`): ilk satır
+sonucu ve durum sembolünü, ikinci satır ödenen bedeli söyler.
+
+Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
 değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 
 ## Belgeye göre eklenen ayarlar
@@ -135,7 +143,7 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
   edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
 - `natural-break-mode: NO_DROP` seçilirse kırma iptal edilmediği için ExcellentEnchants
   Silk Spawner doğal spawner'ı düşürebilir. Bu büyü açıkken varsayılan `CANCEL` kalmalı.
-- Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**.
+- Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**. Bunları bakarak `/sansspawner mark <oyuncu>` ile sahibine bağlayın.
 - `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
   dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
 - İpeksi Dokunuş ile geri alınan oyuncu spawner'ı, bloğun yerine (yere) düşer.
@@ -156,11 +164,11 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 62/62: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 68/68: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
-  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, işlem kaydı
+  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, `mark`/`unmark`, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 16/16: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık

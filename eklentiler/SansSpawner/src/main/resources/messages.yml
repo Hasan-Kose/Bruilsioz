@@ -17,8 +17,8 @@ busy: "<gray>Bu spawner başka bir işlemde, biraz sonra deneyin. <#FFA94D>(⚠)
 gone: "<gray>Spawner artık yerinde değil ya da değişmiş. <#FF5C5C>(✘)"
 too-far: "<gray>Spawner'a çok uzaksınız. <#FF5C5C>(✘)"
 economy-missing: "<gray>Ekonomi sistemi bulunamadı, lütfen yetkiliye bildirin. <#FF5C5C>(✘)"
-economy-error: "<gray>Ödeme alınamadı ve hiçbir şey değişmedi <dark_gray>›</dark_gray> <white><error></white>. <#FF5C5C>(✘)"
-no-money: "<gray>Bakiyeniz yetersiz. Gereken <#FFC94D><cost></#FFC94D> <white>akçe</white>, eksik <#FFC94D><missing></#FFC94D> <white>akçe</white>. <#FF5C5C>(✘)"
+economy-error: "<gray>Ödeme alınamadı, hiçbir şey değişmedi. <#FF5C5C>(✘)<newline><gray>Neden <dark_gray>›</dark_gray> <white><error></white>."
+no-money: "<gray>Bakiyeniz bu deneme için yetersiz. <#FF5C5C>(✘)<newline><gray>Gereken <#FFC94D><cost></#FFC94D> <white>akçe</white>, eksik <#FFC94D><missing></#FFC94D> <white>akçe</white>."
 break-blocked: "<gray>Doğal spawner kazılamaz, <#FF5C5C>Shift + sağ tıklayarak</#FF5C5C> deneyin. <#FFA94D>(⚠)"
 break-no-drop: "<gray>Doğal spawner ödemesiz kırıldı, hiçbir şey düşmedi. <#FFA94D>(⚠)"
 egg-blocked: "<gray>Spawner türü yumurtayla değiştirilemez. <#FF5C5C>(✘)"
@@ -28,10 +28,10 @@ confirm-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D>
 hint-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <gray>Şansınızı denemek için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>."
 confirm-expired: "<gray>Onay süresi doldu. <#FFD84D>(⌛)"
 
-success: "<gray>Şans yaver gitti, <#33EEBB><mob></#33EEBB> artık sizin <dark_gray>›</dark_gray> <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi. <#5CFF8A>(✔)"
-success-dropped: "<gray>Envanteriniz dolu, spawner ayaklarınızın dibine bırakıldı. <#FFA94D>(⚠)"
-fail-destroy: "<gray>Şans yüzünüze gülmedi, <white><mob></white> parçalandı <dark_gray>›</dark_gray> <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi. <#FF5C5C>(✘)"
-fail-cooldown: "<gray>Şans gülmedi, <white><mob></white> <#FFD84D><time></#FFD84D> sonra denenebilir <dark_gray>›</dark_gray> <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi. <#FF5C5C>(✘)"
+success: "<gray>Şans yaver gitti, <#33EEBB><mob></#33EEBB> artık sizin. <#5CFF8A>(✔)<newline><gray>Bu deneme için <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
+success-dropped: "<gray>Envanteriniz dolu, spawner yere bırakıldı. <#FFA94D>(⚠)"
+fail-destroy: "<gray>Şans gülmedi, <white><mob></white> parçalandı. <#FF5C5C>(✘)<newline><gray>Bu deneme için <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
+fail-cooldown: "<gray>Şans gülmedi, <white><mob></white> dinlenmeye geçti. <#FF5C5C>(✘)<newline><gray><#FFD84D><time></#FFD84D> sonra deneyin, <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
 cancelled: "<gray>İşlem iptal edildi, hiçbir şey ödenmedi."
 silk-pickup: "<white><mob></white> <gray>geri alındı. <#5CFF8A>(✔)"
 
@@ -57,7 +57,7 @@ menu:
     - "<!italic><dark_gray>➥ <#FFD84D>Sol tıklayın."
   # <silk_line> ve <rank_line> duruma göre aşağıdakilerden biri olur
   silk-active: "<white>Kazmanız <#FF77FF>+%<silk></#FF77FF> <white>ekliyor."
-  silk-hint: "<white>İpeksi Dokunuş'lu kazma <#FF77FF>+%<silk_potential></#FF77FF> <white>ekler."
+  silk-hint: "<white>Kullanırsanız <#FF77FF>+%<silk_potential></#FF77FF> <white>eklenir."
   silk-disabled: "<white>Bu sunucuda bonus vermiyor."
   rank-active: "<white>Rütbeniz <#FF77FF>+%<rank></#FF77FF> <white>ekliyor."
   rank-none: "<white>Rütbeniz ek şans vermiyor."
@@ -76,13 +76,15 @@ info:
   world-disabled: "<gray>Bu dünyada Şans Spawner kapalı. <#FFA94D>(⚠)"
 
 command:
-  usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner <reload|give|info|stats><gray>."
+  usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner <reload|give|info|stats|mark|unmark><gray>."
   give-usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
   reloaded: "<gray>Yapılandırma ve mesajlar yenilendi. <#5CFF8A>(✔)"
   player-not-found: "<gray>Oyuncu bulunamadı <dark_gray>› <white><player></white>. <#FF5C5C>(✘)"
   invalid-mob: "<gray>Geçersiz mob türü <dark_gray>› <white><mob></white>. <#FF5C5C>(✘)"
   invalid-amount: "<gray>Adet 1 ile 64 arasında olmalı. <#FF5C5C>(✘)"
   given: "<white><player></white> <gray>oyuncusuna <#FF77FF><amount></#FF77FF> <gray>adet <#33EEBB><mob></#33EEBB> <gray>verildi. <#5CFF8A>(✔)"
+  marked: "<gray>Spawner artık <white><player></white> oyuncusuna ait. <#5CFF8A>(✔)"
+  unmarked: "<gray>Spawner artık doğal sayılıyor. <#5CFF8A>(✔)"
   players-only: "<gray>Bu komut yalnızca oyun içinden kullanılabilir. <#FF5C5C>(✘)"
 
 stats:

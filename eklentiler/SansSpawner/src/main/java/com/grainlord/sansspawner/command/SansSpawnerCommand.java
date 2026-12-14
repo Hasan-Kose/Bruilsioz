@@ -32,6 +32,8 @@ import java.util.UUID;
  * /sansspawner give &lt;oyuncu&gt; &lt;mob&gt; [adet]
  * /sansspawner info
  * /sansspawner stats [oyuncu]
+ * /sansspawner mark [oyuncu]   bakılan spawner'ı oyuncu spawner'ı yapar (eklentiden önce konanlar için)
+ * /sansspawner unmark          bakılan spawner'ı doğal yapar
  */
 public final class SansSpawnerCommand implements BasicCommand {
 
@@ -68,6 +70,8 @@ public final class SansSpawnerCommand implements BasicCommand {
             case "give" -> give(sender, args);
             case "info" -> info(sender);
             case "stats" -> stats(sender, args);
+            case "mark" -> mark(sender, args, true);
+            case "unmark" -> mark(sender, args, false);
             default -> m().send(sender, "command.usage");
         }
     }
@@ -163,6 +167,37 @@ public final class SansSpawnerCommand implements BasicCommand {
         }
     }
 
+    private void mark(CommandSender sender, String[] args, boolean playerPlaced) {
+        if (!admin(sender)) {
+            return;
+        }
+        if (!(sender instanceof Player p)) {
+            m().send(sender, "command.players-only");
+            return;
+        }
+        Block block = p.getTargetBlockExact(6);
+        CreatureSpawner cs = SpawnerService.spawnerState(block);
+        if (cs == null) {
+            m().send(p, "info.not-spawner");
+            return;
+        }
+        if (!playerPlaced) {
+            SpawnerService.markNatural(cs);
+            m().send(p, "command.unmarked");
+            return;
+        }
+        OfflinePlayer owner = p;
+        if (args.length >= 2) {
+            owner = Bukkit.getOfflinePlayerIfCached(args[1]);
+            if (owner == null) {
+                m().send(p, "command.player-not-found", Placeholder.unparsed("player", args[1]));
+                return;
+            }
+        }
+        SpawnerService.markPlayerPlaced(cs, owner.getUniqueId(), null);
+        m().send(p, "command.marked", Placeholder.unparsed("player", owner.getName() == null ? args[1] : owner.getName()));
+    }
+
     private void stats(CommandSender sender, String[] args) {
         if (!admin(sender)) {
             return;
@@ -219,7 +254,7 @@ public final class SansSpawnerCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         if (args.length <= 1) {
             String pre = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-            List<String> subs = admin ? List.of("reload", "give", "info", "stats") : List.of("info");
+            List<String> subs = admin ? List.of("reload", "give", "info", "stats", "mark", "unmark") : List.of("info");
             for (String s : subs) {
                 if (s.startsWith(pre)) {
                     out.add(s);
@@ -228,7 +263,7 @@ public final class SansSpawnerCommand implements BasicCommand {
             return out;
         }
         String pre = args[args.length - 1].toLowerCase(Locale.ROOT);
-        if (admin && args[0].equalsIgnoreCase("stats") && args.length == 2) {
+        if (admin && (args[0].equalsIgnoreCase("stats") || args[0].equalsIgnoreCase("mark")) && args.length == 2) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getName().toLowerCase(Locale.ROOT).startsWith(pre)) {
                     out.add(p.getName());

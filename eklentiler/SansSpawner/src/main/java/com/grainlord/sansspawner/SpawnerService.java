@@ -413,6 +413,14 @@ public final class SpawnerService {
         cs.update(true, false);
     }
 
+    /** player_placed ve owner etiketlerini kaldırır: spawner yeniden doğal sayılır. */
+    public static void markNatural(CreatureSpawner cs) {
+        PersistentDataContainer pdc = cs.getPersistentDataContainer();
+        pdc.remove(Keys.PLAYER_PLACED);
+        pdc.remove(Keys.OWNER);
+        cs.update(true, false);
+    }
+
     // ───────────────────────────── Yardımcılar ─────────────────────────────
 
     public TagResolver resolvers(Player p, Quote q, TagResolver... extra) {

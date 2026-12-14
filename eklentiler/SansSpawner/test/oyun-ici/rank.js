@@ -21,7 +21,7 @@ async function openMenu(bot, p) {
   const p = new Vec3(0, -60, 2);
   // BLAZE: temel %30, silk +%5, sınır %85
   let w = await openMenu(ali, p); let l = w ? loreOf(w.slots[13]) : '';
-  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /İpeksi Dokunuş'lu kazma \+%5 ekler\./.test(l) && /Şansınız %30,/.test(l), l);
+  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /İpeksi Dokunuş › Kullanırsanız \+%5 eklenir\./.test(l) && /Şansınız %30,/.test(l), l);
   if (w) ali.closeWindow(w);
 
   await H.cmdWait('lp user Ali permission set sansspawner.bonus.5 true', /Set|ayarland/i, 8000);
