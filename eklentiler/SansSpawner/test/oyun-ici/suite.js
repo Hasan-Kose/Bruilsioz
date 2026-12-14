@@ -20,6 +20,7 @@ async function cfg(edits) {
 }
 const zombieChance = v => [/(ZOMBIE:\n(?:.*\n)*?\s+chance: )[\d.]+/, `$1${v}`];
 const maxChance = v => [/max-total-chance: [\d.]+/, `max-total-chance: ${v}`];
+const zombieCost = v => [/(ZOMBIE:\n(?:.*\n)*?\s+cost: )[\d.]+/, `$1${v}`];
 const failMode = v => [/fail-mode: "\w+"/, `fail-mode: "${v}"`];
 const confirmMode = v => [/confirm-mode: "\w+"/, `confirm-mode: "${v}"`];
 
@@ -188,6 +189,16 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('yetersiz bakiyede blok yerinde', await blockName(ali, p) === 'spawner');
   H.check('yetersiz bakiyede para aynı', await balance('Ali') === 100);
   H.cmd('eco set Ali 100000');
+
+  // ── 8b) Menü açıkken bedel artarsa ödeme alınmaz ─────
+  await H.sleep(300);
+  w = await openMenu(ali, p);
+  await cfg([zombieChance(100), maxChance(100), zombieCost(9000)]);
+  out = w ? await confirm(ali, w) : '';
+  H.check('bedel artınca: koşullar değişti mesajı', /Bedel ya da şans değişti/.test(out), out);
+  H.check('bedel artınca: para aynı', await balance('Ali') === 100000);
+  H.check('bedel artınca: blok yerinde', await blockName(ali, p) === 'spawner');
+  await cfg([zombieChance(100), maxChance(100)]);
 
   // ── 9) Yaratıcı mod ─────────────────────────────────
   H.cmd('gamemode creative Ali'); await H.sleep(500);

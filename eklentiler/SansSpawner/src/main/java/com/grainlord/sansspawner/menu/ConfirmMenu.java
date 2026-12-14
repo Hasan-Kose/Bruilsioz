@@ -11,7 +11,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -34,13 +33,13 @@ public final class ConfirmMenu implements InventoryHolder {
     public static final int SLOT_CANCEL = 15;
 
     private final BlockKey key;
-    private final EntityType type;
+    private final Quote quote;
     private final Inventory inventory;
     private boolean used;
 
-    private ConfirmMenu(BlockKey key, EntityType type, Component title) {
+    private ConfirmMenu(BlockKey key, Quote quote, Component title) {
         this.key = key;
-        this.type = type;
+        this.quote = quote;
         this.inventory = Bukkit.createInventory(this, 27, title);
     }
 
@@ -51,7 +50,7 @@ public final class ConfirmMenu implements InventoryHolder {
                 : m.raw("menu.fail-cooldown").replace("<time>", Format.duration(plugin.settings().cooldownSeconds));
         TagResolver r = plugin.service().resolvers(p, q, Placeholder.parsed("fail", failText));
 
-        ConfirmMenu menu = new ConfirmMenu(key, q.entry().type(), m.get("menu.title", r));
+        ConfirmMenu menu = new ConfirmMenu(key, q, m.get("menu.title", r));
         Inventory inv = menu.inventory;
 
         ItemStack filler = ItemStack.of(Material.GRAY_STAINED_GLASS_PANE);
@@ -78,8 +77,9 @@ public final class ConfirmMenu implements InventoryHolder {
         return key;
     }
 
-    public EntityType type() {
-        return type;
+    /** Menüde oyuncuya gösterilen teklif. */
+    public Quote quote() {
+        return quote;
     }
 
     /** Çift tıklamaya karşı: menü yalnızca bir kez onaylanabilir. */

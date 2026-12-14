@@ -31,7 +31,7 @@ public final class MenuListener implements Listener {
                 return;
             }
             p.closeInventory();
-            plugin.service().execute(p, menu.key(), menu.type());
+            plugin.service().execute(p, menu.key(), menu.quote());
         } else if (slot == ConfirmMenu.SLOT_CANCEL) {
             menu.markUsed();
             p.closeInventory();

@@ -40,6 +40,9 @@ Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (top
 **Güvenlik:** aynı blok için bellek içi kilit; onay anında blok, tür ve mesafe yeniden denetlenir
 (iki oyuncu aynı anda onaylarsa ikincisi "Spawner artık yerinde değil" alır); Vault çekimi
 `transactionSuccess()` vermezse spawner verilmez; menü yalnızca bir kez onaylanabilir.
+Onay anında teklif yeniden hesaplanır: menüde gösterilenden pahalıysa ya da şans düşmüşse
+(reload, rütbe değişikliği, çift tık modunda kazma değiştirme) hiçbir şey çekilmez ve oyuncu
+"Bedel ya da şans değişti" uyarısı alır; ucuzlamışsa yeni bedel uygulanır.
 Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazılır:
 
 ```
@@ -170,11 +173,11 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 69/69: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 72/72: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
-  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, `mark`/`unmark`, işlem kaydı
+  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, menü açıkken bedel artınca ödeme alınmaması, OP bypass, `mark`/`unmark`, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık

@@ -51,7 +51,7 @@ public final class SpawnerService {
     /** CLICK_TWICE modunda bekleyen onaylar. */
     private final Map<UUID, Pending> pending = new HashMap<>();
 
-    private record Pending(BlockKey key, long expiresAt) {
+    private record Pending(BlockKey key, long expiresAt, Quote shown) {
     }
 
     public SpawnerService(SansSpawnerPlugin plugin) {
@@ -235,10 +235,10 @@ public final class SpawnerService {
         Pending pen = pending.get(p.getUniqueId());
         if (pen != null && pen.key().equals(key) && pen.expiresAt() >= now) {
             pending.remove(p.getUniqueId());
-            execute(p, key, q.entry().type());
+            execute(p, key, pen.shown());
             return;
         }
-        pending.put(p.getUniqueId(), new Pending(key, now + s().confirmSeconds * 1000L));
+        pending.put(p.getUniqueId(), new Pending(key, now + s().confirmSeconds * 1000L, q));
         m().actionBar(p, "confirm-actionbar", resolvers(p, q, Placeholder.unparsed("seconds", Integer.toString(s().confirmSeconds))));
         playSound(p, s().soundMenuOpen);
     }
@@ -250,9 +250,12 @@ public final class SpawnerService {
 
     /**
      * Onaydan sonra asıl işlem. Blok yeniden doğrulanır, kilitlenir, para atomik olarak çekilir;
-     * çekim başarısızsa hiçbir şey verilmez.
+     * çekim başarısızsa hiçbir şey verilmez. Oyuncuya gösterilen teklif ({@code shown}) ile şimdiki
+     * teklif karşılaştırılır: bedel artmış ya da şans düşmüşse (reload, rütbe değişikliği, el değiştirme)
+     * hiçbir şey çekilmez ve oyuncudan yeniden denemesi istenir.
      */
-    public void execute(Player p, BlockKey key, EntityType expectedType) {
+    public void execute(Player p, BlockKey key, Quote shown) {
+        EntityType expectedType = shown.entry().type();
         Block block = key.block();
         CreatureSpawner cs = spawnerState(block);
         if (cs == null || !isNatural(cs) || cs.getSpawnedType() != expectedType) {
@@ -267,6 +270,10 @@ public final class SpawnerService {
         }
         Quote q = precheck(p, block);
         if (q == null) {
+            return;
+        }
+        if (q.cost() > shown.cost() + 0.001 || q.chance() < shown.chance() - 0.001) {
+            m().send(p, "terms-changed");
             return;
         }
         if (!locks.add(key)) {
