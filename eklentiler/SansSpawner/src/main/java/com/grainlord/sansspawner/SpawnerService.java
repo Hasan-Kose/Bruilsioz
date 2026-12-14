@@ -113,7 +113,42 @@ public final class SpawnerService {
         if (bypass) {
             return new Quote(entry, 0, entry.chance(), silk, rank, 100.0, true);
         }
-        return new Quote(entry, entry.cost(), entry.chance(), silk, rank, total, false);
+        double cost = Math.round(entry.cost() * costMultiplier(p) * 100.0) / 100.0;
+        return new Quote(entry, cost, entry.chance(), silk, rank, total, false);
+    }
+
+    /** cost-multipliers içinde oyuncunun sahip olduğu izinlerin en yüksek çarpanı; yoksa 1. */
+    public double costMultiplier(Player p) {
+        double best = -1;
+        for (Map.Entry<String, Double> e : s().costMultipliers.entrySet()) {
+            if (e.getValue() > best && p.hasPermission(e.getKey())) {
+                best = e.getValue();
+            }
+        }
+        return best < 0 ? 1.0 : best;
+    }
+
+    private final Map<UUID, Long> lastHint = new HashMap<>();
+
+    /** Shift'siz sağ tıklayana aksiyon çubuğunda ipucu (3 sn'de bir). */
+    public void hint(Player p, Block block) {
+        if (!s().hintOnRightClick || !p.hasPermission(PERM_USE)) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        Long last = lastHint.get(p.getUniqueId());
+        if (last != null && now - last < 3000) {
+            return;
+        }
+        lastHint.put(p.getUniqueId(), now);
+        CreatureSpawner cs = spawnerState(block);
+        EntityType type = cs == null ? null : cs.getSpawnedType();
+        SpawnerEntry entry = type == null ? null : s().spawners.get(type);
+        if (entry == null) {
+            return;
+        }
+        Quote q = quote(p, entry);
+        m().actionBar(p, "hint-actionbar", resolvers(p, q));
     }
 
     public static boolean hasSilkPickaxe(Player p) {
@@ -210,6 +245,7 @@ public final class SpawnerService {
 
     public void forget(UUID player) {
         pending.remove(player);
+        lastHint.remove(player);
     }
 
     /**

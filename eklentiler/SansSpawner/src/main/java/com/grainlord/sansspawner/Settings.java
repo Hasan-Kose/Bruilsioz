@@ -25,6 +25,9 @@ public final class Settings {
     public final long cooldownSeconds;
     public final double maxTotalChance;
     public final boolean requireShift;
+    public final boolean hintOnRightClick;
+    /** izin → bedel çarpanı (cost-multipliers) */
+    public final Map<String, Double> costMultipliers;
     public final ConfirmMode confirmMode;
     public final int confirmSeconds;
     public final boolean blockNaturalBreak;
@@ -56,6 +59,25 @@ public final class Settings {
         cooldownSeconds = Math.max(0, c.getLong("settings.cooldown-seconds", 1800));
         maxTotalChance = clamp(c.getDouble("settings.max-total-chance", 85.0));
         requireShift = c.getBoolean("settings.require-shift-right-click", true);
+        hintOnRightClick = c.getBoolean("settings.hint-on-right-click", true);
+        Map<String, Double> mult = new java.util.LinkedHashMap<>();
+        ConfigurationSection ms = c.getConfigurationSection("cost-multipliers");
+        if (ms != null) {
+            // İzin adlarındaki noktalar YAML'da iç içe bölüm oluşturur (hs.cag.3 → hs/cag/3);
+            // bu yüzden derin anahtarlar gezilir ve yalnızca sayısal yapraklar alınır.
+            for (String perm : ms.getKeys(true)) {
+                if (ms.isConfigurationSection(perm)) {
+                    continue;
+                }
+                double v = ms.getDouble(perm, -1);
+                if (!(ms.isDouble(perm) || ms.isInt(perm) || ms.isLong(perm)) || v < 0) {
+                    log.warning("config.yml: cost-multipliers." + perm + " geçerli bir sayı değil, atlandı.");
+                    continue;
+                }
+                mult.put(perm, v);
+            }
+        }
+        costMultipliers = Collections.unmodifiableMap(mult);
         confirmMode = parseEnum(ConfirmMode.class, c.getString("settings.confirm-mode"), ConfirmMode.GUI, "settings.confirm-mode", log);
         confirmSeconds = Math.max(1, c.getInt("settings.confirm-seconds", 5));
         blockNaturalBreak = c.getBoolean("settings.block-normal-break-on-natural", true);

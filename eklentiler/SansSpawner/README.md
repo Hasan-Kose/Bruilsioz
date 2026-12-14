@@ -18,6 +18,7 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 | Durum | Davranış |
 | :--- | :--- |
 | Doğal spawner + **Shift + Sağ Tık** | Onay menüsü açılır (27 yuva: Onayla · bilgi · Vazgeç) |
+| Doğal spawner + Shift'siz sağ tık | Aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu (`hint-on-right-click`) |
 | Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
 | Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere) |
 | Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC) |
@@ -118,7 +119,10 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 
 - `confirm-mode: GUI | CLICK_TWICE` ve `confirm-seconds` (belgedeki "5 saniyelik aksiyon çubuğu onayı")
 - `natural-break-mode: CANCEL | NO_DROP`, `break-opens-menu`
-- `max-distance`, `block-spawn-egg-change`
+- `max-distance`, `block-spawn-egg-change`, `hint-on-right-click`
+- `cost-multipliers` — izne göre bedel çarpanı (varsayılan kapalı), ör. `hs.cag.5: 2.5`;
+  oyuncunun sahip olduğu en yüksek çarpan uygulanır. Yukarıdaki denge notundaki
+  "çağa göre bedel" isteği için hazır
 - `player-placed.silk-touch-pickup`, `player-placed.owner-only`
 - `bonuses.rank.enabled`, `audit-log.enabled`, `item.name` / `item.lore`, ek sesler
 
@@ -129,6 +133,8 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
   (tek kopya), o eşya yere konduğunda türünü korur ve `player_placed` alır.
 - **Bölge koruması** olay önceliğiyle sağlanır, ek bağlantı gerekmez (WorldGuard 7.0.19 ile test
   edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
+- `natural-break-mode: NO_DROP` seçilirse kırma iptal edilmediği için ExcellentEnchants
+  Silk Spawner doğal spawner'ı düşürebilir. Bu büyü açıkken varsayılan `CANCEL` kalmalı.
 - Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**.
 - `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
   dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
@@ -150,7 +156,7 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 60/60: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 62/62: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
@@ -158,7 +164,7 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 16/16: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
-- `rank.js` — 6/6: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı)
+- `rank.js` — 9/9: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 
 Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu).

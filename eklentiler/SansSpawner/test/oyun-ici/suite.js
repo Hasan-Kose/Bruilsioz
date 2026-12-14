@@ -76,6 +76,13 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   await cfg([zombieChance(100), maxChance(100)]);
   let p = new Vec3(0, -60, 2); spawnerAt(0, -60, 2);
   await H.sleep(500);
+  // Shift'siz sağ tık: menü yok, aksiyon çubuğunda ipucu
+  let fromHint = ali.chatLog.length;
+  const wHint = await openMenu(ali, p, false);
+  H.check('Shift\'siz sağ tık menü açmıyor', !wHint);
+  const hint = await H.waitChat(ali, /\[AB\].*Şansınızı denemek için Shift \+ sağ tıklayın\./, 1500, fromHint);
+  H.check('Shift\'siz sağ tıkta ipucu', hint, hint);
+  await H.sleep(3100);
   let w = await openMenu(ali, p);
   H.check('menü açılıyor', !!w);
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));

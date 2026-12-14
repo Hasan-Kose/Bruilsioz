@@ -49,6 +49,24 @@ async function openMenu(bot, p) {
   H.check('false yetki sayılmıyor (+%12,5\'e döndü)', /Rütbeniz \+%12,5 ekliyor/.test(l), l);
   if (w) ali.closeWindow(w);
 
+  // Bedel çarpanı (cost-multipliers): en yüksek izinli çarpan
+  const CFG = path.join(process.env.SRV, 'plugins/SansSpawner/config.yml');
+  fs.writeFileSync(CFG, fs.readFileSync(CFG, 'utf8').replace('cost-multipliers: {}', 'cost-multipliers:\n  test.cag.3: 1.5\n  test.cag.5: 2.5'));
+  await H.cmdWait('sansspawner reload', /yenilendi/);
+  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
+  H.check('çarpan izni yokken bedel 25.000', /Bu deneme 25\.000 ⛃ akçe tutar\./.test(l), l);
+  if (w) ali.closeWindow(w);
+  await H.cmdWait('lp user Ali permission set test.cag.3 true', /Set|ayarland/i, 8000);
+  await H.cmdWait('lp user Ali permission set test.cag.5 true', /Set|ayarland/i, 8000);
+  await H.sleep(1500);
+  w = await openMenu(ali, p); l = w ? loreOf(w.slots[13]) : '';
+  H.check('en yüksek çarpan (×2,5) → 62.500', /Bu deneme 62\.500 ⛃ akçe tutar\./.test(l), l);
+  if (w) {
+    await ali.clickWindow(11, 0, 0).catch(() => {}); await H.sleep(800);
+  }
+  const bal = await H.cmdWait('balance Ali', /\$[\d,.]+/);
+  H.check('çarpanlı bedel bakiyeden düştü (37.500 kaldı)', bal && /\$37,500/.test(bal), bal);
+
   ali.quit(); await H.sleep(500);
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);

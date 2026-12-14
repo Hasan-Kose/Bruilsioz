@@ -73,6 +73,9 @@ public final class SpawnerListener implements Listener {
             return;
         }
         if (s().requireShift && !p.isSneaking()) {
+            if (e.getHand() == EquipmentSlot.HAND && (e.getItem() == null || !e.getItem().getType().isBlock())) {
+                service().hint(p, block);
+            }
             return;
         }
         // İki el olayından yalnızca ana el işlem başlatır; yan el de iptal edilir ki blok konmasın.

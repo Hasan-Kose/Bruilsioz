@@ -19,6 +19,8 @@ settings:
 
   # Menü yalnızca Shift + Sağ Tık ile açılsın mı? (false: normal sağ tık da açar)
   require-shift-right-click: true
+  # Shift'siz sağ tıklayana aksiyon çubuğunda ipucu göster (oyuncu başına en çok 3 sn'de bir)
+  hint-on-right-click: true
 
   # Onay biçimi:
   #   GUI         → 27 yuvalık onay menüsü
@@ -63,6 +65,14 @@ bonuses:
   # Birden fazla varsa en yükseği geçerlidir.
   rank:
     enabled: true
+
+# Bedel çarpanı (isteğe bağlı, varsayılan kapalı). Oyuncunun sahip olduğu izinlerden
+# en yüksek çarpan uygulanır; hiçbiri yoksa ×1. Örnek: çağ izinleriyle (hs.cag.N) bedeli
+# ilerleyen çağlarda artırmak için:
+#   cost-multipliers:
+#     hs.cag.3: 1.5
+#     hs.cag.5: 2.5
+cost-multipliers: {}
 
 sounds:
   success: "entity.player.levelup"

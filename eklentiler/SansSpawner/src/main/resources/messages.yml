@@ -25,6 +25,7 @@ egg-blocked: "<gray>Spawner türü yumurtayla değiştirilemez. <#FF5C5C>(✘)"
 not-owner: "<gray>Bu spawner size ait değil. <#FF5C5C>(✘)"
 
 confirm-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <gray>Onay için <#FFD84D><seconds> sn</#FFD84D> içinde yine Shift + sağ tıklayın."
+hint-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <gray>Şansınızı denemek için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>."
 confirm-expired: "<gray>Onay süresi doldu. <#FFD84D>(⌛)"
 
 success: "<gray>Şans yaver gitti, <#33EEBB><mob></#33EEBB> artık sizin <dark_gray>›</dark_gray> <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi. <#5CFF8A>(✔)"
