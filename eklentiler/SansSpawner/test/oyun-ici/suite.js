@@ -94,12 +94,21 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('menü açılıyor', !!w);
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));
   const infoLore = menuLore(w);
-  H.check('bilgi: bedel 5.000 ⛃ akçe', /Bir deneme 5\.000 ⛃ akçe\./.test(infoLore), infoLore);
-  H.check('bilgi: İpeksi Dokunuş ipucu', /ʙᴏɴᴜs › Kullanırsanız \+%10 eklenir\./.test(infoLore));
+  H.check('bilgi: bedel 5.000 ⛃ akçe', /Bir deneme 5\.000 ⛃ akçe tutar\./.test(infoLore), infoLore);
+  H.check('bilgi: İpeksi Dokunuş ipucu', /ᴅᴜʀᴜᴍ › Kullanırsanız şansa \+%10 eklenir\./.test(infoLore));
   H.check('bilgi: rütbe bonusu yok', /Rütbeniz ek şans vermiyor\./.test(infoLore));
-  H.check('bilgi: toplam şans %100', /Kazanma olasılığı %100\./.test(infoLore));
+  H.check('bilgi: toplam şans %100', /Bu denemede kazanma payı %100\./.test(infoLore));
   H.check('onay düğmesi', w && /şᴀɴsıɴı ᴅᴇɴᴇ/.test(nameOf(w.slots[CONFIRM])), w && nameOf(w.slots[CONFIRM]));
   H.check('vazgeç düğmesi alt ortada', w && /ᴠᴀᴢɢᴇç/.test(nameOf(w.slots[CANCEL])));
+  // Çerçeveli kart: ortalı ad, üstü çizili renkli çizgi, ortalı bölüm başlığı, ortalı giriş
+  const cf = w && w.slots[CONFIRM];
+  const cfLore = cf ? (cf.customLore || []).map(text) : [];
+  H.check('kart: ad ortalı ve ❖ çerçeveli', cf && /^ {3,}❖ şᴀɴsıɴı ᴅᴇɴᴇ ❖$/.test(nameOf(cf)), cf && JSON.stringify(nameOf(cf)));
+  H.check('kart: üstte ve altta çizgi', cf && /strikethrough/.test(JSON.stringify(cf.customLore[0])) &&
+    /strikethrough/.test(JSON.stringify(cf.customLore[cfLore.length - 1])) && /^ +$/.test(cfLore[0]), JSON.stringify(cfLore[0]));
+  H.check('kart: ortalı bölüm başlığı', cfLore.some(l => /^ *\s+ ❖ ᴅᴇɴᴇᴍᴇ ❖ \s+$/.test(l)), JSON.stringify(cfLore));
+  H.check('kart: giriş ortalı', cfLore.some(l => /^ {2,}Onayladığınızda bedel hemen ödenir\.$/.test(l)));
+  H.check('kart: tıklama satırı', cfLore.some(l => /^ +➥ Şansınızı denemek için sol tıklayın\.$/.test(l)));
   H.check('45 yuvalık menü', w && w.slots.length >= 45 && w.inventoryStart === 45, w && w.inventoryStart);
   let out = await confirm(ali, w);
   H.check('başarı mesajı', /yaver gitti/.test(out), out);
@@ -155,7 +164,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   ali.stopDigging?.();
   H.check('doğal spawner kırılamadı', await blockName(ali, p) === 'spawner');
   H.check('kırma denemesi menüyü açtı', !!w);
-  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /Kazmanız \+%10 ekliyor/.test(menuLore(w)), menuLore(w));
+  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /Kazmanız şansa \+%10 ekliyor/.test(menuLore(w)), menuLore(w));
   if (w) { await ali.clickWindow(CANCEL, 0, 0).catch(() => {}); await H.sleep(500); }
   H.check('Vazgeç sonrası blok yerinde', await blockName(ali, p) === 'spawner');
   H.check('Vazgeç parayı düşürmedi', await balance('Ali') === 95000);

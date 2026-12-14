@@ -28,7 +28,7 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 | `spawners.yml` | Türlere, fiyatlara ve şanslara dokunulmaz; yalnızca sonradan gelen alanlar (`broadcast-on-win`) eklenir, yeni tür eklenmez |
 | `messages.yml` | Metinler sürümle değiştiği için dosya yenisiyle değiştirilir; kendi düzenlemeleriniz `messages.yml.v<eski>.bak` içinde kalır |
 
-3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" notu çıkar. `/sansspawner version`
+3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" notu çıkar (`messages.yml` için `→ 3`). `/sansspawner version`
    eklenti ve dosya sürümlerini, yüklü tür sayısını ve ekonomi sağlayıcısını gösterir.
 
 Sürüm aynıysa dosyalara dokunulmaz. Dosya sürümü eklentininkinden yeniyse (eski jar'a geri
@@ -38,7 +38,7 @@ dönüş) dosya değiştirilmez, yalnızca konsola uyarı düşer.
 
 | Durum | Davranış |
 | :--- | :--- |
-| Doğal spawner + **Shift + Sağ Tık** | 45 yuvalık onay menüsü açılır: bedel, temel şans, İpeksi Dokunuş, toplam şans, rütbe, başarısızlık, bakiye, animasyonlu şans göstergesi, Şansını Dene · Vazgeç |
+| Doğal spawner + **Shift + Sağ Tık** | 45 yuvalık onay menüsü açılır; kartlar çerçeveli (gradyanlı small caps ad, renkli çizgi, ortalı başlık): bedel, temel şans, İpeksi Dokunuş, toplam şans, rütbe, başarısızlık, bakiye, animasyonlu şans göstergesi, şᴀɴsıɴı ᴅᴇɴᴇ · ᴠᴀᴢɢᴇç |
 | Doğal spawner + Shift'siz sağ tık | Aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu (`hint-on-right-click`) |
 | Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
 | Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere); sunucuya GRAINLORD önekli duyuru, bildirim sesi ve 7 sn'lik animasyonlu sarı BossBar |
@@ -195,7 +195,7 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 74/74: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 79/79 (çerçeveli kart: ortalı ad, çizgiler, ortalı başlık ve giriş): Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması

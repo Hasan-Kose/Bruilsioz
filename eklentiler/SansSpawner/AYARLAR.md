@@ -324,11 +324,12 @@ anahtarlarındadır; `<player>`, `<mob>`, `<chance>`, `<cost>` kullanılabilir.
 
 ## 9. Onay menüsü
 
-45 yuvalık menü sunucu menü düzenine uyar: bilgi üst ortada, Vazgeç alt ortada.
+45 yuvalık menü sunucu menü düzenine uyar: bilgi üst ortada, Vazgeç alt ortada. Çerçeve siyah camdır;
+dört köşe ile bilgi ve Vazgeç öğelerinin iki yanı sarı camla vurgulanır.
 
 | Yuva | Öğe | Gösterir |
 | :--- | :--- | :--- |
-| 4 | Spawner | Türün adı ve menünün amacı |
+| 4 | Spawner | Menünün amacı ve deneme adımları |
 | 10 | Altın külçe | Bedel |
 | 11 | Tecrübe şişesi | Türün temel şansı |
 | 12 | Kitap / büyülü kitap | İpeksi Dokunuş bonusu (eldeki kazmada varsa parlar) |
@@ -341,6 +342,38 @@ anahtarlarındadır; `<player>`, `<mob>`, `<chance>`, `<cost>` kullanılabilir.
 | 40 | Bariyer | Vazgeç |
 
 Bütün metinler `messages.yml` → `menu.*` altındadır (`<ad>-name`, `<ad>-lore`).
+
+### Çerçeveli kartlar
+
+Bilgi kartları (4, 10–16, 31) çerçeveli düzendedir:
+
+```
+           ❖ ʙᴇᴅᴇʟ ❖                     ad: small caps, gradyan, ortalı
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━   iki renk arasında akan çizgi
+   Her denemenin ücreti peşin alınır.   giriş: iki kısa cümle, ortalı
+    Zar tutmasa da akçe geri dönmez.
+
+━━━━━━━━━━━ ❖ ᴅᴇɴᴇᴍᴇ ❖ ━━━━━━━━━━━    bölüm başlığı: ortalı, yanları zeminden renge açılır
+▸ ᴛᴜᴛᴀʀ › Bir deneme 25.000 ⛃ akçe tutar.     maddeler sola hizalı
+▸ ɪᴀᴅᴇ › Hiçbir sonuçta geri ödeme yapılmaz.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+Lore satırlarında üç komut kullanılır:
+
+| Komut | Ne yapar |
+| :--- | :--- |
+| `<cizgi:#FFC94D:#FFD84D>` | Kart genişliğinde, iki renk arasında akan üstü çizili çizgi |
+| `<baslik:#FFC94D>ᴅᴇɴᴇᴍᴇ` | Ortalı, kalın bölüm başlığı; iki yanında zeminden bu renge açılan çizgi |
+| `<orta>` | Satırı kart genişliğine göre ortalar |
+
+Kart genişliği, yer tutucular oyuncunun gerçek değerleriyle (mob adı, bedel, bakiye) doldurulduktan
+sonra piksel olarak ölçülür. Bu yüzden uzun bir mob adı ya da büyük bir bedel çerçeveyi bozmaz.
+Kart en az 216 px genişliğindedir; böylece kartların çizgileri aynı boyda durur. Lore'da çizgi
+varsa ad da kendiliğinden ortalanır. Komut kullanmayan öğeler (Vazgeç, şans camları) düz kalır.
+
+Durum sembolü (`(✔)`, `(✘)`, `(⚠)`, `(⌛)`) ❖ çerçeveli adın içine yazılmaz; girişin son cümlesinin
+sonunda durur.
 
 ## 10. İşlem kaydı (`audit-log`)
 

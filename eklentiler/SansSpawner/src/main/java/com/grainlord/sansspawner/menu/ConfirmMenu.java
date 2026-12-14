@@ -51,7 +51,9 @@ public final class ConfirmMenu implements InventoryHolder {
     public static final int SLOT_CONFIRM = 31;
     public static final int SLOT_CANCEL = 40;
 
-    private static final int[] FRAME = {0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44};
+    private static final int[] FRAME = {1, 2, 6, 7, 9, 17, 18, 26, 27, 35, 37, 38, 42, 43};
+    /** Sarı vurgu: dört köşe, bilgi ve vazgeç öğelerinin iki yanı. */
+    private static final int[] ACCENT = {0, 8, 36, 44, 3, 5, 39, 41};
     private static final int[] FLOOR = {28, 29, 30, 32, 33, 34};
 
     private final BlockKey key;
@@ -82,10 +84,14 @@ public final class ConfirmMenu implements InventoryHolder {
         ConfirmMenu menu = new ConfirmMenu(key, q, m.get("menu.title", r));
         Inventory inv = menu.inventory;
 
-        ItemStack frame = pane(Material.GRAY_STAINED_GLASS_PANE);
-        ItemStack floor = pane(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack frame = pane(Material.BLACK_STAINED_GLASS_PANE);
+        ItemStack accent = pane(Material.YELLOW_STAINED_GLASS_PANE);
+        ItemStack floor = pane(Material.GRAY_STAINED_GLASS_PANE);
         for (int i : FRAME) {
             inv.setItem(i, frame);
+        }
+        for (int i : ACCENT) {
+            inv.setItem(i, accent);
         }
         for (int i : FLOOR) {
             inv.setItem(i, floor);
@@ -147,10 +153,11 @@ public final class ConfirmMenu implements InventoryHolder {
     /** Ad ve açıklama messages.yml'deki {@code <key>-name} ve {@code <key>-lore} anahtarlarından gelir. */
     private static ItemStack item(Material mat, boolean glint, Messages m, String key, TagResolver r) {
         ItemStack it = ItemStack.of(mat);
+        LoreFrame.Result framed = LoreFrame.build(m.get(key + "-name", r), m.rawList(key + "-lore"), raw -> m.parse(raw, r));
         it.editMeta(meta -> {
-            meta.displayName(plain(m.get(key + "-name", r)));
+            meta.displayName(plain(framed.name()));
             List<Component> lore = new ArrayList<>();
-            for (Component c : m.list(key + "-lore", r)) {
+            for (Component c : framed.lore()) {
                 lore.add(plain(c));
             }
             meta.lore(lore);

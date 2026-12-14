@@ -74,6 +74,16 @@ public final class Messages {
         return MM.deserialize(raw(key), TagResolver.resolver(TagResolver.resolver(resolvers), indent));
     }
 
+    /** Liste anahtarının ham (çözülmemiş) satırları. */
+    public List<String> rawList(String key) {
+        return yaml.getStringList(key);
+    }
+
+    /** Tek bir ham satırı bu dosyanın yer tutucularıyla (ve &lt;indent&gt; ile) çözer. */
+    public Component parse(String raw, TagResolver... resolvers) {
+        return MM.deserialize(raw, TagResolver.resolver(TagResolver.resolver(resolvers), indent));
+    }
+
     public List<Component> list(String key, TagResolver... resolvers) {
         TagResolver r = TagResolver.resolver(TagResolver.resolver(resolvers), indent);
         List<Component> out = new ArrayList<>();

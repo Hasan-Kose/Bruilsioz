@@ -20,13 +20,14 @@ const rd = f => fs.existsSync(D + f) ? fs.readFileSync(D + f, 'utf8') : '';
   H.check('spawners: yeni tür eklenmedi', !/^COW:/m.test(s) && /^file-version: 2$/m.test(s), s);
   H.check('2 tür yüklendi', H.lines.some(l => /2 spawner türü yüklendi/.test(l)));
   const m = rd('messages.yml');
-  H.check('messages: yenisi yazıldı', /^file-version: 2$/m.test(m) && /ɢʀᴀɪɴʟᴏʀᴅ/.test(m) && !/ESKI/.test(m));
+  H.check('messages: yenisi yazıldı', /^file-version: 3$/m.test(m) && /ɢʀᴀɪɴʟᴏʀᴅ/.test(m) && !/ESKI/.test(m));
   H.check('messages: eski metin yedekte', /ESKI METIN/.test(rd('messages.yml.v1.bak')));
-  H.check('konsolda üç güncelleme notu', H.lines.filter(l => /1 → 2 sürümüne güncellendi/.test(l)).length === 3);
+  H.check('konsolda üç güncelleme notu', H.lines.filter(l => /1 → 2 sürümüne güncellendi/.test(l)).length === 2 &&
+    H.lines.some(l => /messages\.yml 1 → 3 sürümüne güncellendi/.test(l)));
   const out = await H.cmdWait('sansspawner version', /ᴇᴋᴏɴᴏᴍɪ ›/);
   const blk = H.lines.slice(-8).join('\n');
   H.check('sürüm komutu: eklenti', /süʀüᴍ › Eklenti 1\.1\.0 çalışıyor\./.test(blk), blk);
-  H.check('sürüm komutu: dosyalar', /config v2, spawners v2, messages v2\./.test(blk), blk);
+  H.check('sürüm komutu: dosyalar', /config v2, spawners v2, messages v3\./.test(blk), blk);
   H.check('sürüm komutu: tür sayısı', /Yüklü spawner türü 2\./.test(blk), blk);
   await H.stopServer();
   // İkinci açılış: aynı sürüm, dokunulmaz
@@ -37,10 +38,10 @@ const rd = f => fs.existsSync(D + f) ? fs.readFileSync(D + f, 'utf8') : '';
     fs.readdirSync(D).filter(f => f.endsWith('.bak')).length === before);
   await H.stopServer();
   // Daha yeni dosya: dokunulmaz, uyarı
-  fs.writeFileSync(D + 'messages.yml', rd('messages.yml').replace(/^file-version: 2$/m, 'file-version: 9'));
+  fs.writeFileSync(D + 'messages.yml', rd('messages.yml').replace(/^file-version: 3$/m, 'file-version: 9'));
   await H.startServer();
   H.check('yeni sürüm dosyaya dokunulmadı', /^file-version: 9$/m.test(rd('messages.yml')) &&
-    H.lines.some(l => /messages\.yml sürümü \(9\) eklentinin bildiğinden \(2\) yeni/.test(l)));
+    H.lines.some(l => /messages\.yml sürümü \(9\) eklentinin bildiğinden \(3\) yeni/.test(l)));
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);
 })().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });
