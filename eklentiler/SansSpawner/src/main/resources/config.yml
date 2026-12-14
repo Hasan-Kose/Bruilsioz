@@ -5,6 +5,9 @@
 #  Değişiklikten sonra: /sansspawner reload
 # ─────────────────────────────────────────────────────────────
 
+# Dosya sürümü: eklenti güncellerken kullanır, elle değiştirmeyin.
+file-version: 2
+
 settings:
   # Para sembolü; mesajlarda "<#FFC94D>5.000 ⛃</#FFC94D> akçe" biçiminde kullanılır
   currency-symbol: "⛃"
@@ -24,7 +27,7 @@ settings:
   hint-on-right-click: true
 
   # Onay biçimi:
-  #   GUI         → 27 yuvalık onay menüsü
+  #   GUI         → 45 yuvalık onay menüsü
   #   CLICK_TWICE → aksiyon çubuğunda bilgi; confirm-seconds içinde ikinci Shift + Sağ Tık onaylar
   confirm-mode: "GUI"
   confirm-seconds: 5
@@ -126,5 +129,5 @@ audit-log:
 item:
   name: "<!italic><#33EEBB><mob>"
   lore:
-    - "<!italic><dark_gray>▸ <gray>Tür <dark_gray>› <white>Bu spawner <entity> çağırır."
-    - "<!italic><dark_gray>▸ <gray>Sahip <dark_gray>› <white>Yere koyduğunuzda size ait olur."
+    - "<!italic><dark_gray>▸ <gray>ᴛüʀ <dark_gray>› <white>Bu spawner <entity> çağırır."
+    - "<!italic><dark_gray>▸ <gray>sᴀʜɪᴘ <dark_gray>› <white>Yere koyduğunuzda size ait olur."

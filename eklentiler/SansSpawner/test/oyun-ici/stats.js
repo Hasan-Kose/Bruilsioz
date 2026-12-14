@@ -66,7 +66,7 @@ const papi = async ph => { const l = await H.cmdWait(`papi parse Ali ${ph}`, /IN
 
   // Yeniden başlat: sayaçlar korunmalı
   await H.startServer();
-  l = await H.cmdWait('sansspawner stats', /Toplam ›/);
+  l = await H.cmdWait('sansspawner stats', /ᴛᴏᴘʟᴀᴍ ›/);
   H.check('yeniden başlatma sonrası toplam korunuyor', l && /3 deneme, %66,7 başarı/.test(l), l);
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);

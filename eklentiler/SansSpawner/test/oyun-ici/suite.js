@@ -95,11 +95,11 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));
   const infoLore = menuLore(w);
   H.check('bilgi: bedel 5.000 ⛃ akçe', /Bir deneme 5\.000 ⛃ akçe\./.test(infoLore), infoLore);
-  H.check('bilgi: İpeksi Dokunuş ipucu', /Bonus › Kullanırsanız \+%10 eklenir\./.test(infoLore));
+  H.check('bilgi: İpeksi Dokunuş ipucu', /ʙᴏɴᴜs › Kullanırsanız \+%10 eklenir\./.test(infoLore));
   H.check('bilgi: rütbe bonusu yok', /Rütbeniz ek şans vermiyor\./.test(infoLore));
   H.check('bilgi: toplam şans %100', /Kazanma olasılığı %100\./.test(infoLore));
-  H.check('onay düğmesi', w && /Şansını Dene/.test(nameOf(w.slots[CONFIRM])), w && nameOf(w.slots[CONFIRM]));
-  H.check('vazgeç düğmesi alt ortada', w && /Vazgeç/.test(nameOf(w.slots[CANCEL])));
+  H.check('onay düğmesi', w && /şᴀɴsıɴı ᴅᴇɴᴇ/.test(nameOf(w.slots[CONFIRM])), w && nameOf(w.slots[CONFIRM]));
+  H.check('vazgeç düğmesi alt ortada', w && /ᴠᴀᴢɢᴇç/.test(nameOf(w.slots[CANCEL])));
   H.check('45 yuvalık menü', w && w.slots.length >= 45 && w.inventoryStart === 45, w && w.inventoryStart);
   let out = await confirm(ali, w);
   H.check('başarı mesajı', /yaver gitti/.test(out), out);
@@ -109,7 +109,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('envantere 1 spawner geldi', countSpawners(ali) === 1, countSpawners(ali));
   const sp = ali.inventory.items().find(i => i.name === 'spawner');
   H.check('eşya adı Zombi Spawnerı', sp && /Zombi Spawnerı/.test(nameOf(sp)), sp && nameOf(sp));
-  H.check('eşya açıklaması üslupta', sp && /Tür › Bu spawner .*çağırır\./.test(loreOf(sp)), sp && loreOf(sp));
+  H.check('eşya açıklaması üslupta', sp && /ᴛüʀ › Bu spawner .*çağırır\./.test(loreOf(sp)), sp && loreOf(sp));
   H.check('bakiye 95.000', await balance('Ali') === 95000);
   H.check('işlem kaydı SUCCESS', /\| ZOMBIE \| cost=5000\.00 .*\| SUCCESS$/.test(auditTail()), auditTail());
 

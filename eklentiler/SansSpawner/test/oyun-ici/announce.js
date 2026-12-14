@@ -60,7 +60,7 @@ async function win(bot, mob = 'zombie', x = 0) {
   H.check('GLOBAL: Veli çubuğu görüyor', veli.bars.size === 1, veli.bars.size);
   H.check('GLOBAL: Ali çubuğu görüyor', ali.bars.size === 1, ali.bars.size);
   const created = veli.barLog.find(e => e[0] === '+');
-  H.check('çubuk başlığı', created && /Ali › Zombi Spawnerı › %100 şansla kazandı/.test(created[2]), created && created[2]);
+  H.check('çubuk başlığı', created && /Ali › Zombi Spawnerı › %100 şᴀɴsʟᴀ ᴋᴀᴢᴀɴᴅı/.test(created[2]), created && created[2]);
   H.check('çubuk rengi sarı', created && created[3] === 'yellow', created && created[3]);
   await H.sleep(2000);
   const ups = veli.barLog.filter(e => e[0] === '~').map(e => e[2]);

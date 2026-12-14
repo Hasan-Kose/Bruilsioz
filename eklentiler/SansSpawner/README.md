@@ -5,15 +5,34 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 
 - Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
 - Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
-- Hazır jar: `dist/SansSpawner-1.0.0.jar` → `plugins/` klasörüne kopyalayın
+- Hazır jar: `dist/SansSpawner-1.1.0.jar` → `plugins/` klasörüne kopyalayın
 - Ayarlar ve spawner türlerini düzenleme: [AYARLAR.md](AYARLAR.md)
+- Sürüm notları: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 
 ## Kurulum
 
-1. `dist/SansSpawner-1.0.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
+1. `dist/SansSpawner-1.1.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
 2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml`, `spawners.yml` ve `messages.yml` oluşur.
    Eski sürümden geçişte `config.yml`'deki `spawners:` bölümü kendiliğinden `spawners.yml`'e taşınır.
 3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
+
+## Güncelleme
+
+1. Sunucuyu kapatın, `plugins/` içindeki eski `SansSpawner-*.jar` dosyasını silip yenisini koyun.
+2. Sunucuyu açın. Her ayar dosyasının başında `file-version` vardır; eklenti eski sürümdeki
+   dosyayı önce `<dosya>.v<eski>.bak` olarak yedekler, sonra günceller:
+
+| Dosya | Güncellemede ne olur |
+| :--- | :--- |
+| `config.yml` | Sizin bütün değerleriniz korunur; yalnızca yeni ayarlar (açıklamalarıyla) eklenir |
+| `spawners.yml` | Türlere, fiyatlara ve şanslara dokunulmaz; yalnızca sonradan gelen alanlar (`broadcast-on-win`) eklenir, yeni tür eklenmez |
+| `messages.yml` | Metinler sürümle değiştiği için dosya yenisiyle değiştirilir; kendi düzenlemeleriniz `messages.yml.v<eski>.bak` içinde kalır |
+
+3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" notu çıkar. `/sansspawner version`
+   eklenti ve dosya sürümlerini, yüklü tür sayısını ve ekonomi sağlayıcısını gösterir.
+
+Sürüm aynıysa dosyalara dokunulmaz. Dosya sürümü eklentininkinden yeniyse (eski jar'a geri
+dönüş) dosya değiştirilmez, yalnızca konsola uyarı düşer.
 
 ## Nasıl çalışır
 
@@ -81,6 +100,7 @@ en sağlıklısı; çağa göre ölçekli bedel istenirse bu ayrı bir geliştir
 | `/sansspawner info` — bakılan spawner: köken, sahip, tür, bedel, sizin şansınız, bekleme | `sansspawner.use` |
 | `/sansspawner give <oyuncu> <mob> [adet]` | `sansspawner.admin` |
 | `/sansspawner reload` | `sansspawner.admin` |
+| `/sansspawner version` — eklenti ve dosya sürümleri, tür sayısı, ekonomi | `sansspawner.admin` |
 | `/sansspawner stats [oyuncu]` — tür başına deneme, başarı oranı ve eriyen akçe (ya da bir oyuncunun toplamı) | `sansspawner.admin` |
 | `/sansspawner mark [oyuncu]` — bakılan spawner'ı oyuncu spawner'ı sayar (sahibi siz ya da verilen oyuncu); eklenti kurulmadan önce oyuncuların koyduğu spawner'lar için | `sansspawner.admin` |
 | `/sansspawner unmark` — bakılan spawner'ı yeniden doğal sayar | `sansspawner.admin` |
@@ -112,8 +132,9 @@ PlaceholderAPI kuruluysa (isteğe bağlı) şu yer tutucular kaydolur:
 ## Metinler
 
 `messages.yml` GRAINLORD üslubundadır: durum sembolü satır sonunda ve parantez içinde
-(`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ Etiket › Cümle.` biçimindedir,
-para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 uyarıyla
+(`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ ᴇᴛɪᴋᴇᴛ › Cümle.` biçimindedir,
+etiketler, menü eşya adları, başlıklar ve BossBar'ın sabit kısmı small caps yazılır (`ğ`, `x`,
+`w`, `q` içeren sözcükler normal kalır; cümleler normal harfle), para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 uyarıyla
 geçer; kalan 2 "nokta yok" hatası yanlış alarmdır: `<silk_line>` ve `<rank_line>` yer
 tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
 
@@ -127,8 +148,7 @@ mesajları iki satırdır: ilk satır sonucu ve durum sembolünü, ikinci satır
 öneğin piksel genişliğinden kendisi hesaplar, öneği değiştirirseniz hizalama kendiliğinden
 uyar. Durum sembolünün parantezi koyu gri, sembolün kendisi renklidir: `(✔)`.
 
-Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
-değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
+Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir (bkz. Güncelleme).
 
 ## Belgeye göre eklenen ayarlar
 
@@ -163,7 +183,7 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 
 ```bash
 gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3
-# çıktı: build/libs/SansSpawner-1.0.0.jar
+# çıktı: build/libs/SansSpawner-1.1.0.jar
 ```
 
 Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).
@@ -184,10 +204,11 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
 - `announce.js` — 21/21: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` ve bypass duyurulmuyor
+- `update.js` — 21/21: 1.0.0 dosyalarından güncelleme; üç dosya da yedekleniyor, `config.yml` değerleri ve `spawners.yml` fiyatları korunuyor, eksik ayar ve `broadcast-on-win` ekleniyor, isteğe bağlı alan eklenmiyor, `messages.yml` yenileniyor, `/sansspawner version` doğru, ikinci açılışta dokunulmuyor, yeni sürümlü dosyaya dokunulmuyor
 - `migrate.js` — 5/5: eski `config.yml`'deki `spawners:` bölümü `spawners.yml`'e fiyatlarıyla taşınıyor, ikinci açılışta tekrar taşınmıyor
 - `types.js` — 14/14: 60 türün hepsi uyarısız yüklenir; Creeper, Wither İskeleti, İnek, Aksolotl, Parched ve Camel Husk spawner'larında menü açılır ve alınır
 - `explode.js` — 3/3: patlamada doğal spawner yerinde kalır, oyuncu spawner'ı vanilla gibi yok olur, ayar kapanınca doğal spawner da yok olur
-- `rank.js` — 9/9: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
+- `rank.js` — 9/9 (LuckPerms izni gelene dek menüyü yeniden açar; önceki ara sıra hata giderildi): LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 
 Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu).

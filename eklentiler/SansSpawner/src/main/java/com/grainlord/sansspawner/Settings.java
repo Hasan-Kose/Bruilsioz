@@ -143,6 +143,9 @@ public final class Settings {
         ConfigurationSection sec = spawners;
         if (sec != null) {
             for (String key : sec.getKeys(false)) {
+                if (FileUpdater.KEY.equals(key)) {
+                    continue;
+                }
                 EntityType type;
                 try {
                     type = EntityType.valueOf(key.toUpperCase(Locale.ROOT));

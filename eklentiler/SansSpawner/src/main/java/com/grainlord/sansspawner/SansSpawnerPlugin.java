@@ -63,8 +63,18 @@ public final class SansSpawnerPlugin extends JavaPlugin {
 
     /** config.yml, spawners.yml ve messages.yml'i yeniden okur; açık BossBar'ları kaldırır. */
     public void reload() {
+        FileUpdater updater = new FileUpdater(this);
+        updater.update("config.yml");
         reloadConfig();
-        settings = new Settings(getConfig(), loadSpawners(), getLogger());
+        ensureSpawnersFile();
+        updater.update("spawners.yml");
+        org.bukkit.configuration.ConfigurationSection spawners = org.bukkit.configuration.file.YamlConfiguration
+                .loadConfiguration(new java.io.File(getDataFolder(), "spawners.yml"));
+        if (spawners.getKeys(false).isEmpty() && getConfig().isConfigurationSection("spawners")) {
+            spawners = getConfig().getConfigurationSection("spawners");
+        }
+        settings = new Settings(getConfig(), spawners, getLogger());
+        updater.update("messages.yml");
         messages = new Messages(this, settings);
         if (bossBars != null) {
             bossBars.clearAll();
@@ -72,10 +82,10 @@ public final class SansSpawnerPlugin extends JavaPlugin {
     }
 
     /**
-     * spawners.yml'i okur. Dosya yoksa: eski sürümlerin config.yml'indeki spawners bölümü varsa
+     * spawners.yml'in var olmasını sağlar. Dosya yoksa: eski sürümlerin config.yml'indeki spawners bölümü varsa
      * aynen taşınır (sunucunun kendi fiyatları korunur), yoksa varsayılan dosya yazılır.
      */
-    private org.bukkit.configuration.ConfigurationSection loadSpawners() {
+    private void ensureSpawnersFile() {
         java.io.File file = new java.io.File(getDataFolder(), "spawners.yml");
         if (!file.exists()) {
             org.bukkit.configuration.ConfigurationSection old = getConfig().getConfigurationSection("spawners");
@@ -90,13 +100,11 @@ public final class SansSpawnerPlugin extends JavaPlugin {
                             + old.getKeys(false).size() + " tür). config.yml'deki eski bölümü silebilirsiniz; artık okunmuyor.");
                 } catch (java.io.IOException e) {
                     getLogger().severe("spawners.yml yazılamadı: " + e.getMessage());
-                    return old;
                 }
             } else {
                 saveResource("spawners.yml", false);
             }
         }
-        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
     }
 
     public Settings settings() {

@@ -10,6 +10,18 @@ async function openMenu(bot, p) {
   await bot.activateBlock(bot.blockAt(p)).catch(() => {});
   const w = await win; bot.setControlState('sneak', false); return w;
 }
+// LuckPerms izni birkaç tick gecikebilir: menüyü desen görünene dek (en çok 6 kez) yeniden aç.
+async function menuUntil(bot, p, re) {
+  let l = '';
+  for (let i = 0; i < 6; i++) {
+    const w = await openMenu(bot, p);
+    l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+    if (w) bot.closeWindow(w);
+    if (re.test(l)) break;
+    await H.sleep(700);
+  }
+  return l;
+}
 (async () => {
   await H.startServer();
   H.cmd('gamerule doMobSpawning false'); H.cmd('gamerule spawnerBlocksWork false');
@@ -21,13 +33,12 @@ async function openMenu(bot, p) {
   const p = new Vec3(0, -60, 2);
   // BLAZE: temel %30, silk +%5, sınır %85
   let w = await openMenu(ali, p); let l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
-  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /Bonus › Kullanırsanız \+%5 eklenir\./.test(l) && /Kazanma olasılığı %30\./.test(l), l);
+  H.check('bonus yok: rütbe +%0, toplam %30', /Rütbeniz ek şans vermiyor\./.test(l) && /ʙᴏɴᴜs › Kullanırsanız \+%5 eklenir\./.test(l) && /Kazanma olasılığı %30\./.test(l), l);
   if (w) ali.closeWindow(w);
 
   await H.cmdWait('lp user Ali permission set sansspawner.bonus.5 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali permission set sansspawner.bonus.12.5 true', /Set|ayarland/i, 8000);
-  await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  w = null; l = await menuUntil(ali, p, /Rütbeniz \+%12,5 ekliyor/);
   H.check('iki bonus yetkisinden en yükseği (+%12,5)', /Rütbeniz \+%12,5 ekliyor/.test(l), l);
   H.check('toplam %42,5', /Kazanma olasılığı %42,5\./.test(l));
   if (w) ali.closeWindow(w);
@@ -36,16 +47,14 @@ async function openMenu(bot, p) {
   await H.cmdWait('lp creategroup vip', /vip/i, 8000);
   await H.cmdWait('lp group vip permission set sansspawner.bonus.60 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali parent add vip', /vip/i, 8000);
-  await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  w = null; l = await menuUntil(ali, p, /Rütbeniz \+%60 ekliyor/);
   H.check('grup bonusu (+%60) geçerli', /Rütbeniz \+%60 ekliyor/.test(l), l);
   H.check('toplam üst sınırda (%85)', /Kazanma olasılığı %85\./.test(l));
   if (w) ali.closeWindow(w);
 
   // false değerli yetki sayılmaz
   await H.cmdWait('lp group vip permission set sansspawner.bonus.60 false', /Set|ayarland/i, 8000);
-  await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  w = null; l = await menuUntil(ali, p, /Rütbeniz \+%12,5 ekliyor/);
   H.check('false yetki sayılmıyor (+%12,5\'e döndü)', /Rütbeniz \+%12,5 ekliyor/.test(l), l);
   if (w) ali.closeWindow(w);
 
@@ -58,8 +67,7 @@ async function openMenu(bot, p) {
   if (w) ali.closeWindow(w);
   await H.cmdWait('lp user Ali permission set test.cag.3 true', /Set|ayarland/i, 8000);
   await H.cmdWait('lp user Ali permission set test.cag.5 true', /Set|ayarland/i, 8000);
-  await H.sleep(1500);
-  w = await openMenu(ali, p); l = w ? w.slots.slice(0, 45).filter(Boolean).map(loreOf).join(' | ') : '';
+  w = null; l = await menuUntil(ali, p, /Bir deneme 62\.500 ⛃ akçe\./);
   H.check('en yüksek çarpan (×2,5) → 62.500', /Bir deneme 62\.500 ⛃ akçe\./.test(l), l);
   if (w) {
     await ali.clickWindow(31, 0, 0).catch(() => {}); await H.sleep(800);

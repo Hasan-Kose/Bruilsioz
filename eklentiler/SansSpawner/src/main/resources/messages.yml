@@ -1,11 +1,14 @@
 # Bütün metinler MiniMessage biçimindedir: https://docs.advntr.dev/minimessage/format.html
 # GRAINLORD üslubu: durum sembolü satır sonunda ve parantez içinde (✔ ✘ ⌛ ⚠ ℹ), cümleler
-# noktayla biter, etiket satırları "▸ Etiket › Cümle." biçimindedir. Para: <#FFC94D>5.000 ⛃</#FFC94D> akçe.
+# noktayla biter, etiket satırları "▸ ᴇᴛɪᴋᴇᴛ › Cümle." biçimindedir; etiketler,
+# eşya adları ve başlıklar small caps yazılır (ğ, x, w, q içeren sözcükler normal kalır). Para: <#FFC94D>5.000 ⛃</#FFC94D> akçe.
 # Renkler: vurgu #33EEBB, akçe #FFC94D, olumlu #5CFF8A, olumsuz #FF5C5C, süre #FFD84D,
 # uyarı #FFA94D, bilgi #5CC8FF, sayı #FF77FF. Teslimden önce: araclar/kontrol.py --tum messages.yml
 #
 # Yer tutucular: <mob> <type> <cost> <missing> <balance> <base> <silk> <rank> <chance> <cap>
 #                <time> <seconds> <fail> <owner> <player> <amount> <error>
+
+file-version: 2
 
 prefix: "<b><gradient:#FFD84D:#FFD27A>ɢʀᴀɪɴʟᴏʀᴅ</gradient></b> <dark_gray>›</dark_gray> <white>"
 
@@ -17,7 +20,7 @@ busy: "<gray>Spawner meşgul, biraz sonra deneyin. <dark_gray>(<#FFA94D>⚠</#FF
 gone: "<gray>Spawner artık yerinde değil ya da değişmiş. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
 too-far: "<gray>Spawner'a çok uzaksınız. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
 economy-missing: "<gray>Ekonomi sistemi bulunamadı, yetkiliye bildirin. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
-economy-error: "<gray>Ödeme alınamadı, hiçbir şey değişmedi. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Neden <dark_gray>›</dark_gray> <white><error></white>."
+economy-error: "<gray>Ödeme alınamadı, hiçbir şey değişmedi. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>ɴᴇᴅᴇɴ <dark_gray>›</dark_gray> <white><error></white>."
 no-money: "<gray>Bakiyeniz bu deneme için yetersiz. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Gereken <#FFC94D><cost></#FFC94D><gray>, eksik <#FFC94D><missing></#FFC94D> <white>akçe</white>."
 break-blocked: "<gray>Doğal spawner için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 break-no-drop: "<gray>Doğal spawner kırıldı, hiçbir şey düşmedi. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
@@ -45,68 +48,68 @@ menu:
     - "<dark_gray>· <gray>Bu doğal spawner'ı akçe ödeyip"
     - "<dark_gray>· <gray>şansınızı deneyerek alabilirsiniz."
   # Yuva 10 · bedel
-  cost-name: "<#FFC94D><b>Bedel"
+  cost-name: "<#FFC94D><b>ʙᴇᴅᴇʟ"
   cost-lore:
-    - "<dark_gray>▸ <gray>Tutar <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe."
+    - "<dark_gray>▸ <gray>ᴛᴜᴛᴀʀ <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe."
     - "<dark_gray>· <gray>Sonuç ne olursa olsun ödenir."
   # Yuva 11 · temel şans
-  base-name: "<#FF77FF><b>Temel Şans"
+  base-name: "<#FF77FF><b>ᴛᴇᴍᴇʟ şᴀɴs"
   base-lore:
-    - "<dark_gray>▸ <gray>Oran <dark_gray>› <white>Bu türde şans <#FF77FF>%<base></#FF77FF><white>."
+    - "<dark_gray>▸ <gray>ᴏʀᴀɴ <dark_gray>› <white>Bu türde şans <#FF77FF>%<base></#FF77FF><white>."
     - "<dark_gray>· <gray>Türün kendi başarı oranıdır."
   # Yuva 12 · İpeksi Dokunuş (<silk_line> duruma göre silk-active / silk-hint / silk-disabled)
-  silk-name: "<#5CC8FF><b>İpeksi Dokunuş"
+  silk-name: "<#5CC8FF><b>ɪᴘᴇᴋsɪ ᴅᴏᴋᴜɴᴜş"
   silk-lore:
-    - "<dark_gray>▸ <gray>Bonus <dark_gray>› <silk_line>"
+    - "<dark_gray>▸ <gray>ʙᴏɴᴜs <dark_gray>› <silk_line>"
     - "<dark_gray>· <gray>Ana elinizdeki kazmaya bakılır."
   # Yuva 13 · toplam şans
-  total-name: "<#5CFF8A><b>Toplam Şans"
+  total-name: "<#5CFF8A><b>ᴛᴏᴘʟᴀᴍ şᴀɴs"
   total-lore:
-    - "<dark_gray>▸ <gray>Şansınız <dark_gray>› <white>Kazanma olasılığı <#5CFF8A>%<chance></#5CFF8A><white>."
-    - "<dark_gray>▸ <gray>Sınır <dark_gray>› <white>Bonuslarla en fazla <#FF77FF>%<cap></#FF77FF><white>."
+    - "<dark_gray>▸ <gray>şᴀɴsıɴıᴢ <dark_gray>› <white>Kazanma olasılığı <#5CFF8A>%<chance></#5CFF8A><white>."
+    - "<dark_gray>▸ <gray>sıɴıʀ <dark_gray>› <white>Bonuslarla en fazla <#FF77FF>%<cap></#FF77FF><white>."
   # Yuva 14 · rütbe (<rank_line> duruma göre rank-active / rank-none)
-  rank-name: "<#FFD84D><b>Rütbe Bonusu"
+  rank-name: "<#FFD84D><b>ʀüᴛʙᴇ ʙᴏɴᴜsᴜ"
   rank-lore:
-    - "<dark_gray>▸ <gray>Bonus <dark_gray>› <rank_line>"
+    - "<dark_gray>▸ <gray>ʙᴏɴᴜs <dark_gray>› <rank_line>"
     - "<dark_gray>· <gray>En yüksek rütbe bonusu geçerlidir."
   # Yuva 15 · başarısızlıkta ne olur (fail-mode'a göre)
-  risk-destroy-name: "<#FF5C5C><b>Başarısızlık"
+  risk-destroy-name: "<#FF5C5C><b>ʙᴀşᴀʀısıᴢʟıᴋ"
   risk-destroy-lore:
-    - "<dark_gray>▸ <gray>Sonuç <dark_gray>› <white>Spawner parçalanır."
-    - "<dark_gray>▸ <gray>Olasılık <dark_gray>› <white>Kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
-  risk-cooldown-name: "<#FFD84D><b>Başarısızlık"
+    - "<dark_gray>▸ <gray>sᴏɴᴜç <dark_gray>› <white>Spawner parçalanır."
+    - "<dark_gray>▸ <gray>ᴏʟᴀsıʟıᴋ <dark_gray>› <white>Kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
+  risk-cooldown-name: "<#FFD84D><b>ʙᴀşᴀʀısıᴢʟıᴋ"
   risk-cooldown-lore:
-    - "<dark_gray>▸ <gray>Sonuç <dark_gray>› <white>Spawner <#FFD84D><time></#FFD84D> <white>dinlenir."
-    - "<dark_gray>▸ <gray>Olasılık <dark_gray>› <white>Kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
+    - "<dark_gray>▸ <gray>sᴏɴᴜç <dark_gray>› <white>Spawner <#FFD84D><time></#FFD84D> <white>dinlenir."
+    - "<dark_gray>▸ <gray>ᴏʟᴀsıʟıᴋ <dark_gray>› <white>Kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
   # Yuva 16 · bakiye (yetiyor / yetmiyor)
-  balance-ok-name: "<#FFC94D><b>Bakiyeniz"
+  balance-ok-name: "<#FFC94D><b>ʙᴀᴋɪʏᴇɴɪᴢ"
   balance-ok-lore:
-    - "<dark_gray>▸ <gray>Hesap <dark_gray>› <white>Şu an <#FFC94D><balance></#FFC94D> <white>akçe."
-    - "<dark_gray>▸ <gray>Sonra <dark_gray>› <white>Geriye <#FFC94D><after></#FFC94D> <white>kalır."
-  balance-low-name: "<#FF5C5C><b>Bakiyeniz"
+    - "<dark_gray>▸ <gray>ʜᴇsᴀᴘ <dark_gray>› <white>Şu an <#FFC94D><balance></#FFC94D> <white>akçe."
+    - "<dark_gray>▸ <gray>sᴏɴʀᴀ <dark_gray>› <white>Geriye <#FFC94D><after></#FFC94D> <white>kalır."
+  balance-low-name: "<#FF5C5C><b>ʙᴀᴋɪʏᴇɴɪᴢ"
   balance-low-lore:
-    - "<dark_gray>▸ <gray>Hesap <dark_gray>› <white>Şu an <#FFC94D><balance></#FFC94D> <white>akçe."
-    - "<dark_gray>▸ <gray>Eksik <dark_gray>› <white>Bu deneme için <#FF5C5C><missing></#FF5C5C><white>."
+    - "<dark_gray>▸ <gray>ʜᴇsᴀᴘ <dark_gray>› <white>Şu an <#FFC94D><balance></#FFC94D> <white>akçe."
+    - "<dark_gray>▸ <gray>ᴇᴋsɪᴋ <dark_gray>› <white>Bu deneme için <#FF5C5C><missing></#FF5C5C><white>."
   # Yuva 19-25 · şans göstergesi
-  meter-win-name: "<#5CFF8A>Kazanma payı %<chance>"
+  meter-win-name: "<#5CFF8A>ᴋᴀᴢᴀɴᴍᴀ ᴘᴀʏı %<chance>"
   meter-win-lore:
     - "<dark_gray>· <gray>Yeşil yuvalar kazanma payınızdır."
-  meter-lose-name: "<#FF5C5C>Kaybetme payı %<lose>"
+  meter-lose-name: "<#FF5C5C>ᴋᴀʏʙᴇᴛᴍᴇ ᴘᴀʏı %<lose>"
   meter-lose-lore:
     - "<dark_gray>· <gray>Kırmızı yuvalar kaybetme payıdır."
   # Yuva 31 · onay (bakiye yetiyor / yetmiyor)
-  confirm-name: "<#5CFF8A><b>Şansını Dene"
+  confirm-name: "<#5CFF8A><b>şᴀɴsıɴı ᴅᴇɴᴇ"
   confirm-lore:
-    - "<dark_gray>▸ <gray>Bedel <dark_gray>› <white>Ödenecek <#FFC94D><cost></#FFC94D> <white>akçe."
-    - "<dark_gray>▸ <gray>Şans <dark_gray>› <white>Kazanma olasılığınız <#5CFF8A>%<chance></#5CFF8A><white>."
+    - "<dark_gray>▸ <gray>ʙᴇᴅᴇʟ <dark_gray>› <white>Ödenecek <#FFC94D><cost></#FFC94D> <white>akçe."
+    - "<dark_gray>▸ <gray>şᴀɴs <dark_gray>› <white>Kazanma olasılığınız <#5CFF8A>%<chance></#5CFF8A><white>."
     - ""
-    - "<#5CFF8A>➥ <white>Denemek için <#FFD84D>sol tıklayın</#FFD84D><white>."
-  confirm-locked-name: "<#FF5C5C><b>Bakiye Yetersiz"
+    - "<#5CFF8A>➥ <white>Şansınızı denemek için <#FFD84D>sol tıklayın</#FFD84D><white>."
+  confirm-locked-name: "<#FF5C5C><b>ʙᴀᴋɪʏᴇ ʏᴇᴛᴇʀsɪᴢ"
   confirm-locked-lore:
-    - "<dark_gray>▸ <gray>Eksik <dark_gray>› <white>Bu deneme için <#FF5C5C><missing></#FF5C5C><white>."
+    - "<dark_gray>▸ <gray>ᴇᴋsɪᴋ <dark_gray>› <white>Bu deneme için <#FF5C5C><missing></#FF5C5C><white>."
     - "<dark_gray>· <gray>Akçe biriktirip yeniden deneyin."
   # Yuva 40 · vazgeç
-  cancel-name: "<#FF5C5C><b>Vazgeç"
+  cancel-name: "<#FF5C5C><b>ᴠᴀᴢɢᴇç"
   cancel-lore:
     - "<dark_gray>· <gray>Hiçbir şey ödemeden çıkarsınız."
     - ""
@@ -121,17 +124,17 @@ menu:
 info:
   header: "<#33EEBB>❖ şᴀɴs ʙɪʟɢɪsɪ"
   not-spawner: "<gray>Önünüzde (6 blok) bir spawner yok. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
-  natural: "<dark_gray>▸ <gray>Köken <dark_gray>› <white>Bu spawner <#5CFF8A>doğal</#5CFF8A><white>."
-  player-placed: "<dark_gray>▸ <gray>Köken <dark_gray>› <white>Bu spawner'ı <#5CC8FF><owner></#5CC8FF> <white>yerleştirdi."
-  type: "<dark_gray>▸ <gray>Tür <dark_gray>› <white><mob> <gray>(<type>)<white>."
-  cost: "<dark_gray>▸ <gray>Bedel <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe tutar."
-  chance: "<dark_gray>▸ <gray>Şans <dark_gray>› <white>Sizin şansınız <#FF77FF>%<chance></#FF77FF><white>."
-  cooldown: "<dark_gray>▸ <gray>Dinlenme <dark_gray>› <white>Kalan süre <#FFD84D><time></#FFD84D><white>."
+  natural: "<dark_gray>▸ <gray>ᴋöᴋᴇɴ <dark_gray>› <white>Bu spawner <#5CFF8A>doğal</#5CFF8A><white>."
+  player-placed: "<dark_gray>▸ <gray>ᴋöᴋᴇɴ <dark_gray>› <white>Bu spawner'ı <#5CC8FF><owner></#5CC8FF> <white>yerleştirdi."
+  type: "<dark_gray>▸ <gray>ᴛüʀ <dark_gray>› <white><mob> <gray>(<type>)<white>."
+  cost: "<dark_gray>▸ <gray>ʙᴇᴅᴇʟ <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe tutar."
+  chance: "<dark_gray>▸ <gray>şᴀɴs <dark_gray>› <white>Sizin şansınız <#FF77FF>%<chance></#FF77FF><white>."
+  cooldown: "<dark_gray>▸ <gray>ᴅɪɴʟᴇɴᴍᴇ <dark_gray>› <white>Kalan süre <#FFD84D><time></#FFD84D><white>."
   world-disabled: "<gray>Bu dünyada Şans Spawner kapalı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 
 command:
-  usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner <reload|give|info|stats|mark|unmark><gray>."
-  give-usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
+  usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner <reload|version|give|info|stats|mark|unmark><gray>."
+  give-usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
   reloaded: "<gray>Yapılandırma ve mesajlar yenilendi. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
   player-not-found: "<gray>Oyuncu bulunamadı <dark_gray>› <white><player></white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
   invalid-mob: "<gray>Geçersiz mob türü <dark_gray>› <white><mob></white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
@@ -141,11 +144,19 @@ command:
   unmarked: "<gray>Spawner artık doğal sayılıyor. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
   players-only: "<gray>Bu komut yalnızca oyun içinden kullanılabilir. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
 
+version:
+  header: "<#33EEBB>❖ şᴀɴs sᴘᴀᴡɴᴇʀ"
+  plugin: "<dark_gray>▸ <gray>süʀüᴍ <dark_gray>› <white>Eklenti <#FF77FF><version></#FF77FF> <white>çalışıyor."
+  files: "<dark_gray>▸ <gray>ᴅᴏsʏᴀʟᴀʀ <dark_gray>› <white>config <#FF77FF><config></#FF77FF><white>, spawners <#FF77FF><spawners></#FF77FF><white>, messages <#FF77FF><messages></#FF77FF><white>."
+  types: "<dark_gray>▸ <gray>ᴛüʀʟᴇʀ <dark_gray>› <white>Yüklü spawner türü <#FF77FF><count></#FF77FF><white>."
+  economy: "<dark_gray>▸ <gray>ᴇᴋᴏɴᴏᴍɪ <dark_gray>› <white>Sağlayıcı <#33EEBB><economy></#33EEBB><white>."
+  economy-missing: "<dark_gray>▸ <gray>ᴇᴋᴏɴᴏᴍɪ <dark_gray>› <white>Sağlayıcı bulunamadı. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+
 stats:
   header: "<#33EEBB>❖ şᴀɴs ɪsᴛᴀᴛɪsᴛɪɢɪ"
   empty: "<gray>Henüz zarı atılmış bir deneme yok. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray>"
   type-line: "<dark_gray>▸ <gray><mob> <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
-  total-line: "<dark_gray>▸ <gray>Toplam <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
+  total-line: "<dark_gray>▸ <gray>ᴛᴏᴘʟᴀᴍ <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
   player-line: "<dark_gray>▸ <gray><player> <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>harcadı."
 
 # Kazanım duyurusu (config.yml → announcements). <player>, <mob>, <chance>, <cost>
@@ -153,4 +164,4 @@ announce:
   # Sohbet: tek cümle; en uzun ad ve türle de 320 px'e sığsın diye ikinci satır önek hizasında
   chat: "<#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansla<newline><indent><#33EEBB><mob></#33EEBB> <white>kazandı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
   # BossBar başlığı (oyun ortalar)
-  bossbar: "<#FFD84D>✦ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şansla kazandı <#FFD84D>✦"
+  bossbar: "<#FFD84D>✦ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴsʟᴀ ᴋᴀᴢᴀɴᴅı <#FFD84D>✦"

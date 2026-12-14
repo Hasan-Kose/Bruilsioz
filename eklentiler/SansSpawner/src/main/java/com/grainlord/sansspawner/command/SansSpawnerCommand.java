@@ -29,6 +29,7 @@ import java.util.UUID;
 
 /**
  * /sansspawner reload
+ * /sansspawner version         eklenti ve dosya sürümleri, tür sayısı, ekonomi
  * /sansspawner give &lt;oyuncu&gt; &lt;mob&gt; [adet]
  * /sansspawner info
  * /sansspawner stats [oyuncu]
@@ -67,6 +68,7 @@ public final class SansSpawnerCommand implements BasicCommand {
                 plugin.reload();
                 m().send(sender, "command.reloaded");
             }
+            case "version" -> version(sender);
             case "give" -> give(sender, args);
             case "info" -> info(sender);
             case "stats" -> stats(sender, args);
@@ -128,6 +130,32 @@ public final class SansSpawnerCommand implements BasicCommand {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    private void version(CommandSender sender) {
+        if (!admin(sender)) {
+            return;
+        }
+        com.grainlord.sansspawner.FileUpdater u = new com.grainlord.sansspawner.FileUpdater(plugin);
+        m().line(sender, "version.header");
+        m().line(sender, "version.plugin", Placeholder.unparsed("version", plugin.getPluginMeta().getVersion()));
+        m().line(sender, "version.files",
+                Placeholder.unparsed("config", fileVersion(u, "config.yml")),
+                Placeholder.unparsed("spawners", fileVersion(u, "spawners.yml")),
+                Placeholder.unparsed("messages", fileVersion(u, "messages.yml")));
+        m().line(sender, "version.types", Placeholder.unparsed("count", Integer.toString(plugin.settings().spawners.size())));
+        var eco = plugin.service().economy();
+        if (eco == null) {
+            m().line(sender, "version.economy-missing");
+        } else {
+            m().line(sender, "version.economy", Placeholder.unparsed("economy", eco.getName()));
+        }
+    }
+
+    private static String fileVersion(com.grainlord.sansspawner.FileUpdater u, String name) {
+        int disk = u.diskVersion(name);
+        int jar = u.jarVersion(name);
+        return disk == jar ? "v" + disk : "v" + disk + " (jar v" + jar + ")";
     }
 
     private void info(CommandSender sender) {
@@ -254,7 +282,7 @@ public final class SansSpawnerCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         if (args.length <= 1) {
             String pre = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-            List<String> subs = admin ? List.of("reload", "give", "info", "stats", "mark", "unmark") : List.of("info");
+            List<String> subs = admin ? List.of("reload", "version", "give", "info", "stats", "mark", "unmark") : List.of("info");
             for (String s : subs) {
                 if (s.startsWith(pre)) {
                     out.add(s);

@@ -5,7 +5,7 @@ Bu rehber eklentinin iki ayar dosyasını anlatır:
 - `plugins/SansSpawner/spawners.yml` — spawner türleri, bedeller, şanslar, duyuru (bölüm 1)
 - `plugins/SansSpawner/config.yml` — diğer bütün ayarlar (bölüm 2–11)
 
-Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez: Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez:
+Değişiklikten sonra sunucuyu yeniden başlatmanız gerekmez:
 
 ```
 /sansspawner reload
@@ -19,6 +19,11 @@ ile başlayan bir uyarı düşer ve o değer için varsayılan kullanılır.
 > varsa, eklenti ilk açılışta bu bölümü olduğu gibi `spawners.yml`'e taşır; fiyatlarınız korunur.
 > Konsolda "spawners.yml dosyasına taşındı" notu çıkar. Sonra `config.yml`'deki eski bölümü
 > silebilirsiniz, artık okunmaz.
+
+> **`file-version`:** üç dosyanın başındaki bu satırı elle değiştirmeyin. Eklenti güncellenince
+> eski dosyayı `<dosya>.v<eski>.bak` olarak yedekler; `config.yml`'de değerlerinizi koruyup yeni
+> ayarları ekler, `spawners.yml`'de yalnızca yeni alanları (`broadcast-on-win`) ekler,
+> `messages.yml`'i yenisiyle değiştirir. Ayrıntı: README → Güncelleme.
 
 ---
 
@@ -332,7 +337,7 @@ anahtarlarındadır; `<player>`, `<mob>`, `<chance>`, `<cost>` kullanılabilir.
 | 15 | TNT / saat | Başarısızlıkta ne olacağı (`DESTROY` / `COOLDOWN`) ve kaybetme payı |
 | 16 | Ayçiçeği / ölü çalı | Bakiye ve denemeden sonra kalan; yetmiyorsa eksik tutar |
 | 19–25 | Yeşil / kırmızı cam | Şans göstergesi: yeşil yuvalar kazanma, kırmızılar kaybetme payı; açılışta soldan sağa dolar |
-| 31 | Yeşil beton / gri beton | Şansını Dene; bakiye yetmiyorsa "Bakiye Yetersiz" |
+| 31 | Yeşil beton / gri beton | şᴀɴsıɴı ᴅᴇɴᴇ; bakiye yetmiyorsa "ʙᴀᴋɪʏᴇ ʏᴇᴛᴇʀsɪᴢ" |
 | 40 | Bariyer | Vazgeç |
 
 Bütün metinler `messages.yml` → `menu.*` altındadır (`<ad>-name`, `<ad>-lore`).
@@ -362,7 +367,7 @@ Değişiklik yalnızca bundan sonra verilen eşyalara uygulanır.
 | :--- | :--- | :--- |
 | `sansspawner.use` | herkes | Şans denemek, `/sansspawner info` |
 | `sansspawner.bypass` | OP | Bedelsiz ve her zaman başarılı deneme |
-| `sansspawner.admin` | OP | `reload`, `give`, `stats`, `mark`, `unmark`; yumurtayla tür değiştirme; `owner-only` olsa da her spawner'ı geri alma |
+| `sansspawner.admin` | OP | `reload`, `version`, `give`, `stats`, `mark`, `unmark`; yumurtayla tür değiştirme; `owner-only` olsa da her spawner'ı geri alma |
 | `sansspawner.bonus.<sayı>` | yok | Rütbe şans bonusu |
 
 ## Komutlar
@@ -370,6 +375,7 @@ Değişiklik yalnızca bundan sonra verilen eşyalara uygulanır.
 | Komut | Ne yapar |
 | :--- | :--- |
 | `/sansspawner reload` | `config.yml`, `spawners.yml`, `messages.yml`'i yeniden okur; BossBar'ları kaldırır |
+| `/sansspawner version` | Eklenti sürümü, üç dosyanın sürümü, yüklü tür sayısı ve ekonomi sağlayıcısı |
 | `/sansspawner give <oyuncu> <TÜR> [adet]` | Spawner eşyası verir (ör. `give Ali BLAZE 2`) |
 | `/sansspawner info` | Bakılan spawner'ın kökenini, türünü, bedelini ve şansını gösterir |
 | `/sansspawner stats [oyuncu]` | Tür başına ya da oyuncu başına istatistik |
@@ -414,5 +420,7 @@ announcements:
 
 **Sabit fiyatlı satış (şans yok):** `spawners.yml`'de türe `chance: 100.0` yazın ve `max-total-chance: 100.0` yapın.
 
-**Mesajları değiştirmek:** metinler `messages.yml` dosyasındadır. Eklentiyi güncelledikten sonra
-yeni metinleri almak için eski `messages.yml` dosyasını silip `/sansspawner reload` yapın.
+**Mesajları değiştirmek:** metinler `messages.yml` dosyasındadır. Etiketler, eşya adları ve
+başlıklar small caps yazılır (`▸ ᴛᴜᴛᴀʀ › ...`); `s` ve `ғ` kullanın, `ꜱ`/`ꜰ` kullanmayın; `ğ`, `x`,
+`w`, `q` içeren sözcükleri normal bırakın. Eklenti güncellenince `messages.yml` yenisiyle
+değiştirilir; kendi metinleriniz `messages.yml.v<eski>.bak` yedeğinde kalır, oradan geri taşıyın.

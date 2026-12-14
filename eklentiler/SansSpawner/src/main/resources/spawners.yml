@@ -19,6 +19,9 @@
 # Demir Golem (sınırsız demir), Köylü, Shulker, Uyandırıcı (Evoker), Vindicator,
 # Ravager, deneme odası mobları (Breeze) — ekonomiyi bozabilecek çiftlikler.
 
+# Dosya sürümü: eklenti güncellerken kullanır, elle değiştirmeyin.
+file-version: 2
+
 # ── Vanilla dünyada spawner'ı olan türler ───────────────
 ZOMBIE:
   display-name: "Zombi Spawnerı"
