@@ -4,6 +4,11 @@ const { Vec3 } = H;
 const count = b => b.inventory.items().filter(i => i.name === 'spawner').reduce((a, i) => a + i.count, 0);
 const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' && e.position.distanceTo(b.entity.position) < 6).length;
 (async () => {
+  // Silk Spawner'ın tetiklenme şansı varsayılan 0: ilk açılışta oluşan dosyada %100 yap, yeniden başlat.
+  await H.startServer(); await H.stopServer();
+  const fs = require('fs'), path = require('path');
+  const ef = path.join(process.env.SRV, 'plugins/ExcellentEnchants/enchants/silk_spawner.yml');
+  fs.writeFileSync(ef, fs.readFileSync(ef, 'utf8').replace(/(Trigger_Chance:\n\s+Base: )[\d.]+/, '$1100.0'));
   await H.startServer();
   H.cmd('gamerule doMobSpawning false'); H.cmd('gamerule spawnerBlocksWork false');
   const ali = await H.joinBot('Ali');

@@ -69,6 +69,7 @@ async function menuUntil(bot, p, re) {
   await H.cmdWait('lp user Ali permission set test.cag.5 true', /Set|ayarland/i, 8000);
   w = null; l = await menuUntil(ali, p, /Bir deneme 62\.500 ⛃ akçe\./);
   H.check('en yüksek çarpan (×2,5) → 62.500', /Bir deneme 62\.500 ⛃ akçe\./.test(l), l);
+  w = await openMenu(ali, p);
   if (w) {
     await ali.clickWindow(31, 0, 0).catch(() => {}); await H.sleep(800);
   }

@@ -9,7 +9,7 @@ test bitince config eski hâline döner.
 
 Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
 içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
-`silk_spawner.yml` içinde `Trigger_Chance.Base: 100`), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),
+test ilk açılışta `silk_spawner.yml` içindeki `Trigger_Chance.Base` değerini 100 yapıp sunucuyu yeniden başlatır), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),
 `announce.js` (iki bot: duyuru ve BossBar), `migrate.js` (`PREP="bash migrate-hazirlik.sh"` ile eski config), `update.js` (`PREP="bash update-hazirlik.sh"` ile 1.0.0 dosyaları: yedek, değer koruma, `/sansspawner version`).
 
 Test sunucusu başlarken zorluk barışçıla alınır: düz dünyada slime'lar botları öldürüp
