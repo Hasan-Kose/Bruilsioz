@@ -81,6 +81,8 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));
   const infoLore = w ? loreOf(w.slots[13]) : '';
   H.check('bilgi: bedel 5.000 ⛃ akçe', /Bu deneme 5\.000 ⛃ akçe tutar\./.test(infoLore), infoLore);
+  H.check('bilgi: İpeksi Dokunuş ipucu', /İpeksi Dokunuş'lu kazma \+%10 ekler\./.test(infoLore));
+  H.check('bilgi: rütbe bonusu yok', /Rütbeniz ek şans vermiyor\./.test(infoLore));
   H.check('bilgi: toplam şans %100', /Şansınız %100, sınır %100\./.test(infoLore));
   H.check('onay düğmesi', w && /Onayla/.test(nameOf(w.slots[11])), w && nameOf(w.slots[11]));
   let out = await confirm(ali, w);

@@ -61,8 +61,12 @@ Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass
 
 `messages.yml` GRAINLORD üslubundadır: durum sembolü satır sonunda ve parantez içinde
 (`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ Etiket › Cümle.` biçimindedir,
-para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 hata,
-0 uyarıyla geçer. Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
+para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 uyarıyla
+geçer; kalan 2 "nokta yok" hatası yanlış alarmdır: `<silk_line>` ve `<rank_line>` yer
+tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
+
+Menüdeki İpeksi Dokunuş satırı duruma göre değişir: elinde İpeksi Dokunuş'lu kazma olana
+"Kazmanız +%10 ekliyor.", olmayana "İpeksi Dokunuş'lu kazma +%10 ekler." (ipucu). Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
 değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 
 ## Belgeye göre eklenen ayarlar
@@ -101,13 +105,14 @@ Depolar: `repo.papermc.io` (Paper API) ve `jitpack.io` (VaultAPI).
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 58/58: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 60/60: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
   (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
+- `rank.js` — 6/6: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı)
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 
-Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu), LuckPerms rütbe bonusu.
+Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu).

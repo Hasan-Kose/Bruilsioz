@@ -40,7 +40,11 @@ function startServer() {
         buf = buf.slice(i + 1);
         lines.push(l);
         if (process.env.VERBOSE) console.log('[srv] ' + l);
-        if (/Done \(/.test(l)) resolve();
+        if (/Done \(/.test(l)) {
+          // Düz dünyada slime'lar botları öldürmesin; eklentinin işleyişini etkilemez.
+          proc.stdin.write('difficulty peaceful\n');
+          resolve();
+        }
       }
     };
     proc.stdout.on('data', onData);

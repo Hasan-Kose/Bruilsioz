@@ -389,6 +389,13 @@ public final class SpawnerService {
                 Placeholder.unparsed("chance", Format.percent(q.chance())),
                 Placeholder.unparsed("cap", Format.percent(s().maxTotalChance)),
                 Placeholder.unparsed("balance", Format.money(balance, s()))));
+        TagResolver numbers = TagResolver.resolver(list);
+        String silkKey = !s().silkBonusEnabled || q.entry().silkBonus() <= 0 ? "menu.silk-disabled"
+                : q.silk() > 0 ? "menu.silk-active" : "menu.silk-hint";
+        String rankKey = q.rank() > 0 ? "menu.rank-active" : "menu.rank-none";
+        TagResolver potential = Placeholder.unparsed("silk_potential", Format.percent(q.entry().silkBonus()));
+        list.add(Placeholder.component("silk_line", m().get(silkKey, numbers, potential)));
+        list.add(Placeholder.component("rank_line", m().get(rankKey, numbers)));
         list.addAll(List.of(extra));
         return TagResolver.resolver(list);
     }

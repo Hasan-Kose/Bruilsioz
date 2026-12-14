@@ -40,8 +40,8 @@ menu:
   info-lore:
     - "<!italic><dark_gray>▸ <gray>Bedel <dark_gray>› <white>Bu deneme <#FFC94D><cost></#FFC94D> <white>akçe tutar."
     - "<!italic><dark_gray>▸ <gray>Temel şans <dark_gray>› <white>Bu türde şans <#FF77FF>%<base></#FF77FF><white>."
-    - "<!italic><dark_gray>▸ <gray>İpeksi Dokunuş <dark_gray>› <white>Kazmanız <#FF77FF>+%<silk></#FF77FF> <white>ekliyor."
-    - "<!italic><dark_gray>▸ <gray>Rütbe <dark_gray>› <white>Rütbeniz <#FF77FF>+%<rank></#FF77FF> <white>ekliyor."
+    - "<!italic><dark_gray>▸ <gray>İpeksi Dokunuş <dark_gray>› <silk_line>"
+    - "<!italic><dark_gray>▸ <gray>Rütbe <dark_gray>› <rank_line>"
     - "<!italic><dark_gray>▸ <gray>Toplam <dark_gray>› <white>Şansınız <#5CFF8A>%<chance></#5CFF8A><white>, sınır <#FF77FF>%<cap></#FF77FF><white>."
     - "<!italic><dark_gray>▸ <gray>Bakiye <dark_gray>› <white>Hesabınızda <#FFC94D><balance></#FFC94D> <white>akçe var."
     - ""
@@ -54,6 +54,12 @@ menu:
   cancel-lore:
     - "<!italic><gray>Hiçbir şey ödemeden çıkın."
     - "<!italic><dark_gray>➥ <#FFD84D>Sol tıklayın."
+  # <silk_line> ve <rank_line> duruma göre aşağıdakilerden biri olur
+  silk-active: "<white>Kazmanız <#FF77FF>+%<silk></#FF77FF> <white>ekliyor."
+  silk-hint: "<white>İpeksi Dokunuş'lu kazma <#FF77FF>+%<silk_potential></#FF77FF> <white>ekler."
+  silk-disabled: "<white>Bu sunucuda bonus vermiyor."
+  rank-active: "<white>Rütbeniz <#FF77FF>+%<rank></#FF77FF> <white>ekliyor."
+  rank-none: "<white>Rütbeniz ek şans vermiyor."
   fail-destroy: "spawner parçalanır"
   fail-cooldown: "spawner <time> dinlenir"
 
