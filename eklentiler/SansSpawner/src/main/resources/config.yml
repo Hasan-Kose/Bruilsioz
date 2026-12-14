@@ -35,6 +35,9 @@ settings:
   natural-break-mode: "CANCEL"
   # CANCEL modunda kırma denemesi şans menüsünü de açsın mı?
   break-opens-menu: true
+  # Doğal spawner'lar patlamalardan (TNT, creeper, yatak, kristal) korunsun mu?
+  # false → vanilla: patlama doğal spawner'ı ödemesiz ve düşürmeden yok eder.
+  protect-natural-from-explosions: true
 
   allow-creative: false
 

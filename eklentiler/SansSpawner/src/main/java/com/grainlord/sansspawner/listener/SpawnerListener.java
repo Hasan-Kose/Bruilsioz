@@ -17,12 +17,16 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+
+import java.util.List;
 
 public final class SpawnerListener implements Listener {
 
@@ -115,6 +119,31 @@ public final class SpawnerListener implements Listener {
         } else {
             plugin.messages().send(p, "break-blocked");
         }
+    }
+
+    /** Patlama (TNT, creeper, kristal …) doğal spawner'ı ödemesiz yok etmesin. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent e) {
+        shieldNatural(e.blockList());
+    }
+
+    /** Blok kaynaklı patlama (yatak, solunum çapası). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBlockExplode(BlockExplodeEvent e) {
+        shieldNatural(e.blockList());
+    }
+
+    private void shieldNatural(List<Block> blocks) {
+        if (!s().protectNaturalFromExplosions) {
+            return;
+        }
+        blocks.removeIf(b -> {
+            if (b.getType() != Material.SPAWNER || !service().worldEnabled(b.getWorld())) {
+                return false;
+            }
+            CreatureSpawner cs = SpawnerService.spawnerState(b);
+            return cs != null && SpawnerService.isNatural(cs);
+        });
     }
 
     private void handlePlayerPlacedBreak(BlockBreakEvent e, Player p, CreatureSpawner cs) {

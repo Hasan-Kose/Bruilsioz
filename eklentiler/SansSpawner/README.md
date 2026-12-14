@@ -24,6 +24,7 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 | Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC) |
 | Bakiye yetersiz | Hiçbir şey çekilmez, eksik miktar yazılır |
 | Doğal spawner'ı kazmayla kırma | İptal edilir ve menü açılır (`natural-break-mode: NO_DROP` ile hiçbir şey düşmeden kırılır) |
+| Doğal spawner'a patlama (TNT, creeper, kristal, yatak) | Spawner yerinde kalır (`protect-natural-from-explosions: false` ile vanilla) |
 | Oyuncu spawner'ı + İpeksi Dokunuş kazma | Spawner eşyası düşer, Akçe istenmez |
 | Spawn yumurtasıyla tür değiştirme | Engellenir (`sansspawner.admin` hariç) |
 
@@ -131,6 +132,8 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 - `confirm-mode: GUI | CLICK_TWICE` ve `confirm-seconds` (belgedeki "5 saniyelik aksiyon çubuğu onayı")
 - `natural-break-mode: CANCEL | NO_DROP`, `break-opens-menu`
 - `max-distance`, `block-spawn-egg-change`, `hint-on-right-click`
+- `protect-natural-from-explosions` — doğal spawner'ı patlamadan korur (varsayılan açık);
+  aksi hâlde bir oyuncu TNT ile başkalarının satın alabileceği spawner'ı ödemesiz yok edebilir
 - `cost-multipliers` — izne göre bedel çarpanı (varsayılan kapalı), ör. `hs.cag.5: 2.5`;
   oyuncunun sahip olduğu en yüksek çarpan uygulanır. Yukarıdaki denge notundaki
   "çağa göre bedel" isteği için hazır
@@ -175,6 +178,7 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
+- `explode.js` — 3/3: patlamada doğal spawner yerinde kalır, oyuncu spawner'ı vanilla gibi yok olur, ayar kapanınca doğal spawner da yok olur
 - `rank.js` — 9/9: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 

@@ -33,6 +33,7 @@ public final class Settings {
     public final boolean blockNaturalBreak;
     public final NaturalBreakMode naturalBreakMode;
     public final boolean breakOpensMenu;
+    public final boolean protectNaturalFromExplosions;
     public final boolean allowCreative;
     public final double maxDistance;
     public final boolean blockSpawnEggChange;
@@ -83,6 +84,7 @@ public final class Settings {
         blockNaturalBreak = c.getBoolean("settings.block-normal-break-on-natural", true);
         naturalBreakMode = parseEnum(NaturalBreakMode.class, c.getString("settings.natural-break-mode"), NaturalBreakMode.CANCEL, "settings.natural-break-mode", log);
         breakOpensMenu = c.getBoolean("settings.break-opens-menu", true);
+        protectNaturalFromExplosions = c.getBoolean("settings.protect-natural-from-explosions", true);
         allowCreative = c.getBoolean("settings.allow-creative", false);
         maxDistance = Math.max(1.0, c.getDouble("settings.max-distance", 6.0));
         blockSpawnEggChange = c.getBoolean("settings.block-spawn-egg-change", true);
