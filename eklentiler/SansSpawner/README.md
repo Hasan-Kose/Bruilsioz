@@ -46,6 +46,27 @@ Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazıl
 
 Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`, `NO_MONEY`, `ECONOMY_ERROR(...)`.
 
+## Denge notu (değer değiştirilmedi)
+
+Başarılı bir spawner'ın **ortalama** maliyeti `bedel ÷ şans`tır. `DESTROY` modunda her
+başarısızlık bulunan bir spawner'ı da yok eder; yani ortalama `1 ÷ şans` doğal spawner bulmak
+gerekir. Saat sütunları, `denge.yml`'deki medyan saatlik kazanç hedefine göre (W(e) = 1500 × 1,55^(e−1):
+Çakıl 1.500, Demir 3.604, Netherit 8.658 ⛃/sa) kaç saatlik emek ettiğini gösterir.
+
+| Tür | Bedel | Şans | Ortalama bedel | İpeksi Dokunuş ile | Çakıl | Demir | Netherit |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Zombi | 5.000 ⛃ | %65 | 7.692 ⛃ | 6.667 ⛃ (%75) | 5,1 sa | 2,1 sa | 0,9 sa |
+| İskelet | 6.500 ⛃ | %60 | 10.833 ⛃ | 9.286 ⛃ (%70) | 7,2 sa | 3,0 sa | 1,3 sa |
+| Örümcek | 5.000 ⛃ | %65 | 7.692 ⛃ | 6.667 ⛃ (%75) | 5,1 sa | 2,1 sa | 0,9 sa |
+| Mağara Örümceği | 8.000 ⛃ | %50 | 16.000 ⛃ | 13.333 ⛃ (%60) | 10,7 sa | 4,4 sa | 1,8 sa |
+| Gümüşçün | 7.500 ⛃ | %55 | 13.636 ⛃ | 11.538 ⛃ (%65) | 9,1 sa | 3,8 sa | 1,6 sa |
+| Blaze | 25.000 ⛃ | %30 | 83.333 ⛃ | 71.429 ⛃ (%35) | 55,6 sa | 23,1 sa | 9,6 sa |
+| Magma Küpü | 20.000 ⛃ | %35 | 57.143 ⛃ | 50.000 ⛃ (%40) | 38,1 sa | 15,9 sa | 6,6 sa |
+
+Bedel sabit olduğu için yutak etkisi çağ ilerledikçe azalır: zombi spawner'ı Netherit'te
+bir saatlik emekten ucuzdur. Gerçek erimeyi `/sansspawner stats` ile izleyip karar vermek
+en sağlıklısı; çağa göre ölçekli bedel istenirse bu ayrı bir geliştirme olur.
+
 ## Komutlar ve yetkiler
 
 | Komut | Yetki |
@@ -121,6 +142,8 @@ gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + Vault
 ```
 
 Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).
+Bu betik Gradle 8.14 ile, depolar yerine aynı sürümdeki yerel jar'lar verilerek denendi: derleniyor
+ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 
 ## Test durumu
 
