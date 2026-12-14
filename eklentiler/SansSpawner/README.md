@@ -69,15 +69,15 @@ Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass
 
 ## Dikkat edilecekler
 
-- **ExcellentEnchants "Silk Spawner" büyüsü** (`enchants/silk_spawner.yml`) açık. Bu eklenti doğal
-  spawner kırmayı HIGH önceliğinde iptal eder. Silk Spawner iptal edilmiş olayı yok sayıyorsa
-  sorun yoktur; yoksa doğal spawner bedelsiz alınabilir. Canlıda bir kez deneyin ya da büyüyü kapatın.
-- **Bölge koruması** ayrıca bir eklentiye bağlanmadan, olay önceliğiyle sağlanır: WorldGuard ve
-  UltimateClaims etkileşimi veya kırmayı reddederse bu eklenti hiç devreye girmez. Başka birinin
-  bölgesinde Shift + Sağ Tık'ın gerçekten reddedildiğini oyunda doğrulayın.
+- **ExcellentEnchants "Silk Spawner"** ile çakışma yok (test edildi): doğal spawner bu büyüyle
+  kırılamıyor ve hiçbir şey düşmüyor; oyuncu spawner'ında yalnızca büyünün kendi eşyası düşüyor
+  (tek kopya), o eşya yere konduğunda türünü korur ve `player_placed` alır.
+- **Bölge koruması** olay önceliğiyle sağlanır, ek bağlantı gerekmez (WorldGuard 7.0.19 ile test
+  edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
 - Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**.
 - `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
   dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
+- İpeksi Dokunuş ile geri alınan oyuncu spawner'ı, bloğun yerine (yere) düşer.
 
 ## Derleme
 
@@ -90,12 +90,16 @@ Depolar: `repo.papermc.io` (Paper API) ve `jitpack.io` (VaultAPI).
 
 ## Test durumu
 
-Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 ile başlatılan bir test sunucusunda:
+Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
+(`test/oyun-ici/`):
 
-- [x] Eklenti yükleniyor, Vault üzerinden EssentialsX Economy'e bağlanıyor
-- [x] Doğal / `player_placed` ayrımı, tür ve `owner` yazımı
-- [x] PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
-- [x] Spawner eşyası mob türünü taşıyor; para (`25.000 ⛃ Akçe`), yüzde ve süre biçimi
-- [x] `/sansspawner reload`, kullanım, `info` (konsol), `give` (bulunamayan oyuncu)
-- [ ] **Oyuncuyla oyun içi test yapılmadı:** menü, ödeme, zar, partikül/ses, bölge koruması,
-      iki oyuncunun aynı anda onaylaması, envanter dolu, İpeksi Dokunuş ile geri alma
+- `suite.js` — 57/57: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+  Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
+  spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
+  desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
+  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, işlem kaydı
+- `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
+- `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
+- Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
+
+Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu), LuckPerms rütbe bonusu.

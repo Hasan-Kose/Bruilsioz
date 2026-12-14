@@ -1,0 +1,14 @@
+{
+  "name": "sansspawner-oyun-ici-test",
+  "private": true,
+  "description": "Şans Spawner için mineflayer botlarıyla oyun içi senaryo testleri",
+  "scripts": {
+    "test": "node suite.js"
+  },
+  "dependencies": {
+    "mineflayer": "^4.39.1",
+    "minecraft-data": "^3.120.0",
+    "prismarine-nbt": "^2.7.0",
+    "vec3": "^0.1.10"
+  }
+}
