@@ -1,0 +1,160 @@
+package com.grainlord.sansspawner.listener;
+
+import com.grainlord.sansspawner.Keys;
+import com.grainlord.sansspawner.SansSpawnerPlugin;
+import com.grainlord.sansspawner.Settings;
+import com.grainlord.sansspawner.SpawnerService;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+
+public final class SpawnerListener implements Listener {
+
+    private final SansSpawnerPlugin plugin;
+
+    public SpawnerListener(SansSpawnerPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private Settings s() {
+        return plugin.settings();
+    }
+
+    private SpawnerService service() {
+        return plugin.service();
+    }
+
+    /**
+     * Shift + Sağ Tık. HIGH önceliğinde çalışır: bölge koruma eklentileri (WorldGuard,
+     * UltimateClaims …) daha önce etkileşimi reddettiyse dokunulmaz.
+     */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getAction() != Action.RIGHT_CLICK_BLOCK) {
+            return;
+        }
+        Block block = e.getClickedBlock();
+        if (block == null || block.getType() != Material.SPAWNER) {
+            return;
+        }
+        Player p = e.getPlayer();
+
+        // Spawn yumurtasıyla tür değiştirme (doğal ya da oyuncu spawner'ı fark etmez)
+        ItemStack hand = e.getItem();
+        if (s().blockSpawnEggChange && hand != null && hand.getType().name().endsWith("_SPAWN_EGG")
+                && !p.hasPermission(SpawnerService.PERM_ADMIN)) {
+            e.setCancelled(true);
+            if (e.getHand() == EquipmentSlot.HAND) {
+                plugin.messages().send(p, "egg-blocked");
+            }
+            return;
+        }
+
+        if (e.useInteractedBlock() == Event.Result.DENY) {
+            return; // bölge koruması reddetti
+        }
+        if (!service().isManagedNatural(block)) {
+            return;
+        }
+        if (s().requireShift && !p.isSneaking()) {
+            return;
+        }
+        // İki el olayından yalnızca ana el işlem başlatır; yan el de iptal edilir ki blok konmasın.
+        e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        service().begin(p, block);
+    }
+
+    /** Doğal spawner'ı ödeme yapmadan kırma denemesi. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent e) {
+        Block block = e.getBlock();
+        CreatureSpawner cs = SpawnerService.spawnerState(block);
+        if (cs == null || !service().worldEnabled(block.getWorld())) {
+            return;
+        }
+        Player p = e.getPlayer();
+
+        if (!SpawnerService.isNatural(cs)) {
+            handlePlayerPlacedBreak(e, p, cs);
+            return;
+        }
+
+        if (!s().blockNaturalBreak || p.getGameMode() == GameMode.CREATIVE) {
+            return; // yaratıcı moddaki yetkililer serbestçe kırabilir
+        }
+        if (s().naturalBreakMode == Settings.NaturalBreakMode.NO_DROP) {
+            e.setDropItems(false);
+            plugin.messages().send(p, "break-no-drop");
+            return;
+        }
+        e.setCancelled(true);
+        if (s().breakOpensMenu) {
+            service().begin(p, block);
+        } else {
+            plugin.messages().send(p, "break-blocked");
+        }
+    }
+
+    private void handlePlayerPlacedBreak(BlockBreakEvent e, Player p, CreatureSpawner cs) {
+        if (!s().silkPickup || p.getGameMode() == GameMode.CREATIVE || !SpawnerService.hasSilkPickaxe(p)) {
+            return;
+        }
+        if (s().ownerOnly && !p.hasPermission(SpawnerService.PERM_ADMIN)) {
+            String owner = cs.getPersistentDataContainer().get(Keys.OWNER, PersistentDataType.STRING);
+            if (owner != null && !owner.equals(p.getUniqueId().toString())) {
+                e.setCancelled(true);
+                plugin.messages().send(p, "not-owner");
+                return;
+            }
+        }
+        EntityType type = cs.getSpawnedType();
+        if (type == null) {
+            return;
+        }
+        e.setDropItems(false);
+        e.setExpToDrop(0);
+        Block block = e.getBlock();
+        block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), service().createItem(type, 1));
+        plugin.messages().send(p, "silk-pickup", Placeholder.parsed("mob", service().displayName(type)));
+    }
+
+    /** Oyuncunun koyduğu her spawner player_placed = true ve owner = UUID alır. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent e) {
+        Block block = e.getBlockPlaced();
+        if (block.getType() != Material.SPAWNER) {
+            return;
+        }
+        CreatureSpawner cs = SpawnerService.spawnerState(block);
+        if (cs == null) {
+            return;
+        }
+        // Vanilla, OP olmayan oyunculara eşyadaki blok verisini uygulamaz; türü kendimiz yazıyoruz.
+        EntityType type = SpawnerService.itemType(e.getItemInHand());
+        SpawnerService.markPlayerPlaced(cs, e.getPlayer().getUniqueId(), type);
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        service().forget(e.getPlayer().getUniqueId());
+    }
+}

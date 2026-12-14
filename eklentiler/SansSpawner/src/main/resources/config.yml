@@ -1,0 +1,121 @@
+# ─────────────────────────────────────────────────────────────
+#  Şans Spawner — Paper 26.x
+#  Doğal spawner'ı Akçe karşılığında şansa bağlı alma sistemi.
+#  Değişiklikten sonra: /sansspawner reload
+# ─────────────────────────────────────────────────────────────
+
+settings:
+  currency-name: "Akçe"
+  currency-symbol: "⛃"
+
+  # Başarısız denemede ne olur?
+  #   DESTROY  → spawner parçalanır (yok olur)
+  #   COOLDOWN → spawner kalır, cooldown-seconds boyunca tekrar denenemez
+  fail-mode: "DESTROY"
+  cooldown-seconds: 1800
+
+  # Bütün bonuslar eklendikten sonra ulaşılabilecek en yüksek başarı oranı (%)
+  max-total-chance: 85.0
+
+  # Menü yalnızca Shift + Sağ Tık ile açılsın mı? (false: normal sağ tık da açar)
+  require-shift-right-click: true
+
+  # Onay biçimi:
+  #   GUI         → 27 yuvalık onay menüsü
+  #   CLICK_TWICE → aksiyon çubuğunda bilgi; confirm-seconds içinde ikinci Shift + Sağ Tık onaylar
+  confirm-mode: "GUI"
+  confirm-seconds: 5
+
+  # Oyuncu doğal spawner'ı Akçe ödemeden kazmayla kırmaya çalışırsa
+  block-normal-break-on-natural: true
+  #   CANCEL  → kırma iptal edilir
+  #   NO_DROP → spawner kırılır, hiçbir şey düşmez (vanilla ile aynı)
+  natural-break-mode: "CANCEL"
+  # CANCEL modunda kırma denemesi şans menüsünü de açsın mı?
+  break-opens-menu: true
+
+  allow-creative: false
+
+  # Onay anında oyuncu spawner'dan en fazla kaç blok uzakta olabilir
+  max-distance: 6.0
+
+  # Spawn yumurtasıyla spawner türünü değiştirmeyi engelle (sansspawner.admin hariç)
+  block-spawn-egg-change: true
+
+worlds:
+  enabled-worlds:
+    - "world"
+    - "world_nether"
+
+# Oyuncunun yere koyduğu spawner'lar (player_placed)
+player-placed:
+  # İpeksi Dokunuş'lu kazmayla kırınca spawner eşyası düşsün mü?
+  silk-touch-pickup: true
+  # Yalnızca spawner'ı koyan oyuncu geri alabilsin mi?
+  owner-only: false
+
+bonuses:
+  silk-touch:
+    enabled: true
+    # Mob türünde silk-bonus yazmıyorsa kullanılır
+    default-bonus: 10.0
+  # Rütbe bonusu: sansspawner.bonus.<değer> yetkisi (ör. sansspawner.bonus.5).
+  # Birden fazla varsa en yükseği geçerlidir.
+  rank:
+    enabled: true
+
+sounds:
+  success: "entity.player.levelup"
+  success-extra: "item.totem.use"
+  fail: "block.anvil.destroy"
+  fail-extra: "block.glass.break"
+  no-money: "entity.villager.no"
+  menu-open: "block.note_block.pling"
+
+# İşlem kaydı: plugins/SansSpawner/logs/spawner-transactions.log
+audit-log:
+  enabled: true
+
+# Spawner eşyasının görünümü (MiniMessage). <mob> = display-name
+item:
+  name: "<!italic><#33EEBB><mob>"
+  lore:
+    - "<!italic><dark_gray>▸ <gray>Tür: <white><type>"
+    - "<!italic><dark_gray>▸ <gray>Yere koyduğunuzda size ait olur."
+
+spawners:
+  ZOMBIE:
+    display-name: "Zombi Spawnerı"
+    cost: 5000.0
+    chance: 65.0
+    silk-bonus: 10.0
+  SKELETON:
+    display-name: "İskelet Spawnerı"
+    cost: 6500.0
+    chance: 60.0
+    silk-bonus: 10.0
+  SPIDER:
+    display-name: "Örümcek Spawnerı"
+    cost: 5000.0
+    chance: 65.0
+    silk-bonus: 10.0
+  CAVE_SPIDER:
+    display-name: "Mağara Örümceği Spawnerı"
+    cost: 8000.0
+    chance: 50.0
+    silk-bonus: 10.0
+  SILVERFISH:
+    display-name: "Gümüşçün Spawnerı"
+    cost: 7500.0
+    chance: 55.0
+    silk-bonus: 10.0
+  BLAZE:
+    display-name: "Blaze Spawnerı"
+    cost: 25000.0
+    chance: 30.0
+    silk-bonus: 5.0
+  MAGMA_CUBE:
+    display-name: "Magma Küpü Spawnerı"
+    cost: 20000.0
+    chance: 35.0
+    silk-bonus: 5.0

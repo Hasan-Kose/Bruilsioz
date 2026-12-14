@@ -1,0 +1,210 @@
+package com.grainlord.sansspawner.command;
+
+import com.grainlord.sansspawner.Format;
+import com.grainlord.sansspawner.Keys;
+import com.grainlord.sansspawner.Messages;
+import com.grainlord.sansspawner.Quote;
+import com.grainlord.sansspawner.SansSpawnerPlugin;
+import com.grainlord.sansspawner.SpawnerEntry;
+import com.grainlord.sansspawner.SpawnerService;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+/**
+ * /sansspawner reload
+ * /sansspawner give &lt;oyuncu&gt; &lt;mob&gt; [adet]
+ * /sansspawner info
+ */
+public final class SansSpawnerCommand implements BasicCommand {
+
+    private final SansSpawnerPlugin plugin;
+
+    public SansSpawnerCommand(SansSpawnerPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    private Messages m() {
+        return plugin.messages();
+    }
+
+    @Override
+    public String permission() {
+        return SpawnerService.PERM_USE;
+    }
+
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
+        if (args.length == 0) {
+            m().send(sender, "command.usage");
+            return;
+        }
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "reload" -> {
+                if (!admin(sender)) {
+                    return;
+                }
+                plugin.reload();
+                m().send(sender, "command.reloaded");
+            }
+            case "give" -> give(sender, args);
+            case "info" -> info(sender);
+            default -> m().send(sender, "command.usage");
+        }
+    }
+
+    private boolean admin(CommandSender sender) {
+        if (sender.hasPermission(SpawnerService.PERM_ADMIN)) {
+            return true;
+        }
+        m().send(sender, "no-permission");
+        return false;
+    }
+
+    private void give(CommandSender sender, String[] args) {
+        if (!admin(sender)) {
+            return;
+        }
+        if (args.length < 3) {
+            m().send(sender, "command.give-usage");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            m().send(sender, "command.player-not-found", Placeholder.unparsed("player", args[1]));
+            return;
+        }
+        EntityType type = parseMob(args[2]);
+        if (type == null) {
+            m().send(sender, "command.invalid-mob", Placeholder.unparsed("mob", args[2]));
+            return;
+        }
+        int amount = 1;
+        if (args.length >= 4) {
+            try {
+                amount = Integer.parseInt(args[3]);
+            } catch (NumberFormatException e) {
+                amount = -1;
+            }
+            if (amount < 1 || amount > 64) {
+                m().send(sender, "command.invalid-amount");
+                return;
+            }
+        }
+        SpawnerService.give(target, plugin.service().createItem(type, amount));
+        m().send(sender, "command.given",
+                Placeholder.unparsed("player", target.getName()),
+                Placeholder.unparsed("amount", Integer.toString(amount)),
+                Placeholder.parsed("mob", plugin.service().displayName(type)));
+    }
+
+    private static EntityType parseMob(String raw) {
+        try {
+            EntityType t = EntityType.valueOf(raw.toUpperCase(Locale.ROOT));
+            return t.isSpawnable() && t.isAlive() ? t : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private void info(CommandSender sender) {
+        if (!(sender instanceof Player p)) {
+            m().send(sender, "command.players-only");
+            return;
+        }
+        Block block = p.getTargetBlockExact(6);
+        CreatureSpawner cs = SpawnerService.spawnerState(block);
+        if (cs == null) {
+            m().send(p, "info.not-spawner");
+            return;
+        }
+        m().line(p, "info.header");
+        if (!plugin.service().worldEnabled(block.getWorld())) {
+            m().line(p, "info.world-disabled");
+        }
+        EntityType type = cs.getSpawnedType();
+        String typeName = type == null ? "BOŞ" : type.name();
+        String mob = type == null ? "—" : plugin.service().displayName(type);
+        if (SpawnerService.isNatural(cs)) {
+            m().line(p, "info.natural");
+        } else {
+            String owner = cs.getPersistentDataContainer().get(Keys.OWNER, PersistentDataType.STRING);
+            m().line(p, "info.player-placed", Placeholder.unparsed("owner", ownerName(owner)));
+        }
+        m().line(p, "info.type", Placeholder.parsed("mob", mob), Placeholder.unparsed("type", typeName));
+        SpawnerEntry entry = type == null ? null : plugin.settings().spawners.get(type);
+        if (SpawnerService.isNatural(cs) && entry != null) {
+            Quote q = plugin.service().quote(p, entry);
+            m().line(p, "info.cost", Placeholder.unparsed("cost", Format.money(q.cost(), plugin.settings())));
+            m().line(p, "info.chance", Placeholder.unparsed("chance", Format.percent(q.chance())));
+            long cd = plugin.service().cooldownRemainingSeconds(cs);
+            if (cd > 0) {
+                m().line(p, "info.cooldown", Placeholder.unparsed("time", Format.duration(cd)));
+            }
+        }
+    }
+
+    private static String ownerName(String uuid) {
+        if (uuid == null) {
+            return "?";
+        }
+        try {
+            OfflinePlayer op = Bukkit.getOfflinePlayer(UUID.fromString(uuid));
+            return op.getName() != null ? op.getName() : uuid;
+        } catch (IllegalArgumentException e) {
+            return uuid;
+        }
+    }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
+        boolean admin = sender.hasPermission(SpawnerService.PERM_ADMIN);
+        List<String> out = new ArrayList<>();
+        if (args.length <= 1) {
+            String pre = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+            List<String> subs = admin ? List.of("reload", "give", "info") : List.of("info");
+            for (String s : subs) {
+                if (s.startsWith(pre)) {
+                    out.add(s);
+                }
+            }
+            return out;
+        }
+        if (!admin || !args[0].equalsIgnoreCase("give")) {
+            return out;
+        }
+        String pre = args[args.length - 1].toLowerCase(Locale.ROOT);
+        if (args.length == 2) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (p.getName().toLowerCase(Locale.ROOT).startsWith(pre)) {
+                    out.add(p.getName());
+                }
+            }
+        } else if (args.length == 3) {
+            for (EntityType t : plugin.settings().spawners.keySet()) {
+                if (t.name().toLowerCase(Locale.ROOT).startsWith(pre)) {
+                    out.add(t.name());
+                }
+            }
+        } else if (args.length == 4) {
+            out.addAll(List.of("1", "16", "64"));
+        }
+        return out;
+    }
+}

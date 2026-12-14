@@ -1,0 +1,101 @@
+# Şans Spawner (Paper 26.x)
+
+Doğal spawner'ları **Akçe** karşılığında şansa bağlı olarak almayı sağlayan eklenti.
+Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Dokümanı*.
+
+- Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
+- Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
+- Hazır jar: `dist/SansSpawner-1.0.0.jar` → `plugins/` klasörüne kopyalayın
+
+## Kurulum
+
+1. `dist/SansSpawner-1.0.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
+2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml` ve `messages.yml` oluşur.
+3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
+
+## Nasıl çalışır
+
+| Durum | Davranış |
+| :--- | :--- |
+| Doğal spawner + **Shift + Sağ Tık** | Onay menüsü açılır (27 yuva: Onayla · bilgi · Vazgeç) |
+| Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
+| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere) |
+| Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC) |
+| Bakiye yetersiz | Hiçbir şey çekilmez, eksik miktar yazılır |
+| Doğal spawner'ı kazmayla kırma | İptal edilir ve menü açılır (`natural-break-mode: NO_DROP` ile hiçbir şey düşmeden kırılır) |
+| Oyuncu spawner'ı + İpeksi Dokunuş kazma | Spawner eşyası düşer, Akçe istenmez |
+| Spawn yumurtasıyla tür değiştirme | Engellenir (`sansspawner.admin` hariç) |
+
+**Doğal / oyuncu ayrımı:** Bloğun PDC'sinde `sansspawner:player_placed` yoksa spawner doğaldır.
+Oyuncunun koyduğu her spawner `player_placed = 1` ve `owner = <UUID>` alır. Eşyadaki mob türü
+`sansspawner:mob` anahtarında da tutulur, çünkü vanilla OP olmayan oyunculara eşyadaki blok
+verisini uygulamaz.
+
+**Şans:** `temel + İpeksi Dokunuş bonusu + rütbe bonusu`, en fazla `max-total-chance` (%85).
+Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (toplanmaz).
+`sansspawner.bypass` ödemesiz ve %100'dür.
+
+**Güvenlik:** aynı blok için bellek içi kilit; onay anında blok, tür ve mesafe yeniden denetlenir
+(iki oyuncu aynı anda onaylarsa ikincisi "Spawner artık yerinde değil" alır); Vault çekimi
+`transactionSuccess()` vermezse spawner verilmez; menü yalnızca bir kez onaylanabilir.
+Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazılır:
+
+```
+2026-12-14 04:45:57 | <uuid> | Oyuncu | world 120 34 -88 | BLAZE | cost=25000.00 | chance=35.00 | roll=61.2093 | FAIL_DESTROY
+```
+
+Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`, `NO_MONEY`, `ECONOMY_ERROR(...)`.
+
+## Komutlar ve yetkiler
+
+| Komut | Yetki |
+| :--- | :--- |
+| `/sansspawner info` — bakılan spawner: köken, sahip, tür, bedel, sizin şansınız, bekleme | `sansspawner.use` |
+| `/sansspawner give <oyuncu> <mob> [adet]` | `sansspawner.admin` |
+| `/sansspawner reload` | `sansspawner.admin` |
+
+Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
+`sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
+
+## Belgeye göre eklenen ayarlar
+
+`config.yml` belgedeki anahtarların hepsini taşır; ek olarak:
+
+- `confirm-mode: GUI | CLICK_TWICE` ve `confirm-seconds` (belgedeki "5 saniyelik aksiyon çubuğu onayı")
+- `natural-break-mode: CANCEL | NO_DROP`, `break-opens-menu`
+- `max-distance`, `block-spawn-egg-change`
+- `player-placed.silk-touch-pickup`, `player-placed.owner-only`
+- `bonuses.rank.enabled`, `audit-log.enabled`, `item.name` / `item.lore`, ek sesler
+
+## Dikkat edilecekler
+
+- **ExcellentEnchants "Silk Spawner" büyüsü** (`enchants/silk_spawner.yml`) açık. Bu eklenti doğal
+  spawner kırmayı HIGH önceliğinde iptal eder. Silk Spawner iptal edilmiş olayı yok sayıyorsa
+  sorun yoktur; yoksa doğal spawner bedelsiz alınabilir. Canlıda bir kez deneyin ya da büyüyü kapatın.
+- **Bölge koruması** ayrıca bir eklentiye bağlanmadan, olay önceliğiyle sağlanır: WorldGuard ve
+  UltimateClaims etkileşimi veya kırmayı reddederse bu eklenti hiç devreye girmez. Başka birinin
+  bölgesinde Shift + Sağ Tık'ın gerçekten reddedildiğini oyunda doğrulayın.
+- Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**.
+- `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
+  dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
+
+## Derleme
+
+```bash
+gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1
+# çıktı: build/libs/SansSpawner-1.0.0.jar
+```
+
+Depolar: `repo.papermc.io` (Paper API) ve `jitpack.io` (VaultAPI).
+
+## Test durumu
+
+Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 ile başlatılan bir test sunucusunda:
+
+- [x] Eklenti yükleniyor, Vault üzerinden EssentialsX Economy'e bağlanıyor
+- [x] Doğal / `player_placed` ayrımı, tür ve `owner` yazımı
+- [x] PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
+- [x] Spawner eşyası mob türünü taşıyor; para (`25.000 ⛃ Akçe`), yüzde ve süre biçimi
+- [x] `/sansspawner reload`, kullanım, `info` (konsol), `give` (bulunamayan oyuncu)
+- [ ] **Oyuncuyla oyun içi test yapılmadı:** menü, ödeme, zar, partikül/ses, bölge koruması,
+      iki oyuncunun aynı anda onaylaması, envanter dolu, İpeksi Dokunuş ile geri alma

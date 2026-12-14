@@ -1,0 +1,73 @@
+# Bütün metinler MiniMessage biçimindedir: https://docs.advntr.dev/minimessage/format.html
+# Renkler GRAINLORD paletinden: vurgu #33EEBB, Akçe #FFC94D, olumlu #5CFF8A,
+# olumsuz #FF5C5C, süre #FFD84D, uyarı #FFA94D, bilgi #5CC8FF, sayı #FF77FF.
+
+prefix: "<dark_gray>[<#33EEBB>Şans Spawner</#33EEBB>]</dark_gray> "
+
+no-permission: "<#FF5C5C>✘ <gray>Bunu yapmaya yetkiniz yok."
+creative-denied: "<#FF5C5C>✘ <gray>Yaratıcı modda spawner şansı denenemez."
+unsupported-type: "<#FF5C5C>✘ <gray>Bu spawner türü <white><type></white> şansla alınamaz."
+cooldown: "<#FFD84D>⌛ <gray>Bu spawner dinleniyor. Kalan süre: <#FFD84D><time></#FFD84D>."
+busy: "<#FFA94D>⚠ <gray>Bu spawner şu anda başka bir işlemde. Biraz sonra deneyin."
+gone: "<#FF5C5C>✘ <gray>Spawner artık yerinde değil ya da değişmiş."
+too-far: "<#FF5C5C>✘ <gray>Spawner'a çok uzaksınız."
+economy-missing: "<#FF5C5C>✘ <gray>Ekonomi sistemi bulunamadı. Yetkiliye bildirin."
+economy-error: "<#FF5C5C>✘ <gray>Ödeme alınamadı: <white><error></white>. Hiçbir şey değişmedi."
+no-money: "<#FF5C5C>✘ <gray>Yetersiz bakiye. Gereken: <#FFC94D><cost></#FFC94D>, eksik: <#FFC94D><missing></#FFC94D>."
+break-blocked: "<#FFA94D>⚠ <gray>Doğal spawner kazılamaz. <#FF5C5C>Shift + Sağ Tık</#FF5C5C> ile şansınızı deneyin."
+break-no-drop: "<#FFA94D>⚠ <gray>Doğal spawner ödeme yapılmadan kırıldı, hiçbir şey düşmedi."
+egg-blocked: "<#FF5C5C>✘ <gray>Spawner türü yumurtayla değiştirilemez."
+not-owner: "<#FF5C5C>✘ <gray>Bu spawner size ait değil."
+
+confirm-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <gray>Şans <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <#5CFF8A>Onay için <seconds> sn içinde tekrar Shift + Sağ Tık"
+confirm-expired: "<#FFD84D>⌛ <gray>Onay süresi doldu."
+
+success: "<#5CFF8A>✔ <gray>Şans yaver gitti! <#33EEBB><mob></#33EEBB> artık sizin. <dark_gray>(</dark_gray><#FFC94D><cost></#FFC94D><dark_gray>)</dark_gray>"
+success-dropped: "<#FFA94D>⚠ <gray>Envanteriniz dolu, spawner ayaklarınızın dibine bırakıldı."
+fail-destroy: "<#FF5C5C>✘ <gray>Şans yüzünüze gülmedi, <white><mob></white> parçalandı. <dark_gray>(</dark_gray><#FFC94D><cost></#FFC94D><dark_gray>)</dark_gray>"
+fail-cooldown: "<#FF5C5C>✘ <gray>Şans yüzünüze gülmedi. <white><mob></white> <#FFD84D><time></#FFD84D> sonra yeniden denenebilir. <dark_gray>(</dark_gray><#FFC94D><cost></#FFC94D><dark_gray>)</dark_gray>"
+cancelled: "<gray>İşlem iptal edildi."
+silk-pickup: "<#5CFF8A>✔ <gray><white><mob></white> geri alındı."
+
+menu:
+  title: "<dark_gray>Şans Spawner · <#33EEBB><mob>"
+  info-name: "<!italic><#33EEBB>❖ <mob>"
+  info-lore:
+    - "<!italic><dark_gray>▸ <gray>Bedel: <#FFC94D><cost>"
+    - "<!italic><dark_gray>▸ <gray>Temel şans: <#FF77FF>%<base>"
+    - "<!italic><dark_gray>▸ <gray>İpeksi Dokunuş: <#FF77FF>+%<silk>"
+    - "<!italic><dark_gray>▸ <gray>Rütbe bonusu: <#FF77FF>+%<rank>"
+    - "<!italic><dark_gray>▸ <gray>Toplam şans: <#5CFF8A>%<chance> <dark_gray>(üst sınır %<cap>)"
+    - "<!italic><dark_gray>▸ <gray>Bakiyeniz: <#FFC94D><balance>"
+    - ""
+    - "<!italic><#FFA94D>⚠ <gray>Başarısız olursanız: <white><fail>"
+  confirm-name: "<!italic><#5CFF8A>✔ Onayla"
+  confirm-lore:
+    - "<!italic><gray><#FFC94D><cost></#FFC94D> ödeyip şansınızı deneyin."
+    - "<!italic><dark_gray>➥ <#FFD84D>Sol tıklayın"
+  cancel-name: "<!italic><#FF5C5C>✘ Vazgeç"
+  cancel-lore:
+    - "<!italic><gray>Hiçbir şey ödemeden çıkın."
+  fail-destroy: "spawner parçalanır"
+  fail-cooldown: "spawner <time> dinlenir"
+
+info:
+  header: "<dark_gray>────── <#33EEBB>Spawner Bilgisi</#33EEBB> ──────"
+  not-spawner: "<#FF5C5C>✘ <gray>Bakışınızın önünde (6 blok) bir spawner yok."
+  natural: "<dark_gray>▸ <gray>Köken: <#5CFF8A>Doğal"
+  player-placed: "<dark_gray>▸ <gray>Köken: <#5CC8FF>Oyuncu yerleştirdi <dark_gray>(<white><owner></white>)"
+  type: "<dark_gray>▸ <gray>Tür: <white><mob> <dark_gray>(<type>)"
+  cost: "<dark_gray>▸ <gray>Bedel: <#FFC94D><cost>"
+  chance: "<dark_gray>▸ <gray>Sizin şansınız: <#FF77FF>%<chance>"
+  cooldown: "<dark_gray>▸ <gray>Dinlenme: <#FFD84D><time>"
+  world-disabled: "<#FFA94D>⚠ <gray>Bu dünyada Şans Spawner kapalı."
+
+command:
+  usage: "<gray>Kullanım: <white>/sansspawner <reload|give|info>"
+  give-usage: "<gray>Kullanım: <white>/sansspawner give <oyuncu> <mob> [adet]"
+  reloaded: "<#5CFF8A>✔ <gray>Yapılandırma ve mesajlar yenilendi."
+  player-not-found: "<#FF5C5C>✘ <gray>Oyuncu bulunamadı: <white><player>"
+  invalid-mob: "<#FF5C5C>✘ <gray>Geçersiz mob türü: <white><mob>"
+  invalid-amount: "<#FF5C5C>✘ <gray>Adet 1 ile 64 arasında olmalı."
+  given: "<#5CFF8A>✔ <white><player></white> <gray>oyuncusuna <#FF77FF><amount></#FF77FF> × <#33EEBB><mob></#33EEBB> verildi."
+  players-only: "<#FF5C5C>✘ <gray>Bu komut yalnızca oyun içinden kullanılabilir."
