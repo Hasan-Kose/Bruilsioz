@@ -313,6 +313,7 @@ public final class SpawnerService {
         ItemStack item = ItemStack.of(Material.SPAWNER, amount);
         TagResolver r = TagResolver.resolver(
                 Placeholder.parsed("mob", displayName(type)),
+                Placeholder.parsed("entity", "<lang:" + type.translationKey() + ">"),
                 Placeholder.unparsed("type", type.name()));
         item.editMeta(BlockStateMeta.class, meta -> {
             BlockState st = meta.getBlockState();
@@ -381,7 +382,7 @@ public final class SpawnerService {
         List<TagResolver> list = new ArrayList<>(List.of(
                 Placeholder.parsed("mob", q.entry().displayName()),
                 Placeholder.unparsed("type", q.entry().type().name()),
-                Placeholder.unparsed("cost", q.bypass() ? "0 " + s().currencySymbol + " " + s().currencyName : Format.money(q.cost(), s())),
+                Placeholder.unparsed("cost", Format.money(q.bypass() ? 0 : q.cost(), s())),
                 Placeholder.unparsed("base", Format.percent(q.base())),
                 Placeholder.unparsed("silk", Format.percent(q.silk())),
                 Placeholder.unparsed("rank", Format.percent(q.rank())),

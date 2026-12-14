@@ -80,8 +80,8 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('menü açılıyor', !!w);
   H.check('menü başlığı tür adını taşıyor', w && /Zombi Spawnerı/.test(text(w.title)), w && text(w.title));
   const infoLore = w ? loreOf(w.slots[13]) : '';
-  H.check('bilgi: bedel 5.000 ⛃ Akçe', /5\.000 ⛃ Akçe/.test(infoLore), infoLore);
-  H.check('bilgi: toplam şans %100', /Toplam şans: %100/.test(infoLore));
+  H.check('bilgi: bedel 5.000 ⛃ akçe', /Bu deneme 5\.000 ⛃ akçe tutar\./.test(infoLore), infoLore);
+  H.check('bilgi: toplam şans %100', /Şansınız %100, sınır %100\./.test(infoLore));
   H.check('onay düğmesi', w && /Onayla/.test(nameOf(w.slots[11])), w && nameOf(w.slots[11]));
   let out = await confirm(ali, w);
   H.check('başarı mesajı', /yaver gitti/.test(out), out);
@@ -89,6 +89,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('envantere 1 spawner geldi', countSpawners(ali) === 1, countSpawners(ali));
   const sp = ali.inventory.items().find(i => i.name === 'spawner');
   H.check('eşya adı Zombi Spawnerı', sp && /Zombi Spawnerı/.test(nameOf(sp)), sp && nameOf(sp));
+  H.check('eşya açıklaması üslupta', sp && /Tür › Bu spawner .*çağırır\./.test(loreOf(sp)), sp && loreOf(sp));
   H.check('bakiye 95.000', await balance('Ali') === 95000);
   H.check('işlem kaydı SUCCESS', /\| ZOMBIE \| cost=5000\.00 .*\| SUCCESS$/.test(auditTail()), auditTail());
 
@@ -134,7 +135,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   ali.stopDigging?.();
   H.check('doğal spawner kırılamadı', await blockName(ali, p) === 'spawner');
   H.check('kırma denemesi menüyü açtı', !!w);
-  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /İpeksi Dokunuş: \+%10/.test(loreOf(w.slots[13])), w && loreOf(w.slots[13]));
+  H.check('menüde İpeksi Dokunuş bonusu +%10', w && /Kazmanız \+%10 ekliyor/.test(loreOf(w.slots[13])), w && loreOf(w.slots[13]));
   if (w) { await ali.clickWindow(15, 0, 0).catch(() => {}); await H.sleep(500); }
   H.check('Vazgeç sonrası blok yerinde', await blockName(ali, p) === 'spawner');
   H.check('Vazgeç parayı düşürmedi', await balance('Ali') === 95000);
@@ -155,7 +156,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   await H.sleep(500);
   w = await openMenu(ali, p);
   out = w ? await confirm(ali, w) : '';
-  H.check('COOLDOWN: mesaj', /yeniden denenebilir/.test(out), out);
+  H.check('COOLDOWN: mesaj', /sonra denenebilir/.test(out), out);
   H.check('COOLDOWN: blok yerinde', await blockName(ali, p) === 'spawner');
   from = ali.chatLog.length;
   w = await openMenu(ali, p);
@@ -172,7 +173,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   await H.sleep(500);
   w = await openMenu(ali, p);
   out = w ? await confirm(ali, w) : '';
-  H.check('yetersiz bakiye mesajı', /Yetersiz bakiye/.test(out) && /4\.900 ⛃ Akçe/.test(out), out);
+  H.check('yetersiz bakiye mesajı', /Bakiyeniz yetersiz/.test(out) && /eksik 4\.900 ⛃ akçe/.test(out), out);
   H.check('yetersiz bakiyede blok yerinde', await blockName(ali, p) === 'spawner');
   H.check('yetersiz bakiyede para aynı', await balance('Ali') === 100);
   H.cmd('eco set Ali 100000');
@@ -213,7 +214,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   from = ali.chatLog.length;
   w = await openMenu(ali, p);
   H.check('CLICK_TWICE: menü açılmıyor', !w);
-  const ab = await H.waitChat(ali, /\[AB\].*tekrar Shift/, 1500, from);
+  const ab = await H.waitChat(ali, /\[AB\].*yine Shift/, 1500, from);
   H.check('CLICK_TWICE: aksiyon çubuğu', ab, ab || ali.chatLog.slice(from).join(' ~ ').slice(0, 800));
   H.check('CLICK_TWICE: ilk tıkta blok yerinde', await blockName(ali, p) === 'spawner');
   await openMenu(ali, p);
@@ -226,7 +227,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   w = await openMenu(ali, p);
   H.cmd('tp Ali 0.5 -60 20.5'); await H.sleep(800);
   out = w ? await confirm(ali, w) : '(menü yok)';
-  H.check('uzaktan onay reddedildi', /çok uzaksınız/.test(out) || /\(menü yok\)/.test(out) === false && !/yaver/.test(out), out);
+  H.check('uzaktan onay reddedildi', /çok uzaksınız/.test(out), out);
   H.check('uzaktan onayda blok yerinde', await blockName(ali, p) === 'spawner');
   H.cmd('tp Ali 0.5 -60 0.5 0 0'); await H.sleep(800);
 

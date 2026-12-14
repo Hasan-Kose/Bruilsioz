@@ -5,7 +5,7 @@
 # ─────────────────────────────────────────────────────────────
 
 settings:
-  currency-name: "Akçe"
+  # Para sembolü; mesajlarda "<#FFC94D>5.000 ⛃</#FFC94D> akçe" biçiminde kullanılır
   currency-symbol: "⛃"
 
   # Başarısız denemede ne olur?
@@ -76,12 +76,13 @@ sounds:
 audit-log:
   enabled: true
 
-# Spawner eşyasının görünümü (MiniMessage). <mob> = display-name
+# Spawner eşyasının görünümü (MiniMessage).
+# <mob> = display-name, <entity> = yaratığın oyuncunun dilindeki adı, <type> = EntityType
 item:
   name: "<!italic><#33EEBB><mob>"
   lore:
-    - "<!italic><dark_gray>▸ <gray>Tür: <white><type>"
-    - "<!italic><dark_gray>▸ <gray>Yere koyduğunuzda size ait olur."
+    - "<!italic><dark_gray>▸ <gray>Tür <dark_gray>› <white>Bu spawner <entity> çağırır."
+    - "<!italic><dark_gray>▸ <gray>Sahip <dark_gray>› <white>Yere koyduğunuzda size ait olur."
 
 spawners:
   ZOMBIE:

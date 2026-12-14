@@ -20,7 +20,6 @@ public final class Settings {
 
     public enum NaturalBreakMode { CANCEL, NO_DROP }
 
-    public final String currencyName;
     public final String currencySymbol;
     public final FailMode failMode;
     public final long cooldownSeconds;
@@ -52,7 +51,6 @@ public final class Settings {
     public final Map<EntityType, SpawnerEntry> spawners;
 
     public Settings(FileConfiguration c, Logger log) {
-        currencyName = c.getString("settings.currency-name", "Akçe");
         currencySymbol = c.getString("settings.currency-symbol", "⛃");
         failMode = parseEnum(FailMode.class, c.getString("settings.fail-mode"), FailMode.DESTROY, "settings.fail-mode", log);
         cooldownSeconds = Math.max(0, c.getLong("settings.cooldown-seconds", 1800));

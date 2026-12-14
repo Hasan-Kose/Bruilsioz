@@ -57,6 +57,14 @@ Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`,
 Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
 `sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
 
+## Metinler
+
+`messages.yml` GRAINLORD üslubundadır: durum sembolü satır sonunda ve parantez içinde
+(`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ Etiket › Cümle.` biçimindedir,
+para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 hata,
+0 uyarıyla geçer. Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
+değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
+
 ## Belgeye göre eklenen ayarlar
 
 `config.yml` belgedeki anahtarların hepsini taşır; ek olarak:
@@ -93,7 +101,7 @@ Depolar: `repo.papermc.io` (Paper API) ve `jitpack.io` (VaultAPI).
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 57/57: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 58/58: menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması

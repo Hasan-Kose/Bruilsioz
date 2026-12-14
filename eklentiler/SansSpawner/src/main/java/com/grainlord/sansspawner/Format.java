@@ -4,7 +4,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
-/** Türkçe sayı, para ve süre biçimi: 25.000 ⛃ Akçe · %62,5 · 29 dk 30 sn */
+/** Türkçe sayı, para ve süre biçimi: 25.000 ⛃ · %62,5 · 29 dk 30 sn */
 public final class Format {
 
     private static final Locale TR = Locale.forLanguageTag("tr-TR");
@@ -21,7 +21,7 @@ public final class Format {
     }
 
     public static String money(double v, Settings s) {
-        return number(v) + " " + s.currencySymbol + " " + s.currencyName;
+        return number(v) + " " + s.currencySymbol;
     }
 
     public static String percent(double v) {
