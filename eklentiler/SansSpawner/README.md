@@ -53,9 +53,31 @@ Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`,
 | `/sansspawner info` — bakılan spawner: köken, sahip, tür, bedel, sizin şansınız, bekleme | `sansspawner.use` |
 | `/sansspawner give <oyuncu> <mob> [adet]` | `sansspawner.admin` |
 | `/sansspawner reload` | `sansspawner.admin` |
+| `/sansspawner stats [oyuncu]` — tür başına deneme, başarı oranı ve eriyen akçe (ya da bir oyuncunun toplamı) | `sansspawner.admin` |
 
 Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
 `sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
+
+## İstatistik ve PlaceholderAPI
+
+Zarı atılan her deneme `plugins/SansSpawner/stats.yml` dosyasında sayılır (tür ve oyuncu
+başına deneme, başarı, harcanan akçe); yetersiz bakiye ve ödeme hatası sayılmaz.
+`/sansspawner stats` ekonomideki akçe erimesini tür türüne gösterir:
+
+```
+❖ şᴀɴs ɪsᴛᴀᴛɪsᴛɪɢɪ
+▸ Zombi Spawnerı › 3 denemenin 2 tanesi tuttu (%66,7), 15.000 ⛃ akçe eridi.
+▸ Toplam › 3 deneme, 2 başarı (%66,7), 15.000 ⛃ akçe eridi.
+```
+
+PlaceholderAPI kuruluysa (isteğe bağlı) şu yer tutucular kaydolur:
+
+| Yer tutucu | Değer |
+| :--- | :--- |
+| `%sansspawner_attempts%` / `_successes%` / `_rate%` | Oyuncunun deneme, başarı, başarı oranı (`66,7`) |
+| `%sansspawner_spent%` / `_spent_raw%` | Oyuncunun harcadığı akçe (`15.000` / `15000.00`) |
+| `%sansspawner_server_attempts%` … `_server_spent_raw%` | Sunucu toplamı |
+| `%sansspawner_cost_<TÜR>%` / `%sansspawner_chance_<TÜR>%` | Türün bedeli ve temel şansı (`25.000`, `30`) |
 
 ## Metinler
 
@@ -94,11 +116,11 @@ değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
 ## Derleme
 
 ```bash
-gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1
+gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3
 # çıktı: build/libs/SansSpawner-1.0.0.jar
 ```
 
-Depolar: `repo.papermc.io` (Paper API) ve `jitpack.io` (VaultAPI).
+Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).
 
 ## Test durumu
 
@@ -112,6 +134,7 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
   (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
+- `stats.js` — 16/16: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
 - `rank.js` — 6/6: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı)
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 

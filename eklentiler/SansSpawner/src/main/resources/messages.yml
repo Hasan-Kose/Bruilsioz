@@ -75,7 +75,7 @@ info:
   world-disabled: "<gray>Bu dünyada Şans Spawner kapalı. <#FFA94D>(⚠)"
 
 command:
-  usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner <reload|give|info><gray>."
+  usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner <reload|give|info|stats><gray>."
   give-usage: "<gray>Kullanım <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
   reloaded: "<gray>Yapılandırma ve mesajlar yenilendi. <#5CFF8A>(✔)"
   player-not-found: "<gray>Oyuncu bulunamadı <dark_gray>› <white><player></white>. <#FF5C5C>(✘)"
@@ -83,3 +83,10 @@ command:
   invalid-amount: "<gray>Adet 1 ile 64 arasında olmalı. <#FF5C5C>(✘)"
   given: "<white><player></white> <gray>oyuncusuna <#FF77FF><amount></#FF77FF> <gray>adet <#33EEBB><mob></#33EEBB> <gray>verildi. <#5CFF8A>(✔)"
   players-only: "<gray>Bu komut yalnızca oyun içinden kullanılabilir. <#FF5C5C>(✘)"
+
+stats:
+  header: "<#33EEBB>❖ şᴀɴs ɪsᴛᴀᴛɪsᴛɪɢɪ"
+  empty: "<gray>Henüz zarı atılmış bir deneme yok. <#5CC8FF>(ℹ)"
+  type-line: "<dark_gray>▸ <gray><mob> <dark_gray>› <white><attempts> denemenin <#5CFF8A><successes></#5CFF8A> <white>tanesi tuttu (<#FF77FF>%<rate></#FF77FF><white>), <#FFC94D><spent></#FFC94D> <white>akçe eridi."
+  total-line: "<dark_gray>▸ <gray>Toplam <dark_gray>› <white><attempts> deneme, <#5CFF8A><successes></#5CFF8A> <white>başarı (<#FF77FF>%<rate></#FF77FF><white>), <#FFC94D><spent></#FFC94D> <white>akçe eridi."
+  player-line: "<dark_gray>▸ <gray><player> <dark_gray>› <white><attempts> deneme, <#5CFF8A><successes></#5CFF8A> <white>başarı (<#FF77FF>%<rate></#FF77FF><white>), <#FFC94D><spent></#FFC94D> <white>akçe harcadı."

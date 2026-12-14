@@ -14,6 +14,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
     private volatile Messages messages;
     private SpawnerService service;
     private AuditLog audit;
+    private Stats stats;
 
     @Override
     public void onEnable() {
@@ -21,6 +22,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         reload();
         service = new SpawnerService(this);
         audit = new AuditLog(getDataFolder().toPath(), getLogger());
+        stats = new Stats(getDataFolder(), getLogger());
 
         getServer().getPluginManager().registerEvents(new SpawnerListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
@@ -37,11 +39,18 @@ public final class SansSpawnerPlugin extends JavaPlugin {
                 getLogger().info("Ekonomi: " + service.economy().getName());
             }
         });
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            new PapiExpansion(this).register();
+            getLogger().info("PlaceholderAPI yer tutucuları kaydedildi: %sansspawner_...%");
+        }
         getLogger().info(settings.spawners.size() + " spawner türü yüklendi; dünyalar: " + settings.enabledWorlds);
     }
 
     @Override
     public void onDisable() {
+        if (stats != null) {
+            stats.close();
+        }
         if (audit != null) {
             audit.close();
         }
@@ -64,6 +73,10 @@ public final class SansSpawnerPlugin extends JavaPlugin {
 
     public SpawnerService service() {
         return service;
+    }
+
+    public Stats stats() {
+        return stats;
     }
 
     public AuditLog audit() {

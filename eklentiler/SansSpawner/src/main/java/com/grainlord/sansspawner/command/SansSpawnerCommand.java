@@ -7,9 +7,11 @@ import com.grainlord.sansspawner.Quote;
 import com.grainlord.sansspawner.SansSpawnerPlugin;
 import com.grainlord.sansspawner.SpawnerEntry;
 import com.grainlord.sansspawner.SpawnerService;
+import com.grainlord.sansspawner.Stats;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
@@ -29,6 +31,7 @@ import java.util.UUID;
  * /sansspawner reload
  * /sansspawner give &lt;oyuncu&gt; &lt;mob&gt; [adet]
  * /sansspawner info
+ * /sansspawner stats [oyuncu]
  */
 public final class SansSpawnerCommand implements BasicCommand {
 
@@ -64,6 +67,7 @@ public final class SansSpawnerCommand implements BasicCommand {
             }
             case "give" -> give(sender, args);
             case "info" -> info(sender);
+            case "stats" -> stats(sender, args);
             default -> m().send(sender, "command.usage");
         }
     }
@@ -159,6 +163,43 @@ public final class SansSpawnerCommand implements BasicCommand {
         }
     }
 
+    private void stats(CommandSender sender, String[] args) {
+        if (!admin(sender)) {
+            return;
+        }
+        Stats st = plugin.stats();
+        if (args.length >= 2) {
+            OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(args[1]);
+            if (target == null) {
+                m().send(sender, "command.player-not-found", Placeholder.unparsed("player", args[1]));
+                return;
+            }
+            Stats.Counter c = st.player(target.getUniqueId());
+            m().line(sender, "stats.header");
+            m().line(sender, "stats.player-line", counter(c), Placeholder.unparsed("player", target.getName() == null ? args[1] : target.getName()));
+            return;
+        }
+        Stats.Counter total = st.total();
+        if (total.attempts == 0) {
+            m().send(sender, "stats.empty");
+            return;
+        }
+        m().line(sender, "stats.header");
+        st.types().entrySet().stream()
+                .sorted((a, b) -> Double.compare(b.getValue().spent, a.getValue().spent))
+                .forEach(e -> m().line(sender, "stats.type-line", counter(e.getValue()),
+                        Placeholder.parsed("mob", plugin.service().displayName(e.getKey()))));
+        m().line(sender, "stats.total-line", counter(total));
+    }
+
+    private TagResolver counter(Stats.Counter c) {
+        return TagResolver.resolver(
+                Placeholder.unparsed("attempts", Format.number(c.attempts)),
+                Placeholder.unparsed("successes", Format.number(c.successes)),
+                Placeholder.unparsed("rate", Format.percent(c.successRate())),
+                Placeholder.unparsed("spent", Format.money(c.spent, plugin.settings())));
+    }
+
     private static String ownerName(String uuid) {
         if (uuid == null) {
             return "?";
@@ -178,7 +219,7 @@ public final class SansSpawnerCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         if (args.length <= 1) {
             String pre = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-            List<String> subs = admin ? List.of("reload", "give", "info") : List.of("info");
+            List<String> subs = admin ? List.of("reload", "give", "info", "stats") : List.of("info");
             for (String s : subs) {
                 if (s.startsWith(pre)) {
                     out.add(s);
@@ -186,10 +227,18 @@ public final class SansSpawnerCommand implements BasicCommand {
             }
             return out;
         }
+        String pre = args[args.length - 1].toLowerCase(Locale.ROOT);
+        if (admin && args[0].equalsIgnoreCase("stats") && args.length == 2) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (p.getName().toLowerCase(Locale.ROOT).startsWith(pre)) {
+                    out.add(p.getName());
+                }
+            }
+            return out;
+        }
         if (!admin || !args[0].equalsIgnoreCase("give")) {
             return out;
         }
-        String pre = args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length == 2) {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getName().toLowerCase(Locale.ROOT).startsWith(pre)) {

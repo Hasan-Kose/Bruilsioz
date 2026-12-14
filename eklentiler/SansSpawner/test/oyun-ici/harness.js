@@ -30,7 +30,7 @@ let proc, lines = [], results = [];
 
 function startServer() {
   return new Promise((resolve, reject) => {
-    proc = spawn(JAVA, ['-Xmx2G', '-jar', 'paper.jar', '--nogui'], { cwd: SRV });
+    proc = spawn(JAVA, ['-Xmx2G', '-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-jar', 'paper.jar', '--nogui'], { cwd: SRV });
     let buf = '';
     const onData = d => {
       buf += d.toString();

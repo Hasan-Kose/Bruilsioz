@@ -276,11 +276,13 @@ public final class SpawnerService {
                     m().send(p, "success-dropped");
                 }
                 log(p, key, q, roll, q.bypass() ? "SUCCESS_BYPASS" : "SUCCESS");
+                plugin.stats().record(p.getUniqueId(), q.entry().type(), true, q.bypass() ? 0 : q.cost());
             } else if (s().failMode == FailMode.DESTROY) {
                 block.setType(Material.AIR);
                 failEffects(p, center);
                 m().send(p, "fail-destroy", resolvers(p, q));
                 log(p, key, q, roll, "FAIL_DESTROY");
+                plugin.stats().record(p.getUniqueId(), q.entry().type(), false, q.cost());
             } else {
                 CreatureSpawner fresh = spawnerState(block);
                 if (fresh != null) {
@@ -292,6 +294,7 @@ public final class SpawnerService {
                 m().send(p, "fail-cooldown", resolvers(p, q,
                         Placeholder.unparsed("time", Format.duration(s().cooldownSeconds))));
                 log(p, key, q, roll, "FAIL_COOLDOWN");
+                plugin.stats().record(p.getUniqueId(), q.entry().type(), false, q.cost());
             }
         } finally {
             locks.remove(key);
