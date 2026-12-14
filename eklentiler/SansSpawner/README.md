@@ -114,9 +114,12 @@ tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
 Menüdeki İpeksi Dokunuş satırı duruma göre değişir: elinde İpeksi Dokunuş'lu kazma olana
 "Kazmanız +%10 ekliyor.", olmayana "Kullanırsanız +%10 eklenir." (ipucu).
 
-Sohbet mesajları en uzun tür adıyla (Mağara Örümceği Spawnerı) ve 25.000 akçelik bedelle
-`px.py` ile ölçüldü; 320 px'i aşacak olanlar iki cümleye bölündü (`<newline>`): ilk satır
-sonucu ve durum sembolünü, ikinci satır ödenen bedeli söyler.
+Sohbet mesajları önek (`[Şans Spawner] `, 82 px) dâhil, en uzun değerlerle (Mağara Örümceği
+Spawnerı, 25.000 akçe, 16 harfli oyuncu adı) `px.py` ile ölçüldü ve 320 px'i geçmez. Sonuç
+mesajları iki satırdır: ilk satır sonucu ve durum sembolünü, ikinci satır ödenen bedeli söyler.
+İkinci satır `<indent>` etiketiyle önek genişliği kadar içeri alınır; eklenti bu boşluğu
+öneğin piksel genişliğinden kendisi hesaplar, öneği değiştirirseniz hizalama kendiliğinden
+uyar. Durum sembolünün parantezi koyu gri, sembolün kendisi renklidir: `(✔)`.
 
 Eklentiyi güncellerken sunucudaki eski `messages.yml` kendiliğinden
 değişmez; yeni metinler için dosyayı silip `/sansspawner reload` yapın.
@@ -164,14 +167,14 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
 (`test/oyun-ici/`):
 
-- `suite.js` — 68/68: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+- `suite.js` — 69/69: Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
   (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, OP bypass, `mark`/`unmark`, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması
-- `stats.js` — 16/16: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
+- `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
 - `rank.js` — 9/9: LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
 - Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
 

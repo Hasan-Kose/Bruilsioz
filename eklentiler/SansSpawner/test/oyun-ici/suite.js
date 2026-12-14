@@ -80,7 +80,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   let fromHint = ali.chatLog.length;
   const wHint = await openMenu(ali, p, false);
   H.check('Shift\'siz sağ tık menü açmıyor', !wHint);
-  const hint = await H.waitChat(ali, /\[AB\].*Şansınızı denemek için Shift \+ sağ tıklayın\./, 1500, fromHint);
+  const hint = await H.waitChat(ali, /\[AB\].*Denemek için Shift \+ sağ tıklayın\./, 1500, fromHint);
   H.check('Shift\'siz sağ tıkta ipucu', hint, hint);
   await H.sleep(3100);
   let w = await openMenu(ali, p);
@@ -94,6 +94,8 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('onay düğmesi', w && /Onayla/.test(nameOf(w.slots[11])), w && nameOf(w.slots[11]));
   let out = await confirm(ali, w);
   H.check('başarı mesajı', /yaver gitti/.test(out), out);
+  // İkinci satır önek genişliğinde (82 px ≈ 20 boşluk) içeri alınır
+  H.check('ikinci satır önek kadar içeride', /\(✔\)\n {20}Bedel 5\.000 ⛃ akçe ödendi\./.test(out), JSON.stringify(out));
   H.check('spawner kaldırıldı', await blockName(ali, p) === 'air');
   H.check('envantere 1 spawner geldi', countSpawners(ali) === 1, countSpawners(ali));
   const sp = ali.inventory.items().find(i => i.name === 'spawner');
@@ -223,7 +225,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   from = ali.chatLog.length;
   w = await openMenu(ali, p);
   H.check('CLICK_TWICE: menü açılmıyor', !w);
-  const ab = await H.waitChat(ali, /\[AB\].*yine Shift/, 1500, from);
+  const ab = await H.waitChat(ali, /\[AB\].*içinde yine Shift/, 1500, from);
   H.check('CLICK_TWICE: aksiyon çubuğu', ab, ab || ali.chatLog.slice(from).join(' ~ ').slice(0, 800));
   H.check('CLICK_TWICE: ilk tıkta blok yerinde', await blockName(ali, p) === 'spawner');
   await openMenu(ali, p);
@@ -287,7 +289,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.cmd('minecraft:tp Ali 0.5 -60 0.5 0 30'); await H.sleep(800);
   let fm0 = ali.chatLog.length;
   ali.chat('/sansspawner mark Veli');
-  const markMsg = await H.waitChat(ali, /Veli oyuncusuna ait\./, 2000, fm0);
+  const markMsg = await H.waitChat(ali, /Spawner, Veli adına yazıldı\./, 2000, fm0);
   H.check('mark mesajı', markMsg);
   let fm;
   nbt = await H.cmdWait('data get block 0 -60 2', /has the following block data/);

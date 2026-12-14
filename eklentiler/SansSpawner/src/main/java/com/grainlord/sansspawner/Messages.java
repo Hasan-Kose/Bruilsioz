@@ -21,6 +21,8 @@ public final class Messages {
 
     private final YamlConfiguration yaml;
     private final Component prefix;
+    /** <indent>: önek genişliğinde boşluk; iki satırlık mesajın ikinci satırını hizalar. */
+    private final TagResolver indent;
 
     public Messages(JavaPlugin plugin) {
         File file = new File(plugin.getDataFolder(), "messages.yml");
@@ -36,6 +38,8 @@ public final class Messages {
             plugin.getLogger().warning("messages.yml varsayılanları okunamadı: " + e.getMessage());
         }
         prefix = MM.deserialize(yaml.getString("prefix", ""));
+        indent = TagResolver.resolver("indent",
+                net.kyori.adventure.text.minimessage.tag.Tag.selfClosingInserting(Component.text(Pixels.spaces(Pixels.width(prefix)))));
     }
 
     public static MiniMessage mm() {
@@ -47,11 +51,11 @@ public final class Messages {
     }
 
     public Component get(String key, TagResolver... resolvers) {
-        return MM.deserialize(raw(key), TagResolver.resolver(resolvers));
+        return MM.deserialize(raw(key), TagResolver.resolver(TagResolver.resolver(resolvers), indent));
     }
 
     public List<Component> list(String key, TagResolver... resolvers) {
-        TagResolver r = TagResolver.resolver(resolvers);
+        TagResolver r = TagResolver.resolver(TagResolver.resolver(resolvers), indent);
         List<Component> out = new ArrayList<>();
         for (String line : yaml.getStringList(key)) {
             out.add(MM.deserialize(line, r));

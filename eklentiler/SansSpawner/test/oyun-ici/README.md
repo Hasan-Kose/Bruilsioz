@@ -8,7 +8,7 @@ envanter dolu ve OP bypass. Şans config'te %100 / %0 yapılarak sonuç kesinle�
 test bitince config eski hâline döner.
 
 Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
-içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi), `ee.js` (ExcellentEnchants + nightcore;
+içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
 `silk_spawner.yml` içinde `Trigger_Chance.Base: 100`), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI).
 
 Test sunucusu başlarken zorluk barışçıla alınır: düz dünyada slime'lar botları öldürüp

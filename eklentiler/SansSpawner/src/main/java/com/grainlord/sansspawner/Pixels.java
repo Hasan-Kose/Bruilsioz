@@ -1,0 +1,52 @@
+package com.grainlord.sansspawner;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+
+/**
+ * Varsayılan Minecraft yazı tipinde yaklaşık piksel genişliği (araclar/px.py ile aynı tablo).
+ * İki satırlık sohbet mesajının ikinci satırını önek genişliği kadar içeri almak için kullanılır.
+ */
+public final class Pixels {
+
+    private Pixels() {
+    }
+
+    /** Karakterin genişliği, harf aralığı (+1) dâhil. */
+    static int glyph(int c) {
+        int base = switch (c) {
+            case 'i', 'l', '!', ':', ';', '\'', '|', '.', ',', 'ı' -> 1;
+            case '`' -> 2;
+            case 'I', '"', '[', ']', ' ', 'İ' -> 3;
+            case 'f', 'k', 't', '(', ')', '{', '}', '<', '>' -> 4;
+            case '@' -> 6;
+            default -> {
+                if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+                        || "#$%^&*-_+=?/~\\çÇşŞğĞöÖüÜ".indexOf(c) >= 0) {
+                    yield 5;
+                }
+                yield 6;
+            }
+        };
+        return base + 1;
+    }
+
+    public static int width(String s) {
+        int w = 0;
+        for (int i = 0; i < s.length(); ) {
+            int c = s.codePointAt(i);
+            w += glyph(c);
+            i += Character.charCount(c);
+        }
+        return w;
+    }
+
+    public static int width(Component c) {
+        return width(PlainTextComponentSerializer.plainText().serialize(c));
+    }
+
+    /** Verilen genişliği aşmayan en uzun boşluk dizisi (boşluk 4 px; px.py pad ile aynı). */
+    public static String spaces(int px) {
+        return " ".repeat(Math.max(0, px / 4));
+    }
+}

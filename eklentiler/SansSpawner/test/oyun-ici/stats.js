@@ -42,10 +42,16 @@ const papi = async ph => { const l = await H.cmdWait(`papi parse Ali ${ph}`, /IN
   H.check('deneme 4 (yetersiz bakiye, sayılmamalı)', await attempt(ali, p));
   await H.sleep(500);
 
-  let l = await H.cmdWait('sansspawner stats', /Zombi Spawnerı ›/);
-  H.check('stats: tür satırı', l && /3 denemenin 2 tanesi tuttu \(%66,7\), 15\.000 ⛃ akçe eridi\./.test(l), l);
-  l = await H.cmdWait('sansspawner stats Ali', /Ali ›/);
-  H.check('stats: oyuncu satırı', l && /3 deneme, 2 başarı \(%66,7\), 15\.000 ⛃ akçe harcadı\./.test(l), l);
+  let from = H.lines.length;
+  let l = await H.cmdWait('sansspawner stats', /Zombi Spawnerı › 3 deneme, %66,7 başarı\./);
+  H.check('stats: tür satırı', l, l);
+  l = await H.waitLine(/2 kez tuttu, 15\.000 ⛃ akçe eridi\./, 2000, from);
+  H.check('stats: tür ikinci satırı', l, l);
+  from = H.lines.length;
+  l = await H.cmdWait('sansspawner stats Ali', /Ali › 3 deneme, %66,7 başarı\./);
+  H.check('stats: oyuncu satırı', l, l);
+  l = await H.waitLine(/2 kez tuttu, 15\.000 ⛃ akçe harcadı\./, 2000, from);
+  H.check('stats: oyuncu ikinci satırı', l, l);
   H.check('papi attempts = 3', await papi('%sansspawner_attempts%') === '3');
   H.check('papi successes = 2', await papi('%sansspawner_successes%') === '2');
   H.check('papi rate = 66,7', await papi('%sansspawner_rate%') === '66,7');
@@ -60,7 +66,7 @@ const papi = async ph => { const l = await H.cmdWait(`papi parse Ali ${ph}`, /IN
   // Yeniden başlat: sayaçlar korunmalı
   await H.startServer();
   l = await H.cmdWait('sansspawner stats', /Toplam ›/);
-  H.check('yeniden başlatma sonrası toplam korunuyor', l && /3 deneme, 2 başarı/.test(l), l);
+  H.check('yeniden başlatma sonrası toplam korunuyor', l && /3 deneme, %66,7 başarı/.test(l), l);
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);
 })().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });
