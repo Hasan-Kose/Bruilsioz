@@ -226,7 +226,7 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   from = ali.chatLog.length;
   w = await openMenu(ali, new Vec3(-2, -60, 2));
   H.check('desteklenmeyen türde menü yok', !w);
-  H.check('desteklenmeyen tür mesajı', await H.waitChat(ali, /şansla alınamaz/, 1500, from));
+  H.check('desteklenmeyen tür mesajı', await H.waitChat(ali, /Creeper türü şansla alınamaz\./, 1500, from), ali.chatLog.slice(from).join(' || '));
   if (w) ali.closeWindow(w);
 
   // ── 12) Çift tık onayı (CLICK_TWICE) ───────────────

@@ -202,7 +202,10 @@ public final class SpawnerService {
         EntityType type = cs.getSpawnedType();
         SpawnerEntry entry = type == null ? null : s().spawners.get(type);
         if (entry == null) {
-            m().send(p, "unsupported-type", Placeholder.unparsed("type", type == null ? "BOŞ" : type.name()));
+            // Oyuncunun dilinde mob adı (ör. "Creeper"); boş spawner için "Boş".
+            m().send(p, "unsupported-type", type == null
+                    ? Placeholder.unparsed("type", "Boş")
+                    : Placeholder.parsed("type", "<lang:" + type.translationKey() + ">"));
             return null;
         }
         long cd = cooldownRemainingSeconds(cs);
