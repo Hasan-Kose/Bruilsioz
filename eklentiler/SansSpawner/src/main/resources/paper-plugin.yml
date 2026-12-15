@@ -1,0 +1,32 @@
+name: SansSpawner
+version: '${version}'
+main: com.grainlord.sansspawner.SansSpawnerPlugin
+api-version: '26.1'
+description: Doğal spawner'ları Akçe karşılığında şansa bağlı olarak almayı sağlar.
+authors: [GRAINLORD]
+
+dependencies:
+  server:
+    Vault:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    Essentials:
+      load: BEFORE
+      required: false
+      join-classpath: false
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+
+permissions:
+  sansspawner.use:
+    description: Doğal spawner'larda şans menüsünü kullanma.
+    default: true
+  sansspawner.bypass:
+    description: Akçe ödemeden, %100 şansla doğal spawner alma.
+    default: op
+  sansspawner.admin:
+    description: /sansspawner reload ve give komutları.
+    default: op

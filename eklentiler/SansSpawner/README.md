@@ -1,0 +1,216 @@
+# Şans Spawner (Paper 26.x)
+
+Doğal spawner'ları **Akçe** karşılığında şansa bağlı olarak almayı sağlayan eklenti.
+Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Dokümanı*.
+
+- Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
+- Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
+- Hazır jar: `dist/SansSpawner-1.1.0.jar` → `plugins/` klasörüne kopyalayın
+- Ayarlar ve spawner türlerini düzenleme: [AYARLAR.md](AYARLAR.md)
+- Sürüm notları: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
+
+## Kurulum
+
+1. `dist/SansSpawner-1.1.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
+2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml`, `spawners.yml` ve `messages.yml` oluşur.
+   Eski sürümden geçişte `config.yml`'deki `spawners:` bölümü kendiliğinden `spawners.yml`'e taşınır.
+3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
+
+## Güncelleme
+
+1. Sunucuyu kapatın, `plugins/` içindeki eski `SansSpawner-*.jar` dosyasını silip yenisini koyun.
+2. Sunucuyu açın. Her ayar dosyasının başında `file-version` vardır; eklenti eski sürümdeki
+   dosyayı önce `<dosya>.v<eski>.bak` olarak yedekler, sonra günceller:
+
+| Dosya | Güncellemede ne olur |
+| :--- | :--- |
+| `config.yml` | Sizin bütün değerleriniz korunur; yalnızca yeni ayarlar (açıklamalarıyla) eklenir |
+| `spawners.yml` | Türlere, fiyatlara ve şanslara dokunulmaz; yalnızca sonradan gelen alanlar (`broadcast-on-win`) eklenir, yeni tür eklenmez |
+| `messages.yml` | Metinler sürümle değiştiği için dosya yenisiyle değiştirilir; kendi düzenlemeleriniz `messages.yml.v<eski>.bak` içinde kalır |
+
+3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" gibi bir not çıkar (şu an `config.yml` 3, `spawners.yml` 2, `messages.yml` 4). `/sansspawner version`
+   eklenti ve dosya sürümlerini, yüklü tür sayısını ve ekonomi sağlayıcısını gösterir.
+
+Sürüm aynıysa dosyalara dokunulmaz. Dosya sürümü eklentininkinden yeniyse (eski jar'a geri
+dönüş) dosya değiştirilmez, yalnızca konsola uyarı düşer.
+
+## Nasıl çalışır
+
+| Durum | Davranış |
+| :--- | :--- |
+| Doğal spawner + **Shift + Sağ Tık** | 45 yuvalık onay menüsü açılır; kartlar çerçeveli (gradyanlı small caps ad, renkli çizgi, ortalı başlık): bedel, temel şans, İpeksi Dokunuş, toplam şans, rütbe, başarısızlık, bakiye, animasyonlu şans göstergesi, şᴀɴsıɴı ᴅᴇɴᴇ · ᴠᴀᴢɢᴇç |
+| Doğal spawner + Shift'siz sağ tık | Aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu (`hint-on-right-click`) |
+| Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
+| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere); sunucuya GRAINLORD önekli duyuru, bildirim sesi, 7 sn'lik animasyonlu sarı BossBar ve kazanana başlık; şans %25 ya da altındaysa **nadir** duyuru (mor/pembe nabızlı çubuk, ek ses) |
+| Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC); oyuncuya başlık, bedel 10.000 ve üstündeyse sunucuya kaybetme duyurusu ve kırmızı çubuk |
+| Yetkili (bypass) alım | Bedelsiz, her zaman başarılı; şans sayılmadığı için duyurulmaz, yöneticiye not düşer (`announce-bypass`) |
+| Bakiye yetersiz | Hiçbir şey çekilmez, eksik miktar yazılır |
+| Doğal spawner'ı kazmayla kırma | İptal edilir ve menü açılır (`natural-break-mode: NO_DROP` ile hiçbir şey düşmeden kırılır) |
+| Doğal spawner'a patlama (TNT, creeper, kristal, yatak) | Spawner yerinde kalır (`protect-natural-from-explosions: false` ile vanilla) |
+| Oyuncu spawner'ı + İpeksi Dokunuş kazma | Spawner eşyası düşer, Akçe istenmez |
+| Spawn yumurtasıyla tür değiştirme | Engellenir (`sansspawner.admin` hariç) |
+
+**Doğal / oyuncu ayrımı:** Bloğun PDC'sinde `sansspawner:player_placed` yoksa spawner doğaldır.
+Oyuncunun koyduğu her spawner `player_placed = 1` ve `owner = <UUID>` alır. Eşyadaki mob türü
+`sansspawner:mob` anahtarında da tutulur, çünkü vanilla OP olmayan oyunculara eşyadaki blok
+verisini uygulamaz.
+
+**Şans:** `temel + İpeksi Dokunuş bonusu + rütbe bonusu`, en fazla `max-total-chance` (%85).
+Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (toplanmaz).
+`sansspawner.bypass` ödemesiz ve %100'dür.
+
+**Güvenlik:** aynı blok için bellek içi kilit; onay anında blok, tür ve mesafe yeniden denetlenir
+(iki oyuncu aynı anda onaylarsa ikincisi "Spawner artık yerinde değil" alır); Vault çekimi
+`transactionSuccess()` vermezse spawner verilmez; menü yalnızca bir kez onaylanabilir.
+Onay anında teklif yeniden hesaplanır: menüde gösterilenden pahalıysa ya da şans düşmüşse
+(reload, rütbe değişikliği, çift tık modunda kazma değiştirme) hiçbir şey çekilmez ve oyuncu
+"Bedel ya da şans değişti" uyarısı alır; ucuzlamışsa yeni bedel uygulanır.
+Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazılır:
+
+```
+2026-12-14 04:45:57 | <uuid> | Oyuncu | world 120 34 -88 | BLAZE | cost=25000.00 | chance=35.00 | roll=61.2093 | FAIL_DESTROY
+```
+
+Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`, `NO_MONEY`, `ECONOMY_ERROR(...)`.
+
+## Denge notu (değer değiştirilmedi)
+
+Başarılı bir spawner'ın **ortalama** maliyeti `bedel ÷ şans`tır. `DESTROY` modunda her
+başarısızlık bulunan bir spawner'ı da yok eder; yani ortalama `1 ÷ şans` doğal spawner bulmak
+gerekir. Saat sütunları, `denge.yml`'deki medyan saatlik kazanç hedefine göre (W(e) = 1500 × 1,55^(e−1):
+Çakıl 1.500, Demir 3.604, Netherit 8.658 ⛃/sa) kaç saatlik emek ettiğini gösterir.
+
+| Tür | Bedel | Şans | Ortalama bedel | İpeksi Dokunuş ile | Çakıl | Demir | Netherit |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Zombi | 5.000 ⛃ | %65 | 7.692 ⛃ | 6.667 ⛃ (%75) | 5,1 sa | 2,1 sa | 0,9 sa |
+| İskelet | 6.500 ⛃ | %60 | 10.833 ⛃ | 9.286 ⛃ (%70) | 7,2 sa | 3,0 sa | 1,3 sa |
+| Örümcek | 5.000 ⛃ | %65 | 7.692 ⛃ | 6.667 ⛃ (%75) | 5,1 sa | 2,1 sa | 0,9 sa |
+| Mağara Örümceği | 8.000 ⛃ | %50 | 16.000 ⛃ | 13.333 ⛃ (%60) | 10,7 sa | 4,4 sa | 1,8 sa |
+| Gümüşçün | 7.500 ⛃ | %55 | 13.636 ⛃ | 11.538 ⛃ (%65) | 9,1 sa | 3,8 sa | 1,6 sa |
+| Blaze | 25.000 ⛃ | %30 | 83.333 ⛃ | 71.429 ⛃ (%35) | 55,6 sa | 23,1 sa | 9,6 sa |
+| Magma Küpü | 20.000 ⛃ | %35 | 57.143 ⛃ | 50.000 ⛃ (%40) | 38,1 sa | 15,9 sa | 6,6 sa |
+
+Bedel sabit olduğu için yutak etkisi çağ ilerledikçe azalır: zombi spawner'ı Netherit'te
+bir saatlik emekten ucuzdur. Gerçek erimeyi `/sansspawner stats` ile izleyip karar vermek
+en sağlıklısı; çağa göre ölçekli bedel istenirse bu ayrı bir geliştirme olur.
+
+## Komutlar ve yetkiler
+
+| Komut | Yetki |
+| :--- | :--- |
+| `/sansspawner info` — bakılan spawner: köken, sahip, tür, bedel, sizin şansınız, bekleme | `sansspawner.use` |
+| `/sansspawner give <oyuncu> <mob> [adet]` | `sansspawner.admin` |
+| `/sansspawner reload` | `sansspawner.admin` |
+| `/sansspawner version` — eklenti ve dosya sürümleri, tür sayısı, ekonomi | `sansspawner.admin` |
+| `/sansspawner stats [oyuncu]` — tür başına deneme, başarı oranı ve eriyen akçe (ya da bir oyuncunun toplamı) | `sansspawner.admin` |
+| `/sansspawner mark [oyuncu]` — bakılan spawner'ı oyuncu spawner'ı sayar (sahibi siz ya da verilen oyuncu); eklenti kurulmadan önce oyuncuların koyduğu spawner'lar için | `sansspawner.admin` |
+| `/sansspawner unmark` — bakılan spawner'ı yeniden doğal sayar | `sansspawner.admin` |
+| `/sansspawner announce [win\|rare\|fail] [mob]` — duyuruyu, çubuğu ve başlığı yalnızca size gösterir | `sansspawner.admin` |
+
+Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
+`sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
+
+## İstatistik ve PlaceholderAPI
+
+Zarı atılan her deneme `plugins/SansSpawner/stats.yml` dosyasında sayılır (tür ve oyuncu
+başına deneme, başarı, harcanan akçe); yetersiz bakiye ve ödeme hatası sayılmaz.
+`/sansspawner stats` ekonomideki akçe erimesini tür türüne gösterir:
+
+```
+❖ şᴀɴs ɪsᴛᴀᴛɪsᴛɪɢɪ
+▸ Zombi Spawnerı › 3 denemenin 2 tanesi tuttu (%66,7), 15.000 ⛃ akçe eridi.
+▸ Toplam › 3 deneme, 2 başarı (%66,7), 15.000 ⛃ akçe eridi.
+```
+
+PlaceholderAPI kuruluysa (isteğe bağlı) şu yer tutucular kaydolur:
+
+| Yer tutucu | Değer |
+| :--- | :--- |
+| `%sansspawner_attempts%` / `_successes%` / `_rate%` | Oyuncunun deneme, başarı, başarı oranı (`66,7`) |
+| `%sansspawner_spent%` / `_spent_raw%` | Oyuncunun harcadığı akçe (`15.000` / `15000.00`) |
+| `%sansspawner_server_attempts%` … `_server_spent_raw%` | Sunucu toplamı |
+| `%sansspawner_cost_<TÜR>%` / `%sansspawner_chance_<TÜR>%` | Türün bedeli ve temel şansı (`25.000`, `30`) |
+
+## Metinler
+
+`messages.yml` GRAINLORD üslubundadır: durum sembolü satır sonunda ve parantez içinde
+(`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ ᴇᴛɪᴋᴇᴛ › Cümle.` biçimindedir,
+etiketler, menü eşya adları, başlıklar ve BossBar'ın sabit kısmı small caps yazılır (`ğ`, `x`,
+`w`, `q` içeren sözcükler normal kalır; cümleler normal harfle), para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 uyarıyla
+geçer; kalan 2 "nokta yok" hatası yanlış alarmdır: `<silk_line>` ve `<rank_line>` yer
+tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
+
+Menüdeki İpeksi Dokunuş satırı duruma göre değişir: elinde İpeksi Dokunuş'lu kazma olana
+"Kazmanız +%10 ekliyor.", olmayana "Kullanırsanız +%10 eklenir." (ipucu).
+
+Sohbet mesajları önek (`[Şans Spawner] `, 82 px) dâhil, en uzun değerlerle (Mağara Örümceği
+Spawnerı, 25.000 akçe, 16 harfli oyuncu adı) `px.py` ile ölçüldü ve 320 px'i geçmez. Sonuç
+mesajları iki satırdır: ilk satır sonucu ve durum sembolünü, ikinci satır ödenen bedeli söyler.
+İkinci satır `<indent>` etiketiyle önek genişliği kadar içeri alınır; eklenti bu boşluğu
+öneğin piksel genişliğinden kendisi hesaplar, öneği değiştirirseniz hizalama kendiliğinden
+uyar. Durum sembolünün parantezi koyu gri, sembolün kendisi renklidir: `(✔)`.
+
+Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir (bkz. Güncelleme).
+
+## Belgeye göre eklenen ayarlar
+
+`config.yml` belgedeki anahtarların hepsini taşır; ek olarak:
+
+- `confirm-mode: GUI | CLICK_TWICE` ve `confirm-seconds` (belgedeki "5 saniyelik aksiyon çubuğu onayı")
+- `natural-break-mode: CANCEL | NO_DROP`, `break-opens-menu`
+- `max-distance`, `block-spawn-egg-change`, `hint-on-right-click`
+- `protect-natural-from-explosions` — doğal spawner'ı patlamadan korur (varsayılan açık);
+  aksi hâlde bir oyuncu TNT ile başkalarının satın alabileceği spawner'ı ödemesiz yok edebilir
+- `cost-multipliers` — izne göre bedel çarpanı (varsayılan kapalı), ör. `hs.cag.5: 2.5`;
+  oyuncunun sahip olduğu en yüksek çarpan uygulanır. Yukarıdaki denge notundaki
+  "çağa göre bedel" isteği için hazır
+- `player-placed.silk-touch-pickup`, `player-placed.owner-only`
+- `bonuses.rank.enabled`, `audit-log.enabled`, `item.name` / `item.lore`, ek sesler
+
+## Dikkat edilecekler
+
+- **ExcellentEnchants "Silk Spawner"** ile çakışma yok (test edildi): doğal spawner bu büyüyle
+  kırılamıyor ve hiçbir şey düşmüyor; oyuncu spawner'ında yalnızca büyünün kendi eşyası düşüyor
+  (tek kopya), o eşya yere konduğunda türünü korur ve `player_placed` alır.
+- **Bölge koruması** olay önceliğiyle sağlanır, ek bağlantı gerekmez (WorldGuard 7.0.19 ile test
+  edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
+- `natural-break-mode: NO_DROP` seçilirse kırma iptal edilmediği için ExcellentEnchants
+  Silk Spawner doğal spawner'ı düşürebilir. Bu büyü açıkken varsayılan `CANCEL` kalmalı.
+- Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**. Bunları bakarak `/sansspawner mark <oyuncu>` ile sahibine bağlayın.
+- `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
+  dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
+- İpeksi Dokunuş ile geri alınan oyuncu spawner'ı, bloğun yerine (yere) düşer.
+
+## Derleme
+
+```bash
+gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3
+# çıktı: build/libs/SansSpawner-1.1.0.jar
+```
+
+Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).
+Bu betik Gradle 8.14 ile, depolar yerine aynı sürümdeki yerel jar'lar verilerek denendi: derleniyor
+ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
+
+## Test durumu
+
+Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
+(`test/oyun-ici/`):
+
+- `suite.js` — 79/79 (çerçeveli kart: ortalı ad, çizgiler, ortalı başlık ve giriş): Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
+  Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
+  spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
+  desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
+  (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, menü açıkken bedel artınca ödeme alınmaması, OP bypass, `mark`/`unmark`, işlem kaydı
+- `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
+- `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması (EE tetiklenme şansını test kendisi %100 yapar)
+- `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
+- `announce.js` — 43/43: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` sıradan kazanımı duyurmuyor; bypass yöneticiye not düşüyor; `/sansspawner announce` önizlemesi yalnız gönderende; nadir kazanım mor/pembe nabızlı çubukla ucuz türde de duyuruluyor; kaybetme duyurusu `min-cost` ve `fail.enabled`'a uyuyor; kazanan ve kaybedene başlık; sonradan giren oyuncu açık çubuğu görüyor
+- `update.js` — 21/21: 1.0.0 dosyalarından güncelleme; üç dosya da yedekleniyor, `config.yml` değerleri ve `spawners.yml` fiyatları korunuyor, eksik ayar ve `broadcast-on-win` ekleniyor, isteğe bağlı alan eklenmiyor, `messages.yml` yenileniyor, `/sansspawner version` doğru, ikinci açılışta dokunulmuyor, yeni sürümlü dosyaya dokunulmuyor
+- `migrate.js` — 5/5: eski `config.yml`'deki `spawners:` bölümü `spawners.yml`'e fiyatlarıyla taşınıyor, ikinci açılışta tekrar taşınmıyor
+- `types.js` — 14/14: 60 türün hepsi uyarısız yüklenir; Creeper, Wither İskeleti, İnek, Aksolotl, Parched ve Camel Husk spawner'larında menü açılır ve alınır
+- `explode.js` — 3/3: patlamada doğal spawner yerinde kalır, oyuncu spawner'ı vanilla gibi yok olur, ayar kapanınca doğal spawner da yok olur
+- `rank.js` — 9/9 (LuckPerms izni gelene dek menüyü yeniden açar; önceki ara sıra hata giderildi): LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı
+- Ayrıca: PDC etiketleri ve bekleme süresi sunucu yeniden başlatıldıktan sonra korunuyor
+
+Denenmeyen: gerçek istemcide görsel görünüm (partikül, ses, menü dokusu).

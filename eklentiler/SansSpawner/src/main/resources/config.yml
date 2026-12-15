@@ -1,0 +1,160 @@
+# ─────────────────────────────────────────────────────────────
+#  Şans Spawner — Paper 26.x
+#  Doğal spawner'ı Akçe karşılığında şansa bağlı alma sistemi.
+#  Spawner türleri, bedeller ve şanslar: spawners.yml
+#  Değişiklikten sonra: /sansspawner reload
+# ─────────────────────────────────────────────────────────────
+
+# Dosya sürümü: eklenti güncellerken kullanır, elle değiştirmeyin.
+file-version: 3
+
+settings:
+  # Para sembolü; mesajlarda "<#FFC94D>5.000 ⛃</#FFC94D> akçe" biçiminde kullanılır
+  currency-symbol: "⛃"
+
+  # Başarısız denemede ne olur?
+  #   DESTROY  → spawner parçalanır (yok olur)
+  #   COOLDOWN → spawner kalır, cooldown-seconds boyunca tekrar denenemez
+  fail-mode: "DESTROY"
+  cooldown-seconds: 1800
+
+  # Bütün bonuslar eklendikten sonra ulaşılabilecek en yüksek başarı oranı (%)
+  max-total-chance: 85.0
+
+  # Menü yalnızca Shift + Sağ Tık ile açılsın mı? (false: normal sağ tık da açar)
+  require-shift-right-click: true
+  # Shift'siz sağ tıklayana aksiyon çubuğunda ipucu göster (oyuncu başına en çok 3 sn'de bir)
+  hint-on-right-click: true
+
+  # Onay biçimi:
+  #   GUI         → 45 yuvalık onay menüsü
+  #   CLICK_TWICE → aksiyon çubuğunda bilgi; confirm-seconds içinde ikinci Shift + Sağ Tık onaylar
+  confirm-mode: "GUI"
+  confirm-seconds: 5
+
+  # Oyuncu doğal spawner'ı Akçe ödemeden kazmayla kırmaya çalışırsa
+  block-normal-break-on-natural: true
+  #   CANCEL  → kırma iptal edilir
+  #   NO_DROP → spawner kırılır, hiçbir şey düşmez (vanilla ile aynı)
+  natural-break-mode: "CANCEL"
+  # CANCEL modunda kırma denemesi şans menüsünü de açsın mı?
+  break-opens-menu: true
+  # Doğal spawner'lar patlamalardan (TNT, creeper, yatak, kristal) korunsun mu?
+  # false → vanilla: patlama doğal spawner'ı ödemesiz ve düşürmeden yok eder.
+  protect-natural-from-explosions: true
+
+  allow-creative: false
+
+  # Onay anında oyuncu spawner'dan en fazla kaç blok uzakta olabilir
+  max-distance: 6.0
+
+  # Spawn yumurtasıyla spawner türünü değiştirmeyi engelle (sansspawner.admin hariç)
+  block-spawn-egg-change: true
+
+worlds:
+  enabled-worlds:
+    - "world"
+    - "world_nether"
+
+# Oyuncunun yere koyduğu spawner'lar (player_placed)
+player-placed:
+  # İpeksi Dokunuş'lu kazmayla kırınca spawner eşyası düşsün mü?
+  silk-touch-pickup: true
+  # Yalnızca spawner'ı koyan oyuncu geri alabilsin mi?
+  owner-only: false
+
+bonuses:
+  silk-touch:
+    enabled: true
+    # Mob türünde silk-bonus yazmıyorsa kullanılır
+    default-bonus: 10.0
+  # Rütbe bonusu: sansspawner.bonus.<değer> yetkisi (ör. sansspawner.bonus.5).
+  # Birden fazla varsa en yükseği geçerlidir.
+  rank:
+    enabled: true
+
+# Bedel çarpanı (isteğe bağlı, varsayılan kapalı). Oyuncunun sahip olduğu izinlerden
+# en yüksek çarpan uygulanır; hiçbiri yoksa ×1. Örnek: çağ izinleriyle (hs.cag.N) bedeli
+# ilerleyen çağlarda artırmak için:
+#   cost-multipliers:
+#     hs.cag.3: 1.5
+#     hs.cag.5: 2.5
+cost-multipliers: {}
+
+# Sesler: "ad", "ad ses" ya da "ad ses perde" (ör. "block.note_block.pling 0.7 1.2").
+# Ad Minecraft ses anahtarıdır; BLOCK_NOTE_BLOCK_PLING biçimi de olur. "" sesi kapatır.
+# Varsayılanlar sunucu ses sözlüğündendir: her olay her menüde aynı sesi çalar.
+sounds:
+  menu-open: "block.bell.use 0.7 1.0"               # onay menüsü açılınca (geri alınamaz işlem uyarısı)
+  menu-close: "ui.button.click 0.6 1.0"             # Vazgeç
+  confirm-prompt: "block.note_block.pling 0.8 1.2"  # CLICK_TWICE: ilk tık
+  hint: "block.note_block.pling 0.3 1.6"            # Shift'siz sağ tık ipucu
+  success: "entity.player.levelup 1.0 1.0"          # kazanınca
+  success-extra: "item.totem.use 0.5 1.1"
+  fail: "block.anvil.destroy 0.8 1.0"               # kaybedince
+  fail-extra: "block.glass.break 0.8 0.8"
+  no-money: "entity.villager.no 1.0 1.0"            # bakiye yetersiz
+  deny: "entity.villager.no 1.0 1.0"                # yetki yok, uzak, desteklenmeyen tür … (✘)
+  cooldown: "block.note_block.bass 1.0 0.8"         # spawner dinleniyor, onay süresi doldu (⌛)
+  warning: "block.bell.use 0.5 1.4"                 # kazma engeli, meşgul, koşullar değişti (⚠)
+  pickup: "entity.experience_orb.pickup 0.8 1.0"    # İpeksi Dokunuş ile geri alma, yönetici komutları (✔)
+
+# Kazanım duyurusu: bir oyuncu doğal spawner'ı şansla aldığında (yetkili bypass hariç).
+# Tür bazında kapatmak için spawners.yml → <TÜR>.broadcast-on-win: false
+announcements:
+  broadcast:
+    enabled: true
+    # Duyuru anında bütün çevrimiçi oyunculara çalan ses; "" kapatır
+    sound: "block.note_block.pling 0.7 1.0"
+  bossbar:
+    enabled: true
+    # GLOBAL → bütün sunucu · WORLD → kazananla aynı dünya · PLAYER → yalnızca kazanan
+    scope: "GLOBAL"
+    duration-seconds: 7
+    # YELLOW (GRAINLORD sarısı), GREEN, PURPLE, RED, BLUE, WHITE, PINK
+    color: "YELLOW"
+    # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+    overlay: "PROGRESS"
+    # true → çubuk 2 tick'te bir 1.0'dan 0.0'a akıcı biçimde azalır
+    animate-progress: true
+    # Aynı anda üst üste en fazla kaç çubuk; aşılırsa en eskisi kaldırılır
+    max-concurrent: 2
+  # Nadir kazanım: şans bu değer ve altındaysa duyuru "nadir" olur. Türün broadcast-on-win
+  # değeri ne olursa olsun duyurulur; çubuk rare.color ile pembe arasında nabız gibi atar.
+  rare:
+    enabled: true
+    max-chance: 25.0
+    color: "PURPLE"
+    pulse: true
+    # Duyuru sesine ek olarak herkese çalar; "" kapatır
+    sound: "block.amethyst_block.chime 1.0 1.2"
+  # Kaybetme duyurusu: bedeli min-cost ve üstündeki deneme kaybedilince sunucuya duyurulur.
+  fail:
+    enabled: true
+    min-cost: 10000.0
+    chat: true
+    bossbar: true
+    color: "RED"
+    sound: "block.note_block.bass 0.6 0.8"
+  # Oyuncunun ekranının ortasında başlık: kazanınca "şᴀɴs ʏᴀᴠᴇʀ ɢɪᴛᴛɪ", kaybedince "şᴀɴs ɢüʟᴍᴇᴅɪ"
+  title:
+    enabled: true
+    on-fail: true
+    fade-in-ms: 300
+    stay-ms: 2500
+    fade-out-ms: 700
+  # Yetkili (sansspawner.bypass, OP'lerde varsayılan) alımlar da duyurulsun mu?
+  # false iken yöneticiye "duyurulmadı" notu gider; denemek için: /sansspawner announce
+  announce-bypass: false
+
+# İşlem kaydı: plugins/SansSpawner/logs/spawner-transactions.log
+audit-log:
+  enabled: true
+
+# Spawner eşyasının görünümü (MiniMessage).
+# <mob> = display-name, <entity> = yaratığın oyuncunun dilindeki adı, <type> = EntityType
+item:
+  name: "<!italic><#33EEBB><mob>"
+  lore:
+    - "<!italic><dark_gray>▸ <gray>ᴛüʀ <dark_gray>› <white>Bu spawner <entity> çağırır."
+    - "<!italic><dark_gray>▸ <gray>sᴀʜɪᴘ <dark_gray>› <white>Yere koyduğunuzda size ait olur."

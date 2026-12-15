@@ -1,0 +1,41 @@
+# Oyun içi testler
+
+`suite.js` bir test sunucusunu başlatır, iki bot oyuncu (Ali, Veli) bağlar ve eklentiyi
+gerçek oyun akışıyla dener: Shift + Sağ Tık, menü, ödeme, zar, kırma, yere koyma, İpeksi
+Dokunuş ile geri alma, bekleme süresi, yetersiz bakiye, yaratıcı mod, spawn yumurtası,
+desteklenmeyen tür, çift tık onayı, uzaklaşma, iki oyuncunun aynı anda onaylaması,
+envanter dolu ve OP bypass. Şans config'te %100 / %0 yapılarak sonuç kesinleştirilir;
+test bitince config eski hâline döner.
+
+Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
+içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
+test ilk açılışta `silk_spawner.yml` içindeki `Trigger_Chance.Base` değerini 100 yapıp sunucuyu yeniden başlatır), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),
+`announce.js` (üç bot: duyuru, BossBar, nadir ve kaybetme duyurusu, başlık, önizleme komutu), `migrate.js` (`PREP="bash migrate-hazirlik.sh"` ile eski config), `update.js` (`PREP="bash update-hazirlik.sh"` ile 1.0.0 dosyaları: yedek, değer koruma, `/sansspawner version`).
+
+Test sunucusu başlarken zorluk barışçıla alınır: düz dünyada slime'lar botları öldürüp
+sonuçları bozuyordu.
+
+## Test sunucusu
+
+`SRV` klasöründe şunlar olmalı:
+
+| Dosya | Not |
+| :--- | :--- |
+| `paper.jar` | Paper 26.2-129 |
+| `cache/mojang_26.2.jar` | İnternetsiz ortamda paperclip bunu indirmeye çalışmasın diye |
+| `eula.txt` | `eula=true` |
+| `server.properties` | `online-mode=false`, `level-type=minecraft\:flat`, `server-port=25599`, `spawn-protection=0` |
+| `plugins/` | `SansSpawner-*.jar`, `Vault.jar`, `EssentialsX`, `ViaVersion`, `ViaBackwards` |
+
+ViaVersion ve ViaBackwards, 26.1 istemcisi olan mineflayer'ın 26.2 sunucusuna bağlanması için gerekir.
+Her çalıştırmadan önce `world*` klasörlerini silmek en temizidir.
+
+## Çalıştırma
+
+```bash
+npm install
+SRV=/yol/test-sunucu JAVA=/yol/jdk-25/bin/java node suite.js
+```
+
+Çıktı her kontrol için `PASS | ...` ya da `FAIL | ...` ve sonda `=== N/M geçti ===` verir.
+`VERBOSE=1` sunucu konsolunu ve bot sohbetini de yazdırır.

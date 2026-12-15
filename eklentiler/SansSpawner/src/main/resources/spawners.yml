@@ -1,0 +1,352 @@
+# ─────────────────────────────────────────────────────────────
+#  Şans Spawner — spawners.yml
+#  Şansla alınabilecek spawner türleri. Anahtar: Paper EntityType adı (büyük harf).
+#  Değişiklikten sonra: /sansspawner reload
+# ─────────────────────────────────────────────────────────────
+#   display-name → menü, mesaj ve eşyadaki ad (MiniMessage). <lang:...> etiketi yaratığın
+#                  adını oyuncunun kendi dilinde yazar (Türkçe istemcide Türkçe).
+#   cost         → bir denemenin bedeli (akçe); başarılı da başarısız da olsa ödenir
+#   chance       → temel başarı şansı (%)
+#   silk-bonus   → İpeksi Dokunuş'lu kazmayla eklenen şans; yazılmazsa default-bonus
+#   broadcast-on-win → kazanılınca sunucuya duyurulsun mu (sohbet + BossBar); yazılmazsa true.
+#                  Ucuz hayvan/balık türlerinde varsayılan kapalı: duyuru seli olmasın.
+# Listede olmayan türdeki doğal spawner şansla alınamaz. Ayrıntı: AYARLAR.md
+#
+# Vanilla dünya üretimi spawner'a yalnızca ilk 7 türü koyar (zindan, maden, kale, Nether
+# kalesi, bastion). Diğerleri doğada kendiliğinden doğan moblardır; özel yapı/zindan
+# eklentilerinin ya da yöneticilerin koyduğu doğal spawner'lar için hazır durur.
+# Bilerek eklenmeyenler: boss'lar (Ender Ejderhası, Wither, Warden, Yaşlı Gardiyan),
+# Demir Golem (sınırsız demir), Köylü, Shulker, Uyandırıcı (Evoker), Vindicator,
+# Ravager, deneme odası mobları (Breeze) — ekonomiyi bozabilecek çiftlikler.
+
+# Dosya sürümü: eklenti güncellerken kullanır, elle değiştirmeyin.
+file-version: 2
+
+# ── Vanilla dünyada spawner'ı olan türler ───────────────
+ZOMBIE:
+  display-name: "Zombi Spawnerı"
+  cost: 5000.0
+  chance: 65.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
+SKELETON:
+  display-name: "İskelet Spawnerı"
+  cost: 6500.0
+  chance: 60.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
+SPIDER:
+  display-name: "Örümcek Spawnerı"
+  cost: 5000.0
+  chance: 65.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
+CAVE_SPIDER:
+  display-name: "Mağara Örümceği Spawnerı"
+  cost: 8000.0
+  chance: 50.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
+SILVERFISH:
+  display-name: "Gümüşçün Spawnerı"
+  cost: 7500.0
+  chance: 55.0
+  silk-bonus: 10.0
+  broadcast-on-win: true
+BLAZE:
+  display-name: "Blaze Spawnerı"
+  cost: 25000.0
+  chance: 30.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+MAGMA_CUBE:
+  display-name: "Magma Küpü Spawnerı"
+  cost: 20000.0
+  chance: 35.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+
+
+# ── Yerüstü düşman moblar ───────────────────────────────
+ZOMBIE_VILLAGER:
+  display-name: "<lang:entity.minecraft.zombie_villager> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: true
+HUSK:
+  display-name: "<lang:entity.minecraft.husk> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: true
+DROWNED:
+  display-name: "<lang:entity.minecraft.drowned> Spawnerı"
+  cost: 7000.0
+  chance: 55.0
+  broadcast-on-win: true
+STRAY:
+  display-name: "<lang:entity.minecraft.stray> Spawnerı"
+  cost: 7000.0
+  chance: 55.0
+  broadcast-on-win: true
+BOGGED:
+  display-name: "<lang:entity.minecraft.bogged> Spawnerı"
+  cost: 7000.0
+  chance: 55.0
+  broadcast-on-win: true
+PARCHED:
+  display-name: "<lang:entity.minecraft.parched> Spawnerı"
+  cost: 7000.0
+  chance: 55.0
+  broadcast-on-win: true
+CREEPER:
+  display-name: "<lang:entity.minecraft.creeper> Spawnerı"
+  cost: 12000.0
+  chance: 45.0
+  broadcast-on-win: true
+SLIME:
+  display-name: "<lang:entity.minecraft.slime> Spawnerı"
+  cost: 15000.0
+  chance: 40.0
+  broadcast-on-win: true
+WITCH:
+  display-name: "<lang:entity.minecraft.witch> Spawnerı"
+  cost: 15000.0
+  chance: 40.0
+  broadcast-on-win: true
+PHANTOM:
+  display-name: "<lang:entity.minecraft.phantom> Spawnerı"
+  cost: 12000.0
+  chance: 45.0
+  broadcast-on-win: true
+PILLAGER:
+  display-name: "<lang:entity.minecraft.pillager> Spawnerı"
+  cost: 10000.0
+  chance: 50.0
+  broadcast-on-win: true
+ENDERMAN:
+  display-name: "<lang:entity.minecraft.enderman> Spawnerı"
+  cost: 30000.0
+  chance: 25.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+GUARDIAN:
+  display-name: "<lang:entity.minecraft.guardian> Spawnerı"
+  cost: 30000.0
+  chance: 25.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+
+
+# ── Nether ──────────────────────────────────────────────
+ZOMBIFIED_PIGLIN:
+  display-name: "<lang:entity.minecraft.zombified_piglin> Spawnerı"
+  cost: 20000.0
+  chance: 35.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+PIGLIN:
+  display-name: "<lang:entity.minecraft.piglin> Spawnerı"
+  cost: 15000.0
+  chance: 40.0
+  broadcast-on-win: true
+HOGLIN:
+  display-name: "<lang:entity.minecraft.hoglin> Spawnerı"
+  cost: 12000.0
+  chance: 45.0
+  broadcast-on-win: true
+GHAST:
+  display-name: "<lang:entity.minecraft.ghast> Spawnerı"
+  cost: 30000.0
+  chance: 25.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+STRIDER:
+  display-name: "<lang:entity.minecraft.strider> Spawnerı"
+  cost: 8000.0
+  chance: 55.0
+  broadcast-on-win: true
+WITHER_SKELETON:
+  display-name: "<lang:entity.minecraft.wither_skeleton> Spawnerı"
+  cost: 50000.0
+  chance: 15.0
+  silk-bonus: 5.0
+  broadcast-on-win: true
+
+
+# ── Yiyecek veren hayvanlar ─────────────────────────────
+PIG:
+  display-name: "<lang:entity.minecraft.pig> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+COW:
+  display-name: "<lang:entity.minecraft.cow> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+SHEEP:
+  display-name: "<lang:entity.minecraft.sheep> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+CHICKEN:
+  display-name: "<lang:entity.minecraft.chicken> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+RABBIT:
+  display-name: "<lang:entity.minecraft.rabbit> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+MOOSHROOM:
+  display-name: "<lang:entity.minecraft.mooshroom> Spawnerı"
+  cost: 8000.0
+  chance: 55.0
+  broadcast-on-win: true
+
+
+# ── Diğer hayvanlar ─────────────────────────────────────
+HORSE:
+  display-name: "<lang:entity.minecraft.horse> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+DONKEY:
+  display-name: "<lang:entity.minecraft.donkey> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+LLAMA:
+  display-name: "<lang:entity.minecraft.llama> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+CAMEL:
+  display-name: "<lang:entity.minecraft.camel> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+CAMEL_HUSK:
+  display-name: "<lang:entity.minecraft.camel_husk> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+WOLF:
+  display-name: "<lang:entity.minecraft.wolf> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+FOX:
+  display-name: "<lang:entity.minecraft.fox> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+CAT:
+  display-name: "<lang:entity.minecraft.cat> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+OCELOT:
+  display-name: "<lang:entity.minecraft.ocelot> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+PANDA:
+  display-name: "<lang:entity.minecraft.panda> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+PARROT:
+  display-name: "<lang:entity.minecraft.parrot> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+POLAR_BEAR:
+  display-name: "<lang:entity.minecraft.polar_bear> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+GOAT:
+  display-name: "<lang:entity.minecraft.goat> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+BEE:
+  display-name: "<lang:entity.minecraft.bee> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+FROG:
+  display-name: "<lang:entity.minecraft.frog> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+ARMADILLO:
+  display-name: "<lang:entity.minecraft.armadillo> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+BAT:
+  display-name: "<lang:entity.minecraft.bat> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+
+
+# ── Su canlıları ────────────────────────────────────────
+COD:
+  display-name: "<lang:entity.minecraft.cod> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+SALMON:
+  display-name: "<lang:entity.minecraft.salmon> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+PUFFERFISH:
+  display-name: "<lang:entity.minecraft.pufferfish> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+TROPICAL_FISH:
+  display-name: "<lang:entity.minecraft.tropical_fish> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+SQUID:
+  display-name: "<lang:entity.minecraft.squid> Spawnerı"
+  cost: 4000.0
+  chance: 70.0
+  broadcast-on-win: false
+GLOW_SQUID:
+  display-name: "<lang:entity.minecraft.glow_squid> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+TURTLE:
+  display-name: "<lang:entity.minecraft.turtle> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+AXOLOTL:
+  display-name: "<lang:entity.minecraft.axolotl> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+DOLPHIN:
+  display-name: "<lang:entity.minecraft.dolphin> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+NAUTILUS:
+  display-name: "<lang:entity.minecraft.nautilus> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false
+ZOMBIE_NAUTILUS:
+  display-name: "<lang:entity.minecraft.zombie_nautilus> Spawnerı"
+  cost: 6000.0
+  chance: 60.0
+  broadcast-on-win: false

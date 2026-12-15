@@ -1,0 +1,255 @@
+# Bütün metinler MiniMessage biçimindedir: https://docs.advntr.dev/minimessage/format.html
+# GRAINLORD üslubu: durum sembolü satır sonunda ve parantez içinde (✔ ✘ ⌛ ⚠ ℹ), cümleler
+# noktayla biter, etiket satırları "▸ ᴇᴛɪᴋᴇᴛ › Cümle." biçimindedir; etiketler,
+# eşya adları ve başlıklar small caps yazılır (ğ, x, w, q içeren sözcükler normal kalır). Para: <#FFC94D>5.000 ⛃</#FFC94D> akçe.
+# Renkler: vurgu #33EEBB, akçe #FFC94D, olumlu #5CFF8A, olumsuz #FF5C5C, süre #FFD84D,
+# uyarı #FFA94D, bilgi #5CC8FF, sayı #FF77FF. Teslimden önce: araclar/kontrol.py --tum messages.yml
+#
+# Yer tutucular: <mob> <type> <cost> <missing> <balance> <base> <silk> <rank> <chance> <cap>
+#                <time> <seconds> <fail> <owner> <player> <amount> <error>
+
+file-version: 4
+
+prefix: "<b><gradient:#FFD84D:#FFD27A>ɢʀᴀɪɴʟᴏʀᴅ</gradient></b> <dark_gray>›</dark_gray> <white>"
+
+no-permission: "<gray>Bunu yapmaya yetkiniz yok. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+creative-denied: "<gray>Yaratıcı modda spawner şansı denenemez. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+unsupported-type: "<white><type></white> <gray>türü şansla alınamaz. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+cooldown: "<gray>Spawner dinleniyor, <#FFD84D><time></#FFD84D> <gray>bekleyin. <dark_gray>(<#FFD84D>⌛</#FFD84D>)</dark_gray>"
+busy: "<gray>Spawner meşgul, biraz sonra deneyin. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+gone: "<gray>Spawner artık yerinde değil ya da değişmiş. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+too-far: "<gray>Spawner'a çok uzaksınız. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+economy-missing: "<gray>Ekonomi sistemi bulunamadı, yetkiliye bildirin. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+economy-error: "<gray>Ödeme alınamadı, hiçbir şey değişmedi. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>ɴᴇᴅᴇɴ <dark_gray>›</dark_gray> <white><error></white>."
+no-money: "<gray>Bakiyeniz bu deneme için yetersiz. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Gereken <#FFC94D><cost></#FFC94D><gray>, eksik <#FFC94D><missing></#FFC94D> <white>akçe</white>."
+break-blocked: "<gray>Doğal spawner için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+break-no-drop: "<gray>Doğal spawner kırıldı, hiçbir şey düşmedi. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+egg-blocked: "<gray>Spawner türü yumurtayla değiştirilemez. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+not-owner: "<gray>Bu spawner size ait değil. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+
+confirm-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <gray><#FFD84D><seconds> sn</#FFD84D> içinde yine Shift + sağ tıklayın."
+hint-actionbar: "<#33EEBB><mob></#33EEBB> <dark_gray>·</dark_gray> <#FFC94D><cost></#FFC94D> <dark_gray>·</dark_gray> <#FF77FF>%<chance></#FF77FF> <dark_gray>·</dark_gray> <gray>Denemek için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>."
+confirm-expired: "<gray>Onay süresi doldu. <dark_gray>(<#FFD84D>⌛</#FFD84D>)</dark_gray>"
+
+success: "<gray>Şans yaver gitti, spawner artık sizin. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray><newline><indent><gray>Bedel <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
+success-dropped: "<gray>Envanteriniz dolu, spawner yere bırakıldı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+fail-destroy: "<gray>Şans gülmedi, spawner parçalandı. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Bedel <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
+fail-cooldown: "<gray>Şans gülmedi, spawner dinlenmeye geçti. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><#FFC94D><cost></#FFC94D> <white>akçe</white> <gray>ödendi, <#FFD84D><time></#FFD84D> <gray>bekleyin."
+terms-changed: "<gray>Bedel ya da şans değişti, yeniden deneyin. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+cancelled: "<gray>İşlem iptal edildi, hiçbir şey ödenmedi."
+silk-pickup: "<white><mob></white> <gray>geri alındı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+
+
+menu:
+  title: "<dark_gray>şᴀɴs ᴅᴇɴᴇᴍᴇsɪ › <mob>"
+  # Çerçeveli kart düzeni. Lore komutları: <cizgi:#renk1:#renk2> kart genişliğinde akan çizgi,
+  # <baslik:#renk>ᴛɪᴛʟᴇ ortalı bölüm başlığı, <orta> satırı ortalar. Eklenti kart genişliğini
+  # oyuncunun gerçek değerleriyle ölçer; ad da kendiliğinden ortalanır.
+  # Yuvalar: 4 bilgi · 10 bedel · 11 temel şans · 12 İpeksi Dokunuş · 13 toplam · 14 rütbe
+  # 15 başarısızlık (fail-mode) · 16 bakiye · 31 onay · 40 vazgeç
+  info-name: "<#33EEBB>❖ <gradient:#33EEBB:#5CC8FF><b>şᴀɴs ᴅᴇɴᴇᴍᴇsɪ</b></gradient> <#5CC8FF>❖"
+  info-lore:
+    - "<cizgi:#33EEBB:#5CC8FF>"
+    - "<orta><gray>Bu doğal spawner'ı şansla alabilirsiniz."
+    - "<orta><gray>Akçe ödeyin, zar tutarsa artık sizindir."
+    - ""
+    - "<baslik:#5CC8FF>ɴᴀsıʟ ɪşʟᴇʀ"
+    - "<dark_gray>▸ <white>Bedel her denemede peşin olarak ödenir."
+    - "<dark_gray>▸ <white>Zar tutarsa spawner envanterinize gelir."
+    - "<dark_gray>▸ <white>Tutmazsa ne olacağını kırmızı kart söyler."
+    - "<cizgi:#33EEBB:#5CC8FF>"
+  cost-name: "<#FFC94D>❖ <gradient:#FFC94D:#FFD84D><b>ʙᴇᴅᴇʟ</b></gradient> <#FFD84D>❖"
+  cost-lore:
+    - "<cizgi:#FFC94D:#FFD84D>"
+    - "<orta><gray>Her denemenin ücreti peşin alınır."
+    - "<orta><gray>Zar tutmasa da akçe geri dönmez."
+    - ""
+    - "<baslik:#FFC94D>ᴅᴇɴᴇᴍᴇ"
+    - "<dark_gray>▸ <gray>ᴛᴜᴛᴀʀ <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe tutar."
+    - "<dark_gray>▸ <gray>ɪᴀᴅᴇ <dark_gray>› <white>Hiçbir sonuçta geri ödeme yapılmaz."
+    - "<cizgi:#FFC94D:#FFD84D>"
+  base-name: "<#FF77FF>❖ <gradient:#FF77FF:#CC66FF><b>ᴛᴇᴍᴇʟ şᴀɴs</b></gradient> <#CC66FF>❖"
+  base-lore:
+    - "<cizgi:#FF77FF:#CC66FF>"
+    - "<orta><gray>Bu oran spawner türünün kendisine aittir."
+    - "<orta><gray>Bütün bonuslar bu oranın üstüne eklenir."
+    - ""
+    - "<baslik:#FF77FF>ᴏʀᴀɴ"
+    - "<dark_gray>▸ <gray>ᴛᴇᴍᴇʟ <dark_gray>› <white>Bonussuz kazanma payı <#FF77FF>%<base></#FF77FF><white>."
+    - "<dark_gray>▸ <gray>ᴛüʀ <dark_gray>› <white>Yalnızca bu türe özgü orandır."
+    - "<cizgi:#FF77FF:#CC66FF>"
+  silk-name: "<#5CC8FF>❖ <gradient:#5CC8FF:#33EEBB><b>ɪᴘᴇᴋsɪ ᴅᴏᴋᴜɴᴜş</b></gradient> <#33EEBB>❖"
+  silk-lore:
+    - "<cizgi:#5CC8FF:#33EEBB>"
+    - "<orta><gray>Ana eldeki kazmada İpeksi Dokunuş aranır."
+    - "<orta><gray>Büyü varsa şansınız biraz daha yükselir."
+    - ""
+    - "<baslik:#5CC8FF>ʙᴏɴᴜs"
+    - "<dark_gray>▸ <gray>ᴅᴜʀᴜᴍ <dark_gray>› <white><silk_line>"
+    - "<dark_gray>▸ <gray>ᴋᴀʏɴᴀᴋ <dark_gray>› <white>Yalnızca ana eldeki kazma sayılır."
+    - "<cizgi:#5CC8FF:#33EEBB>"
+  total-name: "<#5CFF8A>❖ <gradient:#5CFF8A:#33EEBB><b>ᴛᴏᴘʟᴀᴍ şᴀɴs</b></gradient> <#33EEBB>❖"
+  total-lore:
+    - "<cizgi:#5CFF8A:#33EEBB>"
+    - "<orta><gray>Temel şans ile bütün bonuslar toplanır."
+    - "<orta><gray>Çıkan sonuç sizin kazanma payınızdır."
+    - ""
+    - "<baslik:#5CFF8A>ʜᴇsᴀᴘ"
+    - "<dark_gray>▸ <gray>şᴀɴsıɴıᴢ <dark_gray>› <white>Bu denemede kazanma payı <#5CFF8A>%<chance></#5CFF8A><white>."
+    - "<dark_gray>▸ <gray>sıɴıʀ <dark_gray>› <white>Bonuslarla en fazla <#FF77FF>%<cap></#FF77FF> <white>olabilir."
+    - "<cizgi:#5CFF8A:#33EEBB>"
+  rank-name: "<#FFD84D>❖ <gradient:#FFD84D:#FFC94D><b>ʀüᴛʙᴇ ʙᴏɴᴜsᴜ</b></gradient> <#FFC94D>❖"
+  rank-lore:
+    - "<cizgi:#FFD84D:#FFC94D>"
+    - "<orta><gray>Rütbeniz size ek şans kazandırabilir."
+    - "<orta><gray>Bonus her denemede kendisi eklenir."
+    - ""
+    - "<baslik:#FFD84D>ʙᴏɴᴜs"
+    - "<dark_gray>▸ <gray>ᴅᴜʀᴜᴍ <dark_gray>› <white><rank_line>"
+    - "<dark_gray>▸ <gray>ᴋᴜʀᴀʟ <dark_gray>› <white>En yüksek bonusunuz sayılır."
+    - "<cizgi:#FFD84D:#FFC94D>"
+  risk-destroy-name: "<#FF5C5C>❖ <gradient:#FF5C5C:#FFA94D><b>ʙᴀşᴀʀısıᴢʟıᴋ</b></gradient> <#FFA94D>❖"
+  risk-destroy-lore:
+    - "<cizgi:#FF5C5C:#FFA94D>"
+    - "<orta><gray>Zar tutmazsa olacaklar aşağıda yazar."
+    - "<orta><gray>Bedel her durumda ödenmiş olur. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+    - ""
+    - "<baslik:#FF5C5C>sᴏɴᴜç"
+    - "<dark_gray>▸ <gray>ʙʟᴏᴋ <dark_gray>› <white>Spawner parçalanır, geri gelmez."
+    - "<dark_gray>▸ <gray>ᴏʟᴀsıʟıᴋ <dark_gray>› <white>Bu denemede kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
+    - "<cizgi:#FF5C5C:#FFA94D>"
+  risk-cooldown-name: "<#FFD84D>❖ <gradient:#FFD84D:#FFA94D><b>ʙᴀşᴀʀısıᴢʟıᴋ</b></gradient> <#FFA94D>❖"
+  risk-cooldown-lore:
+    - "<cizgi:#FFD84D:#FFA94D>"
+    - "<orta><gray>Zar tutmazsa olacaklar aşağıda yazar."
+    - "<orta><gray>Bedel her durumda ödenmiş olur. <dark_gray>(<#FFD84D>⌛</#FFD84D>)</dark_gray>"
+    - ""
+    - "<baslik:#FFD84D>sᴏɴᴜç"
+    - "<dark_gray>▸ <gray>ʙʟᴏᴋ <dark_gray>› <white>Spawner <#FFD84D><time></#FFD84D> <white>boyunca dinlenir."
+    - "<dark_gray>▸ <gray>ᴏʟᴀsıʟıᴋ <dark_gray>› <white>Bu denemede kaybetme payı <#FF5C5C>%<lose></#FF5C5C><white>."
+    - "<cizgi:#FFD84D:#FFA94D>"
+  balance-ok-name: "<#FFC94D>❖ <gradient:#FFC94D:#5CFF8A><b>ʙᴀᴋɪʏᴇɴɪᴢ</b></gradient> <#5CFF8A>❖"
+  balance-ok-lore:
+    - "<cizgi:#FFC94D:#5CFF8A>"
+    - "<orta><gray>Akçeniz bu deneme için yeterli."
+    - "<orta><gray>Ödeme onayla birlikte alınır. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+    - ""
+    - "<baslik:#FFC94D>ʜᴇsᴀᴘ"
+    - "<dark_gray>▸ <gray>şᴜ ᴀɴ <dark_gray>› <white>Hesabınızda <#FFC94D><balance></#FFC94D> <white>akçe var."
+    - "<dark_gray>▸ <gray>sᴏɴʀᴀ <dark_gray>› <white>Denemeden sonra <#FFC94D><after></#FFC94D> <white>kalır."
+    - "<cizgi:#FFC94D:#5CFF8A>"
+  balance-low-name: "<#FF5C5C>❖ <gradient:#FF5C5C:#FFC94D><b>ʙᴀᴋɪʏᴇɴɪᴢ</b></gradient> <#FFC94D>❖"
+  balance-low-lore:
+    - "<cizgi:#FF5C5C:#FFC94D>"
+    - "<orta><gray>Akçeniz bu deneme için yetmiyor."
+    - "<orta><gray>Önce biriktirmeniz gerekir. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+    - ""
+    - "<baslik:#FF5C5C>ʜᴇsᴀᴘ"
+    - "<dark_gray>▸ <gray>şᴜ ᴀɴ <dark_gray>› <white>Hesabınızda <#FFC94D><balance></#FFC94D> <white>akçe var."
+    - "<dark_gray>▸ <gray>ᴇᴋsɪᴋ <dark_gray>› <white>Deneme için <#FF5C5C><missing></#FF5C5C> <white>akçe eksik."
+    - "<cizgi:#FF5C5C:#FFC94D>"
+  confirm-name: "<#5CFF8A>❖ <gradient:#5CFF8A:#33EEBB><b>şᴀɴsıɴı ᴅᴇɴᴇ</b></gradient> <#33EEBB>❖"
+  confirm-lore:
+    - "<cizgi:#5CFF8A:#33EEBB>"
+    - "<orta><gray>Onayladığınızda bedel hemen ödenir."
+    - "<orta><gray>Zar atılır ve işlem geri alınamaz. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+    - ""
+    - "<baslik:#5CFF8A>ᴅᴇɴᴇᴍᴇ"
+    - "<dark_gray>▸ <gray>ʙᴇᴅᴇʟ <dark_gray>› <white>Ödenecek tutar <#FFC94D><cost></#FFC94D> <white>akçe."
+    - "<dark_gray>▸ <gray>şᴀɴs <dark_gray>› <white>Bu denemede kazanma payınız <#5CFF8A>%<chance></#5CFF8A><white>."
+    - ""
+    - "<orta><#5CFF8A>➥ <white>Şansınızı denemek için <#FFD84D>sol tıklayın<white>."
+    - "<cizgi:#5CFF8A:#33EEBB>"
+  confirm-locked-name: "<#FF5C5C>❖ <gradient:#FF5C5C:#FFA94D><b>ʙᴀᴋɪʏᴇ ʏᴇᴛᴇʀsɪᴢ</b></gradient> <#FFA94D>❖"
+  confirm-locked-lore:
+    - "<cizgi:#FF5C5C:#FFA94D>"
+    - "<orta><gray>Bu denemenin bedeli bakiyenizi aşıyor."
+    - "<orta><gray>Akçe tamamlanınca deneyebilirsiniz. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+    - ""
+    - "<baslik:#FF5C5C>ᴇᴋsɪᴋ"
+    - "<dark_gray>▸ <gray>ᴇᴋsɪᴋ <dark_gray>› <white>Deneme için <#FF5C5C><missing></#FF5C5C> <white>akçe eksik."
+    - "<dark_gray>▸ <gray>öɴᴇʀɪ <dark_gray>› <white>Akçe biriktirip yeniden deneyin."
+    - "<cizgi:#FF5C5C:#FFA94D>"
+  # Yuva 19-25 · şans göstergesi
+  meter-win-name: "<#5CFF8A>ᴋᴀᴢᴀɴᴍᴀ ᴘᴀʏı %<chance>"
+  meter-win-lore:
+    - "<dark_gray>· <gray>Yeşil yuvalar kazanma payınızdır."
+  meter-lose-name: "<#FF5C5C>ᴋᴀʏʙᴇᴛᴍᴇ ᴘᴀʏı %<lose>"
+  meter-lose-lore:
+    - "<dark_gray>· <gray>Kırmızı yuvalar kaybetme payıdır."
+  # Yuva 40 · vazgeç
+  cancel-name: "<#FF5C5C><b>ᴠᴀᴢɢᴇç"
+  cancel-lore:
+    - "<dark_gray>· <gray>Hiçbir şey ödemeden çıkarsınız."
+    - ""
+    - "<#FF5C5C>➥ <white>Kapatmak için <#FFD84D>sol tıklayın</#FFD84D><white>."
+  # <silk_line> ve <rank_line> duruma göre aşağıdakilerden biri olur
+  silk-active: "<white>Kazmanız şansa <#FF77FF>+%<silk></#FF77FF> <white>ekliyor."
+  silk-hint: "<white>Kullanırsanız şansa <#FF77FF>+%<silk_potential></#FF77FF> <white>eklenir."
+  silk-disabled: "<white>Bu sunucuda şansa bonus vermiyor."
+  rank-active: "<white>Rütbeniz şansa <#FF77FF>+%<rank></#FF77FF> <white>ekliyor."
+  rank-none: "<white>Rütbeniz ek şans vermiyor."
+
+info:
+  header: "<#33EEBB>❖ şᴀɴs ʙɪʟɢɪsɪ"
+  not-spawner: "<gray>Önünüzde (6 blok) bir spawner yok. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  natural: "<dark_gray>▸ <gray>ᴋöᴋᴇɴ <dark_gray>› <white>Bu spawner <#5CFF8A>doğal</#5CFF8A><white>."
+  player-placed: "<dark_gray>▸ <gray>ᴋöᴋᴇɴ <dark_gray>› <white>Bu spawner'ı <#5CC8FF><owner></#5CC8FF> <white>yerleştirdi."
+  type: "<dark_gray>▸ <gray>ᴛüʀ <dark_gray>› <white><mob> <gray>(<type>)<white>."
+  cost: "<dark_gray>▸ <gray>ʙᴇᴅᴇʟ <dark_gray>› <white>Bir deneme <#FFC94D><cost></#FFC94D> <white>akçe tutar."
+  chance: "<dark_gray>▸ <gray>şᴀɴs <dark_gray>› <white>Sizin şansınız <#FF77FF>%<chance></#FF77FF><white>."
+  cooldown: "<dark_gray>▸ <gray>ᴅɪɴʟᴇɴᴍᴇ <dark_gray>› <white>Kalan süre <#FFD84D><time></#FFD84D><white>."
+  world-disabled: "<gray>Bu dünyada Şans Spawner kapalı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+
+command:
+  usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner <reload|version|announce|give|info|stats|mark|unmark><gray>."
+  announce-usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner announce [win|rare|fail] [mob]<gray>."
+  give-usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
+  reloaded: "<gray>Yapılandırma ve mesajlar yenilendi. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  player-not-found: "<gray>Oyuncu bulunamadı <dark_gray>› <white><player></white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  invalid-mob: "<gray>Geçersiz mob türü <dark_gray>› <white><mob></white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  invalid-amount: "<gray>Adet 1 ile 64 arasında olmalı. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  given: "<white><player></white> <gray>spawner aldı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray><newline><indent><#FF77FF><amount></#FF77FF> <gray>× <#33EEBB><mob></#33EEBB><gray>."
+  marked: "<gray>Spawner, <white><player></white> <gray>adına yazıldı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  unmarked: "<gray>Spawner artık doğal sayılıyor. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  players-only: "<gray>Bu komut yalnızca oyun içinden kullanılabilir. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+
+version:
+  header: "<#33EEBB>❖ şᴀɴs ᴅᴇɴᴇᴍᴇsɪ"
+  plugin: "<dark_gray>▸ <gray>süʀüᴍ <dark_gray>› <white>Eklenti <#FF77FF><version></#FF77FF> <white>çalışıyor."
+  files: "<dark_gray>▸ <gray>ᴅᴏsʏᴀʟᴀʀ <dark_gray>› <white>config <#FF77FF><config></#FF77FF><white>, spawners <#FF77FF><spawners></#FF77FF><white>, messages <#FF77FF><messages></#FF77FF><white>."
+  types: "<dark_gray>▸ <gray>ᴛüʀʟᴇʀ <dark_gray>› <white>Yüklü spawner türü <#FF77FF><count></#FF77FF><white>."
+  economy: "<dark_gray>▸ <gray>ᴇᴋᴏɴᴏᴍɪ <dark_gray>› <white>Sağlayıcı <#33EEBB><economy></#33EEBB><white>."
+  economy-missing: "<dark_gray>▸ <gray>ᴇᴋᴏɴᴏᴍɪ <dark_gray>› <white>Sağlayıcı bulunamadı. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+
+stats:
+  header: "<#33EEBB>❖ şᴀɴs ɪsᴛᴀᴛɪsᴛɪɢɪ"
+  empty: "<gray>Henüz zarı atılmış bir deneme yok. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray>"
+  type-line: "<dark_gray>▸ <gray><mob> <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
+  total-line: "<dark_gray>▸ <gray>ᴛᴏᴘʟᴀᴍ <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
+  player-line: "<dark_gray>▸ <gray><player> <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>harcadı."
+
+# Duyurular (config.yml → announcements). <player>, <mob>, <chance>, <cost>, <time>, <result>
+announce:
+  # Sohbet: tek cümle; en uzun ad ve türle de 320 px'e sığsın diye ikinci satır önek hizasında
+  chat: "<#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansla<newline><indent><#33EEBB><mob></#33EEBB> <white>kazandı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  # BossBar başlığı (oyun ortalar)
+  bossbar: "<#FFD84D>✶ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴsʟᴀ ᴋᴀᴢᴀɴᴅı <#FFD84D>✶"
+  # Nadir kazanım (şans ≤ rare.max-chance): mor, renkleri nabız gibi değişen çubuk
+  rare-chat: "<#CC66FF>ɴᴀᴅɪʀ</#CC66FF> <dark_gray>›</dark_gray> <#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansla<newline><indent><#33EEBB><mob></#33EEBB> <white>kazandı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  rare-bossbar: "<#CC66FF>✶ ɴᴀᴅɪʀ ᴋᴀᴢᴀɴıᴍ <gray>› <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴsʟᴀ <#CC66FF>✶"
+  # Kaybetme duyurusu (bedel ≥ fail.min-cost). <result> → result-destroy / result-cooldown
+  fail-chat: "<#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansı tutturamadı.<newline><indent><#33EEBB><mob></#33EEBB> <result><white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  fail-bossbar: "<#FF5C5C>✶ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴs ᴛᴜᴛᴍᴀᴅı <#FF5C5C>✶"
+  result-destroy: "<white>parçalandı"
+  result-cooldown: "<white>dinleniyor"
+  # Oyuncunun ekranında başlık (title.enabled) ve alt başlık
+  title: "<gradient:#FFD84D:#5CFF8A><b>şᴀɴs ʏᴀᴠᴇʀ ɢɪᴛᴛɪ</b></gradient>"
+  title-sub: "<#33EEBB><mob></#33EEBB> <white>artık sizin."
+  rare-title: "<gradient:#CC66FF:#FF77FF><b>ɴᴀᴅɪʀ ᴋᴀᴢᴀɴıᴍ</b></gradient>"
+  rare-title-sub: "<#FF77FF>%<chance></#FF77FF> <white>şansla <#33EEBB><mob></#33EEBB> <white>sizin."
+  fail-title: "<gradient:#FF5C5C:#FFA94D><b>şᴀɴs ɢüʟᴍᴇᴅɪ</b></gradient>"
+  fail-title-sub: "<#33EEBB><mob></#33EEBB> <result><white>."
+  # Yetkili (bypass) alım duyurulmaz; yöneticiye neden duyuru olmadığını söyler
+  bypass-note: "<gray>Yetkili alımı şans sayılmaz, duyurulmadı. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray><newline><indent><gray>öɴɪᴢʟᴇᴍᴇ <dark_gray>›</dark_gray> <white>/sansspawner announce</white><gray>."
+  preview-note: "<gray>Bu önizlemeyi yalnızca siz görüyorsunuz. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray>"
