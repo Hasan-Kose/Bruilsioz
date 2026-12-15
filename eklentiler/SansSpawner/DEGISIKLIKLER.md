@@ -2,6 +2,23 @@
 
 ## 1.1.0
 
+### Duyurular ve BossBar
+- Neden duyuru görünmüyordu: OP oyuncular varsayılan olarak `sansspawner.bypass` yetkisine sahip.
+  Yetkili alım şans sayılmadığı için duyurulmuyordu ve hiçbir not düşmüyordu. Artık yöneticiye
+  "Yetkili alımı şans sayılmaz, duyurulmadı." notu ve önizleme komutu gösteriliyor.
+  İstenirse `announcements.announce-bypass: true` ile bu alımlar da duyurulur.
+- Yeni `/sansspawner announce [win|rare|fail] [mob]`: duyuruyu, çubuğu ve başlığı yalnızca komutu
+  yazan yöneticiye gösterir. Ayarları sunucuya duyurmadan denemek için kullanılır.
+- **Nadir kazanım**: şans `rare.max-chance` (%25) ya da altındaysa `ɴᴀᴅɪʀ` önekli duyuru, mor
+  ve pembe arasında nabız atan çubuk ve ek ametist sesi. `broadcast-on-win: false` olan ucuz
+  türlerde de duyurulur.
+- **Kaybetme duyurusu**: bedel `fail.min-cost` (10.000) ya da üstündeyse sunucuya kaybetme
+  duyurusu ve kırmızı çubuk; spawner'ın parçalandığı ya da dinlendiği yazılır.
+- **Başlık**: kazanan ya da kaybeden oyuncunun ekranında büyük başlık ve alt başlık.
+- `GLOBAL` çubuk ekrandayken sunucuya giren oyuncu da çubuğu görüyor; çıkan oyuncu listeden düşüyor.
+- `config.yml` sürüm 3 (`rare`, `fail`, `title`, `announce-bypass`), `messages.yml` sürüm 4.
+  Güncellemede config değerleriniz korunur, yeni bölümler eklenir.
+
 ### Görünüm
 - Small caps: menü eşya adları (`ʙᴇᴅᴇʟ`, `şᴀɴsıɴı ᴅᴇɴᴇ`, `ᴠᴀᴢɢᴇç`...), etiketler
   (`▸ ᴛᴜᴛᴀʀ › ...`, `▸ ᴋöᴋᴇɴ › ...`), başlıklar, şans göstergesi adları, spawner eşyasının

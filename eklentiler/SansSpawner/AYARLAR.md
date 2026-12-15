@@ -277,11 +277,28 @@ eşleşir.
 
 Kazanım duyurusunun sesi `announcements.broadcast.sound` altındadır (bölüm 8).
 
-## 8. Kazanım duyurusu ve BossBar (`announcements`)
+## 8. Duyurular, BossBar ve başlık (`announcements`)
 
-Bir oyuncu doğal spawner'ı şansla aldığında bütün sunucuya duyurulur. `sansspawner.bypass` ile
-alınanlar şans olmadığı için duyurulmaz. Tür bazında kapatmak için `spawners.yml`'de
-`broadcast-on-win: false` yazın.
+Bir oyuncu doğal spawner'ı şansla aldığında bütün sunucuya duyurulur. Üç tür duyuru vardır:
+
+| Tür | Ne zaman | Çubuk |
+| :--- | :--- | :--- |
+| Kazanım | Zar tuttu | sarı (`bossbar.color`) |
+| Nadir kazanım | Zar tuttu ve şans `rare.max-chance` (varsayılan %25) ya da altında | mor, pembe ile nabız atar |
+| Kaybetme | Zar tutmadı ve bedel `fail.min-cost` (varsayılan 10.000) ya da üstünde | kırmızı |
+
+Kazanan ya da kaybeden oyuncunun ekranına ayrıca büyük bir başlık çıkar.
+
+> **Duyuru görmüyorsanız:** OP oyuncular varsayılan olarak `sansspawner.bypass` yetkisine sahiptir.
+> Bypass ile alınan spawner bedelsizdir ve şans sayılmaz, bu yüzden **duyurulmaz**; bunun yerine
+> yöneticiye "Yetkili alımı şans sayılmaz, duyurulmadı." notu düşer. Denemek için:
+> - `/sansspawner announce [win|rare|fail] [mob]` ile duyuruyu, çubuğu ve başlığı yalnızca kendinize
+>   gösterin;
+> - ya da OP olmayan bir oyuncuyla deneyin; ya da `announce-bypass: true` yapın;
+> - ucuz hayvan ve balık türlerinde `spawners.yml` içinde `broadcast-on-win: false` olduğunu
+>   unutmayın: bu türlerin sıradan kazanımı yalnızca başlıkla gösterilir, nadirse duyurulur.
+
+Tür bazında kapatmak için `spawners.yml`'de `broadcast-on-win: false` yazın.
 
 ```yaml
 announcements:
@@ -296,6 +313,26 @@ announcements:
     overlay: "PROGRESS"
     animate-progress: true
     max-concurrent: 2
+  rare:
+    enabled: true
+    max-chance: 25.0
+    color: "PURPLE"
+    pulse: true
+    sound: "block.amethyst_block.chime 1.0 1.2"
+  fail:
+    enabled: true
+    min-cost: 10000.0
+    chat: true
+    bossbar: true
+    color: "RED"
+    sound: "block.note_block.bass 0.6 0.8"
+  title:
+    enabled: true
+    on-fail: true
+    fade-in-ms: 300
+    stay-ms: 2500
+    fade-out-ms: 700
+  announce-bypass: false
 ```
 
 **Sohbet duyurusu** GRAINLORD sarı önekiyle başlar ve tek cümledir. En uzun ad ve türle de
@@ -304,6 +341,12 @@ announcements:
 ```
 ɢʀᴀɪɴʟᴏʀᴅ › Hasan, %35 şansla
             Blaze Spawnerı kazandı. (✔)
+
+ɢʀᴀɪɴʟᴏʀᴅ › ɴᴀᴅɪʀ › Hasan, %5 şansla
+            Blaze Spawnerı kazandı. (✔)
+
+ɢʀᴀɪɴʟᴏʀᴅ › Hasan, %30 şansı tutturamadı.
+            Blaze Spawnerı parçalandı. (✘)
 ```
 
 | Ayar | Varsayılan | Açıklama |
@@ -317,10 +360,29 @@ announcements:
 | `bossbar.overlay` | `PROGRESS` | Çubuk biçimi: `PROGRESS` düz, `NOTCHED_6`, `NOTCHED_10`, `NOTCHED_12`, `NOTCHED_20` bölmeli. |
 | `bossbar.animate-progress` | `true` | `true` iken çubuk 2 tick'te bir 1.0'dan 0.0'a akıcı biçimde azalır; `false` iken dolu kalır ve süre bitince kalkar. |
 | `bossbar.max-concurrent` | `2` | Aynı anda üst üste en fazla kaç çubuk. Aşılırsa en eski çubuk kaldırılır. |
+| `rare.enabled` | `true` | Nadir kazanım duyurusu açık mı. `broadcast-on-win: false` olan türlerde de duyurulur. |
+| `rare.max-chance` | `25.0` | Şans bu yüzde ya da altındaysa kazanım nadir sayılır. |
+| `rare.color` | `PURPLE` | Nadir çubuğun rengi. |
+| `rare.pulse` | `true` | Çubuk yarım saniyede bir pembe ile yer değiştirir. |
+| `rare.sound` | ametist, 1.0 | Duyuru sesine ek olarak çalar. `""` kapatır. |
+| `fail.enabled` | `true` | Kaybetme duyurusu açık mı. |
+| `fail.min-cost` | `10000.0` | Bedel bundan azsa yalnızca oyuncunun başlığı çıkar, sunucuya duyurulmaz. |
+| `fail.chat` / `fail.bossbar` | `true` | Kaybetmede sohbet duyurusu / çubuk. |
+| `fail.color` | `RED` | Kaybetme çubuğunun rengi. |
+| `fail.sound` | bas, 0.6 | Kaybetme duyurusunda çalan ses. `""` kapatır. |
+| `title.enabled` | `true` | Kazanan oyuncunun ekranında başlık. |
+| `title.on-fail` | `true` | Kaybeden oyuncunun ekranında başlık. |
+| `title.fade-in-ms` / `stay-ms` / `fade-out-ms` | `300` / `2500` / `700` | Başlığın giriş, ekranda kalma ve çıkış süreleri. |
+| `announce-bypass` | `false` | `true` iken yetkili (bypass) alımlar da duyurulur. |
+
+`GLOBAL` çubuk ekrandayken sunucuya giren oyuncu da çubuğu görür.
 
 `/sansspawner reload` ve sunucu kapanışı açık bütün çubukları gizler ve zamanlayıcılarını
-durdurur; bellekte iz kalmaz. Metinler `messages.yml` → `announce.chat` ve `announce.bossbar`
-anahtarlarındadır; `<player>`, `<mob>`, `<chance>`, `<cost>` kullanılabilir.
+durdurur; bellekte iz kalmaz. Metinler `messages.yml` → `announce` altındadır: `chat`, `bossbar`,
+`rare-chat`, `rare-bossbar`, `fail-chat`, `fail-bossbar`, `title`, `title-sub`, `rare-title`,
+`rare-title-sub`, `fail-title`, `fail-title-sub`, `result-destroy`, `result-cooldown`, `bypass-note`.
+`<player>`, `<mob>`, `<chance>`, `<cost>`, `<time>` ve kaybetmede `<result>` (parçalandı ya da
+dinleniyor) kullanılabilir.
 
 ## 9. Onay menüsü
 
@@ -399,8 +461,8 @@ Değişiklik yalnızca bundan sonra verilen eşyalara uygulanır.
 | Yetki | Varsayılan | Ne verir |
 | :--- | :--- | :--- |
 | `sansspawner.use` | herkes | Şans denemek, `/sansspawner info` |
-| `sansspawner.bypass` | OP | Bedelsiz ve her zaman başarılı deneme |
-| `sansspawner.admin` | OP | `reload`, `version`, `give`, `stats`, `mark`, `unmark`; yumurtayla tür değiştirme; `owner-only` olsa da her spawner'ı geri alma |
+| `sansspawner.bypass` | OP | Bedelsiz ve her zaman başarılı deneme (duyurulmaz; bkz. bölüm 8) |
+| `sansspawner.admin` | OP | `reload`, `version`, `give`, `stats`, `mark`, `unmark`, `announce`; yumurtayla tür değiştirme; `owner-only` olsa da her spawner'ı geri alma |
 | `sansspawner.bonus.<sayı>` | yok | Rütbe şans bonusu |
 
 ## Komutlar
@@ -413,6 +475,7 @@ Değişiklik yalnızca bundan sonra verilen eşyalara uygulanır.
 | `/sansspawner info` | Bakılan spawner'ın kökenini, türünü, bedelini ve şansını gösterir |
 | `/sansspawner stats [oyuncu]` | Tür başına ya da oyuncu başına istatistik |
 | `/sansspawner mark [oyuncu]` / `unmark` | Spawner'ı oyuncu spawner'ı ya da doğal yapar |
+| `/sansspawner announce [win\|rare\|fail] [mob]` | Duyuru, çubuk ve başlığı yalnızca size gösterir (önizleme) |
 
 ## Sık yapılan ayarlar
 

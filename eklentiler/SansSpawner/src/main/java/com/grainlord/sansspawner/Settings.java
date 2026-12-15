@@ -84,6 +84,26 @@ public final class Settings {
     public final net.kyori.adventure.bossbar.BossBar.Overlay bossBarOverlay;
     public final boolean bossBarAnimate;
     public final int bossBarMaxConcurrent;
+    /** Yetkili (bypass) alımlar da duyurulsun mu. */
+    public final boolean announceBypass;
+    public final boolean rareEnabled;
+    /** Şans bu değerin altındaysa (veya eşitse) kazanım "nadir" sayılır (%). */
+    public final double rareMaxChance;
+    public final net.kyori.adventure.bossbar.BossBar.Color rareColor;
+    public final boolean rarePulse;
+    public final SoundSpec rareSound;
+    public final boolean failEnabled;
+    /** Kaybetme duyurusu için en düşük bedel (akçe); ucuz denemeler duyurulmaz. */
+    public final double failMinCost;
+    public final boolean failChat;
+    public final boolean failBossBar;
+    public final net.kyori.adventure.bossbar.BossBar.Color failColor;
+    public final SoundSpec failSound;
+    public final boolean titleEnabled;
+    public final boolean titleOnFail;
+    public final java.time.Duration titleFadeIn;
+    public final java.time.Duration titleStay;
+    public final java.time.Duration titleFadeOut;
 
     /**
      * @param c        config.yml
@@ -186,6 +206,27 @@ public final class Settings {
                 net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS, "announcements.bossbar.overlay", log);
         bossBarAnimate = c.getBoolean("announcements.bossbar.animate-progress", true);
         bossBarMaxConcurrent = Math.max(1, c.getInt("announcements.bossbar.max-concurrent", 2));
+        announceBypass = c.getBoolean("announcements.announce-bypass", false);
+        rareEnabled = c.getBoolean("announcements.rare.enabled", true);
+        rareMaxChance = c.getDouble("announcements.rare.max-chance", 25.0);
+        rareColor = parseEnum(net.kyori.adventure.bossbar.BossBar.Color.class, c.getString("announcements.rare.color"),
+                net.kyori.adventure.bossbar.BossBar.Color.PURPLE, "announcements.rare.color", log);
+        rarePulse = c.getBoolean("announcements.rare.pulse", true);
+        rareSound = SoundSpec.parse(c.getString("announcements.rare.sound", "block.amethyst_block.chime 1.0 1.2"),
+                "announcements.rare.sound", log);
+        failEnabled = c.getBoolean("announcements.fail.enabled", true);
+        failMinCost = Math.max(0, c.getDouble("announcements.fail.min-cost", 10000));
+        failChat = c.getBoolean("announcements.fail.chat", true);
+        failBossBar = c.getBoolean("announcements.fail.bossbar", true);
+        failColor = parseEnum(net.kyori.adventure.bossbar.BossBar.Color.class, c.getString("announcements.fail.color"),
+                net.kyori.adventure.bossbar.BossBar.Color.RED, "announcements.fail.color", log);
+        failSound = SoundSpec.parse(c.getString("announcements.fail.sound", "block.note_block.bass 0.6 0.8"),
+                "announcements.fail.sound", log);
+        titleEnabled = c.getBoolean("announcements.title.enabled", true);
+        titleOnFail = c.getBoolean("announcements.title.on-fail", true);
+        titleFadeIn = java.time.Duration.ofMillis(Math.max(0, c.getInt("announcements.title.fade-in-ms", 300)));
+        titleStay = java.time.Duration.ofMillis(Math.max(0, c.getInt("announcements.title.stay-ms", 2500)));
+        titleFadeOut = java.time.Duration.ofMillis(Math.max(0, c.getInt("announcements.title.fade-out-ms", 700)));
     }
 
     private static double clamp(double v) {

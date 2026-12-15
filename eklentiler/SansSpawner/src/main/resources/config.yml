@@ -6,7 +6,7 @@
 # ─────────────────────────────────────────────────────────────
 
 # Dosya sürümü: eklenti güncellerken kullanır, elle değiştirmeyin.
-file-version: 2
+file-version: 3
 
 settings:
   # Para sembolü; mesajlarda "<#FFC94D>5.000 ⛃</#FFC94D> akçe" biçiminde kullanılır
@@ -119,6 +119,33 @@ announcements:
     animate-progress: true
     # Aynı anda üst üste en fazla kaç çubuk; aşılırsa en eskisi kaldırılır
     max-concurrent: 2
+  # Nadir kazanım: şans bu değer ve altındaysa duyuru "nadir" olur. Türün broadcast-on-win
+  # değeri ne olursa olsun duyurulur; çubuk rare.color ile pembe arasında nabız gibi atar.
+  rare:
+    enabled: true
+    max-chance: 25.0
+    color: "PURPLE"
+    pulse: true
+    # Duyuru sesine ek olarak herkese çalar; "" kapatır
+    sound: "block.amethyst_block.chime 1.0 1.2"
+  # Kaybetme duyurusu: bedeli min-cost ve üstündeki deneme kaybedilince sunucuya duyurulur.
+  fail:
+    enabled: true
+    min-cost: 10000.0
+    chat: true
+    bossbar: true
+    color: "RED"
+    sound: "block.note_block.bass 0.6 0.8"
+  # Oyuncunun ekranının ortasında başlık: kazanınca "şᴀɴs ʏᴀᴠᴇʀ ɢɪᴛᴛɪ", kaybedince "şᴀɴs ɢüʟᴍᴇᴅɪ"
+  title:
+    enabled: true
+    on-fail: true
+    fade-in-ms: 300
+    stay-ms: 2500
+    fade-out-ms: 700
+  # Yetkili (sansspawner.bypass, OP'lerde varsayılan) alımlar da duyurulsun mu?
+  # false iken yöneticiye "duyurulmadı" notu gider; denemek için: /sansspawner announce
+  announce-bypass: false
 
 # İşlem kaydı: plugins/SansSpawner/logs/spawner-transactions.log
 audit-log:

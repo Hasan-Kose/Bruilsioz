@@ -8,7 +8,7 @@
 # Yer tutucular: <mob> <type> <cost> <missing> <balance> <base> <silk> <rank> <chance> <cap>
 #                <time> <seconds> <fail> <owner> <player> <amount> <error>
 
-file-version: 3
+file-version: 4
 
 prefix: "<b><gradient:#FFD84D:#FFD27A>ɢʀᴀɪɴʟᴏʀᴅ</gradient></b> <dark_gray>›</dark_gray> <white>"
 
@@ -202,7 +202,8 @@ info:
   world-disabled: "<gray>Bu dünyada Şans Spawner kapalı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 
 command:
-  usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner <reload|version|give|info|stats|mark|unmark><gray>."
+  usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner <reload|version|announce|give|info|stats|mark|unmark><gray>."
+  announce-usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner announce [win|rare|fail] [mob]<gray>."
   give-usage: "<gray>ᴋᴜʟʟᴀɴıᴍ <dark_gray>› <white>/sansspawner give <oyuncu> <mob> [adet]<gray>."
   reloaded: "<gray>Yapılandırma ve mesajlar yenilendi. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
   player-not-found: "<gray>Oyuncu bulunamadı <dark_gray>› <white><player></white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
@@ -228,9 +229,27 @@ stats:
   total-line: "<dark_gray>▸ <gray>ᴛᴏᴘʟᴀᴍ <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>eridi."
   player-line: "<dark_gray>▸ <gray><player> <dark_gray>› <white><attempts> deneme, <#FF77FF>%<rate></#FF77FF> <white>başarı.<newline>    <gray><#5CFF8A><successes></#5CFF8A> <gray>kez tuttu, <#FFC94D><spent></#FFC94D> <white>akçe <gray>harcadı."
 
-# Kazanım duyurusu (config.yml → announcements). <player>, <mob>, <chance>, <cost>
+# Duyurular (config.yml → announcements). <player>, <mob>, <chance>, <cost>, <time>, <result>
 announce:
   # Sohbet: tek cümle; en uzun ad ve türle de 320 px'e sığsın diye ikinci satır önek hizasında
   chat: "<#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansla<newline><indent><#33EEBB><mob></#33EEBB> <white>kazandı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
   # BossBar başlığı (oyun ortalar)
   bossbar: "<#FFD84D>✶ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴsʟᴀ ᴋᴀᴢᴀɴᴅı <#FFD84D>✶"
+  # Nadir kazanım (şans ≤ rare.max-chance): mor, renkleri nabız gibi değişen çubuk
+  rare-chat: "<#CC66FF>ɴᴀᴅɪʀ</#CC66FF> <dark_gray>›</dark_gray> <#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansla<newline><indent><#33EEBB><mob></#33EEBB> <white>kazandı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"
+  rare-bossbar: "<#CC66FF>✶ ɴᴀᴅɪʀ ᴋᴀᴢᴀɴıᴍ <gray>› <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴsʟᴀ <#CC66FF>✶"
+  # Kaybetme duyurusu (bedel ≥ fail.min-cost). <result> → result-destroy / result-cooldown
+  fail-chat: "<#FFD84D><player></#FFD84D><white>, <#FF77FF>%<chance></#FF77FF> <white>şansı tutturamadı.<newline><indent><#33EEBB><mob></#33EEBB> <result><white>. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
+  fail-bossbar: "<#FF5C5C>✶ <white><player> <gray>› <#33EEBB><mob> <gray>› <#FF77FF>%<chance> <white>şᴀɴs ᴛᴜᴛᴍᴀᴅı <#FF5C5C>✶"
+  result-destroy: "<white>parçalandı"
+  result-cooldown: "<white>dinleniyor"
+  # Oyuncunun ekranında başlık (title.enabled) ve alt başlık
+  title: "<gradient:#FFD84D:#5CFF8A><b>şᴀɴs ʏᴀᴠᴇʀ ɢɪᴛᴛɪ</b></gradient>"
+  title-sub: "<#33EEBB><mob></#33EEBB> <white>artık sizin."
+  rare-title: "<gradient:#CC66FF:#FF77FF><b>ɴᴀᴅɪʀ ᴋᴀᴢᴀɴıᴍ</b></gradient>"
+  rare-title-sub: "<#FF77FF>%<chance></#FF77FF> <white>şansla <#33EEBB><mob></#33EEBB> <white>sizin."
+  fail-title: "<gradient:#FF5C5C:#FFA94D><b>şᴀɴs ɢüʟᴍᴇᴅɪ</b></gradient>"
+  fail-title-sub: "<#33EEBB><mob></#33EEBB> <result><white>."
+  # Yetkili (bypass) alım duyurulmaz; yöneticiye neden duyuru olmadığını söyler
+  bypass-note: "<gray>Yetkili alımı şans sayılmaz, duyurulmadı. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray><newline><indent><gray>öɴɪᴢʟᴇᴍᴇ <dark_gray>›</dark_gray> <white>/sansspawner announce</white><gray>."
+  preview-note: "<gray>Bu önizlemeyi yalnızca siz görüyorsunuz. <dark_gray>(<#5CC8FF>ℹ</#5CC8FF>)</dark_gray>"

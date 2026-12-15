@@ -323,15 +323,14 @@ public final class SpawnerService {
                 }
                 log(p, key, q, roll, q.bypass() ? "SUCCESS_BYPASS" : "SUCCESS");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), true, q.bypass() ? 0 : q.cost());
-                if (!q.bypass()) {
-                    plugin.announcer().announce(p, q); // yetkili bypass'ı duyurulmaz: şans değil
-                }
+                plugin.announcer().announceWin(p, q);
             } else if (s().failMode == FailMode.DESTROY) {
                 block.setType(Material.AIR);
                 failEffects(p, center);
                 m().send(p, "fail-destroy", resolvers(p, q));
                 log(p, key, q, roll, "FAIL_DESTROY");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), false, q.cost());
+                plugin.announcer().announceFail(p, q, true);
             } else {
                 CreatureSpawner fresh = spawnerState(block);
                 if (fresh != null) {
@@ -344,6 +343,7 @@ public final class SpawnerService {
                         Placeholder.unparsed("time", Format.duration(s().cooldownSeconds))));
                 log(p, key, q, roll, "FAIL_COOLDOWN");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), false, q.cost());
+                plugin.announcer().announceFail(p, q, false);
             }
         } finally {
             locks.remove(key);

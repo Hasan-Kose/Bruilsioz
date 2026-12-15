@@ -28,7 +28,7 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 | `spawners.yml` | Türlere, fiyatlara ve şanslara dokunulmaz; yalnızca sonradan gelen alanlar (`broadcast-on-win`) eklenir, yeni tür eklenmez |
 | `messages.yml` | Metinler sürümle değiştiği için dosya yenisiyle değiştirilir; kendi düzenlemeleriniz `messages.yml.v<eski>.bak` içinde kalır |
 
-3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" notu çıkar (`messages.yml` için `→ 3`). `/sansspawner version`
+3. Konsolda her dosya için "`1 → 2 sürümüne güncellendi`" gibi bir not çıkar (şu an `config.yml` 3, `spawners.yml` 2, `messages.yml` 4). `/sansspawner version`
    eklenti ve dosya sürümlerini, yüklü tür sayısını ve ekonomi sağlayıcısını gösterir.
 
 Sürüm aynıysa dosyalara dokunulmaz. Dosya sürümü eklentininkinden yeniyse (eski jar'a geri
@@ -41,8 +41,9 @@ dönüş) dosya değiştirilmez, yalnızca konsola uyarı düşer.
 | Doğal spawner + **Shift + Sağ Tık** | 45 yuvalık onay menüsü açılır; kartlar çerçeveli (gradyanlı small caps ad, renkli çizgi, ortalı başlık): bedel, temel şans, İpeksi Dokunuş, toplam şans, rütbe, başarısızlık, bakiye, animasyonlu şans göstergesi, şᴀɴsıɴı ᴅᴇɴᴇ · ᴠᴀᴢɢᴇç |
 | Doğal spawner + Shift'siz sağ tık | Aksiyon çubuğunda bedel, şans ve "Shift + sağ tıklayın" ipucu (`hint-on-right-click`) |
 | Onayla | Blok yeniden doğrulanır ve kilitlenir → Akçe çekilir → `ThreadLocalRandom` ile zar |
-| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere); sunucuya GRAINLORD önekli duyuru, bildirim sesi ve 7 sn'lik animasyonlu sarı BossBar |
-| Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC) |
+| Başarılı | Blok kaldırılır, mob türü korunmuş spawner eşyası envantere (doluysa yere); sunucuya GRAINLORD önekli duyuru, bildirim sesi, 7 sn'lik animasyonlu sarı BossBar ve kazanana başlık; şans %25 ya da altındaysa **nadir** duyuru (mor/pembe nabızlı çubuk, ek ses) |
+| Başarısız | `DESTROY`: parçalanır · `COOLDOWN`: blokta kalıcı bekleme süresi (PDC); oyuncuya başlık, bedel 10.000 ve üstündeyse sunucuya kaybetme duyurusu ve kırmızı çubuk |
+| Yetkili (bypass) alım | Bedelsiz, her zaman başarılı; şans sayılmadığı için duyurulmaz, yöneticiye not düşer (`announce-bypass`) |
 | Bakiye yetersiz | Hiçbir şey çekilmez, eksik miktar yazılır |
 | Doğal spawner'ı kazmayla kırma | İptal edilir ve menü açılır (`natural-break-mode: NO_DROP` ile hiçbir şey düşmeden kırılır) |
 | Doğal spawner'a patlama (TNT, creeper, kristal, yatak) | Spawner yerinde kalır (`protect-natural-from-explosions: false` ile vanilla) |
@@ -104,6 +105,7 @@ en sağlıklısı; çağa göre ölçekli bedel istenirse bu ayrı bir geliştir
 | `/sansspawner stats [oyuncu]` — tür başına deneme, başarı oranı ve eriyen akçe (ya da bir oyuncunun toplamı) | `sansspawner.admin` |
 | `/sansspawner mark [oyuncu]` — bakılan spawner'ı oyuncu spawner'ı sayar (sahibi siz ya da verilen oyuncu); eklenti kurulmadan önce oyuncuların koyduğu spawner'lar için | `sansspawner.admin` |
 | `/sansspawner unmark` — bakılan spawner'ı yeniden doğal sayar | `sansspawner.admin` |
+| `/sansspawner announce [win\|rare\|fail] [mob]` — duyuruyu, çubuğu ve başlığı yalnızca size gösterir | `sansspawner.admin` |
 
 Takma ad: `/sspawner`. Yetkiler: `sansspawner.use` (herkes), `sansspawner.bypass` (OP),
 `sansspawner.admin` (OP), `sansspawner.bonus.<değer>`.
@@ -203,7 +205,7 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
 - `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması (EE tetiklenme şansını test kendisi %100 yapar)
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
-- `announce.js` — 21/21: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` ve bypass duyurulmuyor
+- `announce.js` — 43/43: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` sıradan kazanımı duyurmuyor; bypass yöneticiye not düşüyor; `/sansspawner announce` önizlemesi yalnız gönderende; nadir kazanım mor/pembe nabızlı çubukla ucuz türde de duyuruluyor; kaybetme duyurusu `min-cost` ve `fail.enabled`'a uyuyor; kazanan ve kaybedene başlık; sonradan giren oyuncu açık çubuğu görüyor
 - `update.js` — 21/21: 1.0.0 dosyalarından güncelleme; üç dosya da yedekleniyor, `config.yml` değerleri ve `spawners.yml` fiyatları korunuyor, eksik ayar ve `broadcast-on-win` ekleniyor, isteğe bağlı alan eklenmiyor, `messages.yml` yenileniyor, `/sansspawner version` doğru, ikinci açılışta dokunulmuyor, yeni sürümlü dosyaya dokunulmuyor
 - `migrate.js` — 5/5: eski `config.yml`'deki `spawners:` bölümü `spawners.yml`'e fiyatlarıyla taşınıyor, ikinci açılışta tekrar taşınmıyor
 - `types.js` — 14/14: 60 türün hepsi uyarısız yüklenir; Creeper, Wither İskeleti, İnek, Aksolotl, Parched ve Camel Husk spawner'larında menü açılır ve alınır

@@ -30,6 +30,7 @@ import java.util.UUID;
 /**
  * /sansspawner reload
  * /sansspawner version         eklenti ve dosya sürümleri, tür sayısı, ekonomi
+ * /sansspawner announce [win|rare|fail] [mob]   duyuru önizlemesi: yalnızca komutu yazan görür
  * /sansspawner give &lt;oyuncu&gt; &lt;mob&gt; [adet]
  * /sansspawner info
  * /sansspawner stats [oyuncu]
@@ -69,6 +70,7 @@ public final class SansSpawnerCommand implements BasicCommand {
                 m().send(sender, "command.reloaded");
             }
             case "version" -> version(sender);
+            case "announce" -> announce(sender, args);
             case "give" -> give(sender, args);
             case "info" -> info(sender);
             case "stats" -> stats(sender, args);
@@ -150,6 +152,48 @@ public final class SansSpawnerCommand implements BasicCommand {
         } else {
             m().line(sender, "version.economy", Placeholder.unparsed("economy", eco.getName()));
         }
+    }
+
+    private void announce(CommandSender sender, String[] args) {
+        if (!admin(sender)) {
+            return;
+        }
+        if (!(sender instanceof Player p)) {
+            m().send(sender, "command.players-only");
+            return;
+        }
+        com.grainlord.sansspawner.WinAnnouncer.Kind kind = com.grainlord.sansspawner.WinAnnouncer.Kind.WIN;
+        if (args.length >= 2) {
+            try {
+                kind = com.grainlord.sansspawner.WinAnnouncer.Kind.valueOf(args[1].toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                m().send(sender, "command.announce-usage");
+                return;
+            }
+        }
+        SpawnerEntry entry = null;
+        if (args.length >= 3) {
+            EntityType type = parseMob(args[2]);
+            entry = type == null ? null : plugin.settings().spawners.get(type);
+            if (entry == null) {
+                m().send(sender, "command.invalid-mob", Placeholder.unparsed("mob", args[2]));
+                return;
+            }
+        }
+        if (entry == null) {
+            entry = plugin.settings().spawners.getOrDefault(EntityType.BLAZE,
+                    plugin.settings().spawners.values().stream().findFirst().orElse(null));
+        }
+        if (entry == null) {
+            m().send(sender, "unsupported-type", Placeholder.unparsed("type", "—"));
+            return;
+        }
+        double chance = switch (kind) {
+            case RARE -> Math.min(entry.chance(), Math.max(1, plugin.settings().rareMaxChance / 5));
+            default -> entry.chance();
+        };
+        plugin.announcer().preview(p, kind,
+                new Quote(entry, entry.cost(), entry.chance(), 0, 0, chance, false));
     }
 
     private static String fileVersion(com.grainlord.sansspawner.FileUpdater u, String name) {
@@ -282,7 +326,7 @@ public final class SansSpawnerCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         if (args.length <= 1) {
             String pre = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
-            List<String> subs = admin ? List.of("reload", "version", "give", "info", "stats", "mark", "unmark") : List.of("info");
+            List<String> subs = admin ? List.of("reload", "version", "announce", "give", "info", "stats", "mark", "unmark") : List.of("info");
             for (String s : subs) {
                 if (s.startsWith(pre)) {
                     out.add(s);
@@ -295,6 +339,22 @@ public final class SansSpawnerCommand implements BasicCommand {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 if (p.getName().toLowerCase(Locale.ROOT).startsWith(pre)) {
                     out.add(p.getName());
+                }
+            }
+            return out;
+        }
+        if (admin && args[0].equalsIgnoreCase("announce")) {
+            if (args.length == 2) {
+                for (String k : List.of("win", "rare", "fail")) {
+                    if (k.startsWith(pre)) {
+                        out.add(k);
+                    }
+                }
+            } else if (args.length == 3) {
+                for (EntityType t : plugin.settings().spawners.keySet()) {
+                    if (t.name().toLowerCase(Locale.ROOT).startsWith(pre)) {
+                        out.add(t.name());
+                    }
                 }
             }
             return out;

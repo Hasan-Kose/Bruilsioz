@@ -28,6 +28,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new SpawnerListener(this), this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
+        getServer().getPluginManager().registerEvents(bossBars, this);
 
         SansSpawnerCommand command = new SansSpawnerCommand(this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
