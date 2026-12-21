@@ -15,6 +15,13 @@ Normal çıkış için `node reconnect.js`, bağlantıyı aniden kesmek için
 `ABRUPT=1 node reconnect.js` kullanın. Her iki çalıştırmada da aşağıdaki `SRV`
 ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın.
 
+`node clicks.js` için `server-ip=127.0.0.1` ayarlı, henüz dünya oluşturulmamış bir
+test sunucusu ve varsayılan Zombi Spawnerı ayarlarını kullanın. Test, sağ tık,
+Shift ile sol ve sağ tık, sayı tuşu, Q ve Ctrl + Q sonrasında menünün açık kaldığını,
+bakiyenin, işlem kaydının, bloğun ve envanterdeki spawner sayısının değişmediğini
+denetler. Kartları, göstergeyi, ücretsiz vazgeçmeyi ve aynı menüde sağ tıktan sonra
+normal sol tıkla yalnızca bir kez ücret alındığını da kontrol eder.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

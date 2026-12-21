@@ -21,7 +21,7 @@ gone: "<gray>Spawner artık yerinde değil ya da değişmiş. <dark_gray>(<#FF5C
 too-far: "<gray>Spawner'a çok uzaksınız. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
 economy-missing: "<gray>Ekonomi sistemi bulunamadı, yetkiliye bildirin. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
 balance-unavailable: "<gray>Bakiye okunamadı. Lütfen daha sonra deneyin. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
-payment-unconfirmed: "<gray>Ödeme sonucu doğrulanamadı. Tekrar denemeden önce bir yetkiliye bildirin. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
+payment-unconfirmed: "<gray>Ödeme sonucu doğrulanamadı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray><newline><indent><gray>Tekrar denemeden önce bir yetkiliye bildirin."
 economy-error: "<gray>Ödeme alınamadı, hiçbir şey değişmedi. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>ɴᴇᴅᴇɴ <dark_gray>›</dark_gray> <white><error></white>."
 no-money: "<gray>Bakiyeniz bu deneme için yetersiz. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Gereken <#FFC94D><cost></#FFC94D><gray>, eksik <#FFC94D><missing></#FFC94D> <white>akçe</white>."
 break-blocked: "<gray>Doğal spawner için <#FF5C5C>Shift + sağ tıklayın</#FF5C5C>. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"

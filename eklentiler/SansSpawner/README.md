@@ -62,6 +62,8 @@ Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (top
 **Güvenlik:** aynı blok için bellek içi kilit; onay anında blok, tür ve mesafe yeniden denetlenir
 (iki oyuncu aynı anda onaylarsa ikincisi "Spawner artık yerinde değil" alır); Vault çekimi
 `transactionSuccess()` vermezse spawner verilmez; menü yalnızca bir kez onaylanabilir.
+Onay ve Vazgeç düğmeleri yalnızca normal sol tıkla çalışır. Sağ tık, Shift ile tıklama,
+sayı tuşları, Q ve Ctrl + Q menüyü kapatmaz ve ödeme başlatmaz.
 Eklenti onay anında teklifi yeniden hesaplar. Bedel artmışsa ya da şans düşmüşse ödeme almaz
 ve oyuncuya "Bedel ya da şans değişti" uyarısını gösterir. Bedel düşmüşse yeni bedeli uygular.
 Başarısızlık ihtimali varsa ve ayarlar yenilendiğinde dinlenme süresi uzamışsa veya spawner
@@ -144,16 +146,19 @@ PlaceholderAPI kuruluysa (isteğe bağlı) şu yer tutucular kaydolur:
 `messages.yml` GRAINLORD üslubundadır: durum sembolü satır sonunda ve parantez içinde
 (`... yok. (✘)`), cümleler noktayla biter, etiket satırları `▸ ᴇᴛɪᴋᴇᴛ › Cümle.` biçimindedir,
 etiketler, menü eşya adları, başlıklar ve BossBar'ın sabit kısmı small caps yazılır (`ğ`, `x`,
-`w`, `q` içeren sözcükler normal kalır; cümleler normal harfle), para `5.000 ⛃ akçe` olarak yazılır. Dosya `araclar/kontrol.py --tum` denetiminden 0 uyarıyla
-geçer; kalan 2 "nokta yok" hatası yanlış alarmdır: `<silk_line>` ve `<rank_line>` yer
-tutucuları noktalı cümleyi kendileri getirir (`menu.silk-*`, `menu.rank-*`).
+`w`, `q` içeren sözcükler normal kalır; cümleler normal harfle), para `5.000 ⛃ akçe` olarak yazılır.
+
+Metinleri `araclar/kontrol.py --tum` ile denetlerken `<newline>` etiketlerini satır sonu
+olarak değerlendirin. Gösterge adları ve BossBar başlıkları cümle değildir. Durum
+sembollerinin renkleri `messages.yml` başındaki proje paletini izler.
 
 Menüdeki İpeksi Dokunuş satırı duruma göre değişir: elinde İpeksi Dokunuş'lu kazma olana
 "Kazmanız +%10 ekliyor.", olmayana "Kullanırsanız +%10 eklenir." (ipucu).
 
-Sohbet mesajları önek (`[Şans Spawner] `, 82 px) dâhil, en uzun değerlerle (Mağara Örümceği
-Spawnerı, 25.000 akçe, 16 harfli oyuncu adı) `px.py` ile ölçüldü ve 320 px'i geçmez. Sonuç
-mesajları iki satırdır: ilk satır sonucu ve durum sembolünü, ikinci satır ödenen bedeli söyler.
+Sohbet mesajlarında hedef, önek dâhil satır başına en fazla 320 pikseldir.
+Ödeme sonucu doğrulanamadığında ilk satır uyarıyı, ikinci satır oyuncunun
+ne yapması gerektiğini gösterir. Kazanma ve kaybetme mesajlarında ikinci
+satır ödenen bedeli gösterir.
 İkinci satır `<indent>` etiketiyle önek genişliği kadar içeri alınır; eklenti bu boşluğu
 öneğin piksel genişliğinden kendisi hesaplar, öneği değiştirirseniz hizalama kendiliğinden
 uyar. Durum sembolünün parantezi koyu gri, sembolün kendisi renklidir: `(✔)`.
