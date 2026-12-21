@@ -157,7 +157,12 @@ public final class SpawnerListener implements Listener {
     }
 
     private void handlePlayerPlacedBreak(BlockBreakEvent e, Player p, CreatureSpawner cs) {
-        if (!s().silkPickup || p.getGameMode() == GameMode.CREATIVE || !SpawnerService.hasSilkPickaxe(p)) {
+        if (p.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+        boolean silkTouch = s().silkPickup && SpawnerService.hasSilkPickaxe(p);
+        boolean silkSpawner = hasSilkSpawner(p);
+        if (!silkTouch && !silkSpawner) {
             return;
         }
         if (s().ownerOnly && !p.hasPermission(SpawnerService.PERM_ADMIN)) {
@@ -168,6 +173,10 @@ public final class SpawnerListener implements Listener {
                 return;
             }
         }
+        // Silk Spawner tek başına kullanıldığında eşyayı ExcellentEnchants verir.
+        if (!silkTouch) {
+            return;
+        }
         EntityType type = cs.getSpawnedType();
         if (type == null) {
             return;
@@ -175,7 +184,7 @@ public final class SpawnerListener implements Listener {
         e.setDropItems(false);
         e.setExpToDrop(0);
         // İki büyü aynı kazmadaysa önce ExcellentEnchants'ın sonucunu bekle.
-        if (hasSilkSpawner(p)) {
+        if (silkSpawner) {
             pendingSilk.put(e, type);
             return;
         }
