@@ -36,6 +36,40 @@ async function openMenu(bot, p) {
   await H.sleep(300);
   H.check('WG: spawner yerinde', ali.blockAt(p).name === 'spawner');
   console.log('chat:', ali.chatLog.slice(from).join(' || '));
+  // Menü açıkken bölge üyeliği değişirse eski onay ödeme başlatmamalı.
+  ali.setQuickBarSlot(5);
+  const balance = async () => {
+    const line = await H.cmdWait('balance Ali', /Balance of Ali: \$/);
+    return line ? Number(line.split('$').pop().replace(/,/g, '')) : NaN;
+  };
+  const member = async add => {
+    const cmd = add ? 'addmember' : 'removemember';
+    const ok = await H.cmdWait(`rg ${cmd} -w world koruma Ali`,
+      add ? /updated with new members/ : /updated with members removed/);
+    if (!ok) throw new Error('WorldGuard üyeliği değiştirilemedi');
+    await H.sleep(500);
+  };
+  const before = await balance();
+  await member(true);
+  w = await openMenu(ali, p);
+  H.check('Üyeyken menü açıldı', !!w);
+  await member(false);
+  from = ali.chatLog.length;
+  if (w) await ali.clickWindow(31, 0, 0);
+  H.check('Üyelik kaldırılınca onay reddedildi', await H.waitChat(ali, /yetkiniz yok/, 2000, from));
+  H.check('Üyelik kaldırılınca ödeme alınmadı', await balance() === before);
+  H.check('Üyelik kaldırılınca blok korundu', ali.blockAt(p).name === 'spawner');
+  H.check('Üyelik kaldırılınca eşya verilmedi', !ali.inventory.items().some(i => i.name === 'spawner'));
+
+  // Hâlâ yetkili oyuncu aynı spawner için yeni bir onay verebilmeli.
+  await member(true);
+  w = await openMenu(ali, p);
+  if (w) await ali.clickWindow(31, 0, 0);
+  await H.sleep(800);
+  H.check('Yeniden üye olunca tek ücret alındı', !!w && await balance() === before - 5000);
+  H.check('Geçerli onay bloğu kaldırdı', ali.blockAt(p).name === 'air');
+  await member(false);
+
   // Bölge dışı kontrol
   H.cmd('setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
   H.cmd('tp Ali 0.5 -60 0.5 0 0'); await H.sleep(1500);

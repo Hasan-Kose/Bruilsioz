@@ -8,6 +8,9 @@ version = "1.1.0"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://maven.enginehub.org/repo/") {
+        content { includeGroup("com.sk89q.worldguard") }
+    }
     maven("https://jitpack.io")
     maven("https://repo.extendedclip.com/releases/")
 }
@@ -19,6 +22,9 @@ dependencies {
         isTransitive = false
     }
     compileOnly("me.clip:placeholderapi:2.12.3")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.19") {
+        isTransitive = false
+    }
 }
 
 java {

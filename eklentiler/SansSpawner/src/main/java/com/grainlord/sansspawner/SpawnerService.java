@@ -1,6 +1,7 @@
 package com.grainlord.sansspawner;
 
 import com.grainlord.sansspawner.menu.ConfirmMenu;
+import com.sk89q.worldguard.bukkit.WorldGuardPlugin;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -247,6 +248,25 @@ public final class SpawnerService {
         s().sound("confirm-prompt").play(p);
     }
 
+    // Menü açıldıktan sonra üyelik veya bölge kuralları değişebilir.
+    // WorldGuard yoksa isteğe bağlı API sınıflarını yükleme.
+    private boolean regionAllows(Player player, Block block) {
+        var guard = plugin.getServer().getPluginManager().getPlugin("WorldGuard");
+        if (guard == null) {
+            return true;
+        }
+        if (!guard.isEnabled()) {
+            return false;
+        }
+        try {
+            var query = WorldGuardPlugin.inst().createProtectionQuery();
+            return query.testBlockInteract(player, block) && query.testBlockBreak(player, block);
+        } catch (LinkageError | RuntimeException ex) {
+            plugin.getLogger().warning("WorldGuard izni doğrulanamadı, işlem durduruldu: " + ex);
+            return false;
+        }
+    }
+
     public void forget(UUID player) {
         pending.remove(player);
         lastHint.remove(player);
@@ -282,6 +302,10 @@ public final class SpawnerService {
         }
         if (q.hasWorseFailureThan(shown)) {
             m().send(p, "failure-terms-changed");
+            return;
+        }
+        if (!regionAllows(p, block)) {
+            m().send(p, "no-permission");
             return;
         }
         if (!locks.add(key)) {

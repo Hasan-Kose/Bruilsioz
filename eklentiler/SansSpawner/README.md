@@ -175,8 +175,10 @@ Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir 
   spawner yerinde kalır. `NO_DROP` modunda blok kırılır ve spawner eşyası düşmez.
   Oyuncunun koyduğu spawner geri alındığında tek eşya düşer. Bu eşya yeniden
   yerleştirildiğinde türünü korur ve `player_placed` etiketini alır.
-- **Bölge koruması** olay önceliğiyle sağlanır, ek bağlantı gerekmez (WorldGuard 7.0.19 ile test
-  edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
+- **Bölge koruması** için eklenti, etkileşim ve kırma olaylarındaki iptallere uyar.
+  WorldGuard kuruluysa ödeme öncesinde hem etkileşim hem de blok kırma iznini yeniden
+  kontrol eder. Menü açıkken üyeliği kaldırılan oyuncu eski onayla spawner alamaz.
+  WorldGuard kurulu olduğu hâlde izin doğrulanamazsa işlem durur ve ücret alınmaz.
 - Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**. Bunları bakarak `/sansspawner mark <oyuncu>` ile sahibine bağlayın.
 - `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
   dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
@@ -185,7 +187,7 @@ Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir 
 ## Derleme
 
 ```bash
-gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3
+gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3 + WorldGuard 7.0.19
 # çıktı: build/libs/SansSpawner-1.1.0.jar
 ```
 
@@ -203,7 +205,8 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
   spawner'ında menü açılmaması, İpeksi Dokunuş ile geri alma, yaratıcı mod, spawn yumurtası,
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
   (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, menü açıkken bedel artınca ödeme alınmaması, OP bypass, `mark`/`unmark`, işlem kaydı
-- `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
+- `wg.js` — 11/11 · WorldGuard bölgesinde menü ve kırma reddi, onay sırasında üyelik değişimi, bölge dışında normal çalışma
+- `delivery.js` — 16/16 · Dolu envanterde tek eşya teslimi, sahiplik ve yeniden başlatma sonrası işlem kayıtları
 - `ee.js` varsayılan olarak `CANCEL` modunu sınar. Temiz bir test sunucusunda
   `EE_NO_DROP=1` ile doğal spawner’ın eşyasız kırıldığını da denetleyebilirsiniz.
   `EE_MODE=dual` iki büyüyü birlikte, `EE_MODE=fallback` ise Silk Spawner

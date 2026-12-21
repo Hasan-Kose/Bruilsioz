@@ -15,6 +15,17 @@ Normal çıkış için `node reconnect.js`, bağlantıyı aniden kesmek için
 `ABRUPT=1 node reconnect.js` kullanın. Her iki çalıştırmada da aşağıdaki `SRV`
 ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın.
 
+`delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
+doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
+Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere
+düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder. Ali spawner'ı
+yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
+deneme sayısı ve işlem kayıtlarını karşılaştırır.
+
+`wg.js` için temiz bir test bölgesi kullanın. Test Ali'yi geçici olarak `koruma`
+bölgesine üye yapar. Menü açıkken üyeliğini kaldırır ve ödeme alınmadığını denetler.
+Üyeliği geri verdiğinde yeni onayın tek ücretle tamamlandığını kontrol eder.
+
 Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
 içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
 test ilk açılışta `silk_spawner.yml` içindeki `Trigger_Chance.Base` değerini 100 yapıp sunucuyu yeniden başlatır), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),

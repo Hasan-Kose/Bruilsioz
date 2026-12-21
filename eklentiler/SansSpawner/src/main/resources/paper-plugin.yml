@@ -21,6 +21,10 @@ dependencies:
       load: AFTER
       required: false
       join-classpath: false
+    WorldGuard:
+      load: BEFORE
+      required: false
+      join-classpath: true
     PlaceholderAPI:
       load: BEFORE
       required: false
