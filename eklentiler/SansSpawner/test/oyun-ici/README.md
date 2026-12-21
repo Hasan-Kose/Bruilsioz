@@ -31,6 +31,14 @@ dünyadaki onay modunu ve süresini değiştirir, sonunda ayarları geri yükler
 Ayrı bir temiz sunucuda `EE_TOOL=1 node break-confirm.js` ile ExcellentEnchants
 Silk Spawner, İpeksi Dokunuş ve Verimlilik büyülerini aynı kazmada sınayabilirsiniz.
 
+`node pair-confirm.js` aynı temiz sunucu koşullarında iki botla çalışır.
+`CLICK_TWICE` modunda bir oyuncunun kırma girişimi diğerinin teklifini iptal
+etmemelidir. İlk spawner tüketildikten sonra aynı yere aynı türde yeni bir
+spawner konur. Eski teklifin süresi dolmadan yapılan ilk tık ücretsiz olmalı,
+ikinci tık tek ödeme başlatmalıdır. Son olarak farklı konumlardaki tekliflerin
+birbirinden bağımsız kaldığı denetlenir. Betik yalnızca onay modunu ve süresini
+geçici olarak değiştirir, test sonunda yapılandırmayı geri yükler.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

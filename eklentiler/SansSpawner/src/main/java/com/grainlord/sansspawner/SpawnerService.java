@@ -332,8 +332,13 @@ public final class SpawnerService {
             double roll = ThreadLocalRandom.current().nextDouble(100.0);
             boolean win = q.bypass() || roll < q.chance();
 
-            if (win) {
+            if (win || q.failMode() == FailMode.DESTROY) {
                 block.setType(Material.AIR);
+                // Aynı konuma yeni bir spawner gelirse eski teklifler ödeme başlatmasın.
+                pending.values().removeIf(offer -> offer.key().equals(key));
+            }
+
+            if (win) {
                 boolean dropped = give(p, createItem(q.entry().type(), 1));
                 successEffects(p, center);
                 m().send(p, "success", resolvers(p, q));
@@ -344,7 +349,6 @@ public final class SpawnerService {
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), true, q.bypass() ? 0 : q.cost());
                 plugin.announcer().announceWin(p, q);
             } else if (q.failMode() == FailMode.DESTROY) {
-                block.setType(Material.AIR);
                 failEffects(p, center);
                 m().send(p, "fail-destroy", resolvers(p, q));
                 log(p, key, q, roll, "FAIL_DESTROY");

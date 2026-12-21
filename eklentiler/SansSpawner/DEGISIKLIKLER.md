@@ -10,8 +10,14 @@
 Oyuncu yeniden Shift + sağ tıklayarak teklifi görür ve ikinci Shift + sağ tıkla
 onaylar. `GUI` modundaki kırma menüsü değişmedi.
 
+İki oyuncu aynı spawner için teklif aldığında birinin işlemi bloğu kaldırsa bile
+diğerinin teklifi geçerli kalıyordu. Aynı konuma aynı türde yeni bir spawner
+geldiğinde ilk tıklamada ücret alınabiliyordu. Şans Spawner artık başarı veya
+`FAIL_DESTROY` sonucunda kaldırdığı bloğun bekleyen çift tık tekliflerini siler.
+Başka konumlardaki teklifler geçerliliğini korur.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`4e53347b381aec134a1d3392d7f212aa06fc1e2cf524e49e345c29356cbc6b9e`.
+`f9bbc4ac214980386761e715e1b42cedf3fee8d5abda29bc1179644b77be73ad`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

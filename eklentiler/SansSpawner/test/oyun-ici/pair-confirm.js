@@ -1,0 +1,130 @@
+// Yerel ve boş bir Paper dünyasında, varsayılan bedel ve şanslarla çalışır.
+const fs = require('fs');
+const path = require('path');
+const H = require('./harness');
+const srv = process.env.SRV;
+const dir = path.join(srv, 'plugins/SansSpawner');
+const config = path.join(dir, 'config.yml');
+const audit = path.join(dir, 'logs/spawner-transactions.log');
+const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+const pos = new H.Vec3(0, -60, 2);
+const prompt = /\[AB\].*içinde yine Shift/;
+const blocked = /Doğal spawner için Shift \+ sağ tıklayın/;
+const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
+
+async function waitFor(read, error) {
+  const end = Date.now() + 15000;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() >= end) throw new Error(error);
+    await H.sleep(100);
+  }
+}
+
+async function balance(bot) {
+  const line = await H.cmdWait('balance ' + bot.username, /Balance of (Ali|Veli): \$[\d,.]+/, 15000);
+  if (!line?.includes('Balance of ' + bot.username + ':')) throw new Error('Bakiye okunamadı');
+  return Number(line.split('$').pop().replace(/,/g, ''));
+}
+
+async function spawn(bots, at) {
+  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
+  await waitFor(() => bots.every(b => b.blockAt(at)?.name === 'spawner'), 'Spawner görünmüyor');
+}
+
+async function click(bot, at) {
+  const from = bot.chatLog.length, n = rows().length;
+  bot.setControlState('sneak', true);
+  try {
+    await H.sleep(350);
+    await bot.lookAt(at.offset(0.5, 0.5, 0.5), true);
+    await bot.activateBlock(bot.blockAt(at));
+    await waitFor(() => rows().length > n || bot.chatLog.slice(from).some(s => prompt.test(s)),
+      'Teklif veya işlem bekleniyordu');
+    await H.sleep(500);
+    return bot.chatLog.slice(from).some(s => prompt.test(s));
+  } finally {
+    bot.setControlState('sneak', false);
+  }
+}
+
+async function offer(bot, at, label) {
+  const money = await balance(bot), count = items(bot), n = rows().length;
+  const offered = await click(bot, at);
+  H.check(label + ' yeni teklif gösterdi', offered);
+  H.check(label + ' ücret ve işlem yok', await balance(bot) === money && rows().length === n);
+  H.check(label + ' blok ve eşya korundu', bot.blockAt(at).name === 'spawner' && items(bot) === count);
+  return offered;
+}
+
+async function confirm(bot, at, label) {
+  const money = await balance(bot), count = items(bot), n = rows().length;
+  const offered = await click(bot, at);
+  const log = rows().slice(n);
+  H.check(label + ' tek ödeme', !offered && await balance(bot) === money - 5000 && log.length === 1 &&
+    log[0].includes(' | ' + bot.username + ' | ') && log[0].includes(' | cost=5000.00 | '));
+  H.check(label + ' sonuç, blok ve eşya tutarlı', bot.blockAt(at).name === 'air' &&
+    /\| (SUCCESS|FAIL_DESTROY)$/.test(log[0]) && items(bot) === count + Number(log[0].endsWith(' | SUCCESS')));
+}
+
+(async () => {
+  const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+      fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
+  await H.startServer();
+  const original = fs.readFileSync(config, 'utf8');
+  try {
+    fs.writeFileSync(config, original.replace('confirm-mode: "GUI"', 'confirm-mode: "CLICK_TWICE"')
+      .replace('confirm-seconds: 5', 'confirm-seconds: 60'));
+    if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Ayarlar yüklenmedi');
+    const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
+    const bots = [ali, veli];
+    for (const bot of bots) {
+      H.cmd('deop ' + bot.username);
+      H.cmd('minecraft:gamemode survival ' + bot.username);
+      H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
+      H.cmd('eco set ' + bot.username + ' 100000');
+    }
+    H.cmd('minecraft:give Ali minecraft:diamond_pickaxe');
+    await ali.equip(await waitFor(() => ali.inventory.items().find(i => i.name === 'diamond_pickaxe'),
+      'Kazma gelmedi'), 'hand');
+    await spawn(bots, pos);
+    const start = Date.now();
+    await offer(ali, pos, 'Ali ilk tık');
+    await offer(veli, pos, 'Veli ilk tık');
+    const from = ali.chatLog.length;
+    await ali.dig(ali.blockAt(pos));
+    H.check('Ali kırma uyarısı aldı', await H.waitChat(ali, blocked, 15000, from));
+    await H.sleep(700);
+    H.check('Kırma iki oyuncudan da ücret almadı', !rows().length && await balance(ali) === 100000 &&
+      await balance(veli) === 100000 && bots.every(b => b.blockAt(pos).name === 'spawner' && !items(b)));
+    await offer(ali, pos, 'Ali kırma sonrası');
+    await confirm(veli, pos, 'Veli bekleyen onay');
+    H.check('Ali işlemden etkilenmedi', await balance(ali) === 100000 && !items(ali));
+    await waitFor(() => bots.every(b => b.blockAt(pos).name === 'air'), 'Eski blok kaldırılmadı');
+    await spawn(bots, pos);
+    const fresh = await offer(ali, pos, 'Ali aynı konumda yeni spawner');
+    H.check('Eski teklifin süresi dolmadan sınandı', Date.now() - start < 60000);
+    if (fresh) await confirm(ali, pos, 'Ali yeni onay');
+    H.check('İki blok için iki işlem', rows().length === 2 && await balance(ali) === 95000 &&
+      await balance(veli) === 95000);
+
+    // Bir konumu temizlemek başka bir spawner için verilen teklifi iptal etmemeli.
+    const other = pos.offset(2, 0, 0);
+    veli.setQuickBarSlot(8);
+    await spawn(bots, pos);
+    await spawn(bots, other);
+    await offer(veli, other, 'Veli farklı konum');
+    await offer(ali, pos, 'Ali ilk konum');
+    await confirm(ali, pos, 'Ali ilk konum');
+    await confirm(veli, other, 'Veli farklı konumda bekleyen onay');
+    H.check('Dört blok için dört işlem', rows().length === 4 && await balance(ali) === 90000 &&
+      await balance(veli) === 90000);
+    for (const bot of bots) bot.quit();
+  } finally {
+    fs.writeFileSync(config, original);
+  }
+  await H.stopServer();
+  process.exit(H.summary() ? 1 : 0);
+})().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });
