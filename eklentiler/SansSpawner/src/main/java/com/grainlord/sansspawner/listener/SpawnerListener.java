@@ -124,9 +124,11 @@ public final class SpawnerListener implements Listener {
             return;
         }
         e.setCancelled(true);
-        if (s().breakOpensMenu) {
+        if (s().breakOpensMenu && s().confirmMode == Settings.ConfirmMode.GUI) {
             service().begin(p, block);
         } else {
+            // Kırma, CLICK_TWICE için ne ilk tık ne de ödeme onayıdır.
+            service().cancelPending(p, block);
             plugin.messages().send(p, "break-blocked");
         }
     }

@@ -169,7 +169,7 @@ başarı oranını ve eriyen akçeyi gösterir.
 | `confirm-seconds` | `5` | `CLICK_TWICE` modunda ikinci tık için süre (sn). |
 | `block-normal-break-on-natural` | `true` | Doğal spawner'ı ödeme yapmadan kazmayla kırmayı engeller. |
 | `natural-break-mode` | `CANCEL` | `CANCEL` kırmayı iptal eder. `NO_DROP` kırılmasına izin verir ama hiçbir şey düşmez (vanilla gibi). |
-| `break-opens-menu` | `true` | `CANCEL` modunda kırma denemesi şans menüsünü de açar. |
+| `break-opens-menu` | `true` | Kırma iptal edildiğinde (`CANCEL`) yalnızca `GUI` modunda menüyü açar. `CLICK_TWICE` modunda kırma girişimi, o oyuncunun aynı blok için bekleyen onayını iptal eder. Ödeme için yeniden iki kez sağ tıklamak gerekir. |
 | `protect-natural-from-explosions` | `true` | TNT, creeper, kristal ve yatak patlamaları doğal spawner'ı yok edemez. Oyuncu spawner'ları her durumda vanilla gibi patlar. |
 | `allow-creative` | `false` | Yaratıcı moddaki oyuncu şans deneyebilir mi. Yaratıcı moddaki oyuncu doğal spawner'ı her durumda kırabilir. |
 | `max-distance` | `6.0` | Onay anında oyuncu spawner'dan en fazla kaç blok uzakta olabilir. Uzaklaşan oyuncunun denemesi reddedilir. |

@@ -22,6 +22,15 @@ bakiyenin, işlem kaydının, bloğun ve envanterdeki spawner sayısının deği
 denetler. Kartları, göstergeyi, ücretsiz vazgeçmeyi ve aynı menüde sağ tıktan sonra
 normal sol tıkla yalnızca bir kez ücret alındığını da kontrol eder.
 
+`node break-confirm.js` için `server-ip=127.0.0.1` ayarlı, dünyası ve Şans Spawner
+ayarları henüz oluşmamış bir test sunucusu kullanın. Bot, `CLICK_TWICE` modunda
+ilk sağ tıktan sonra ve art arda kazmayla kırmayı dener. Blok, bakiye, eşya ve
+işlem kaydı korunmalıdır. Ardından iki sağ tıkla tek ödeme alınmasını ve `GUI`
+modunda kırma girişiminin menüyü açmasını kontrol eder. Betik yalnızca geçici
+dünyadaki onay modunu ve süresini değiştirir, sonunda ayarları geri yükler.
+Ayrı bir temiz sunucuda `EE_TOOL=1 node break-confirm.js` ile ExcellentEnchants
+Silk Spawner, İpeksi Dokunuş ve Verimlilik büyülerini aynı kazmada sınayabilirsiniz.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

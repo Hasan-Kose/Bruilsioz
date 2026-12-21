@@ -2,6 +2,17 @@
 
 ## 1.1.0
 
+### Çift tıkla onay · 22 Aralık 2026
+
+`CLICK_TWICE` modunda bir kırma girişimi, bekleyen teklifi onaylayıp ücret
+çekebiliyordu. Art arda iki kırma girişimi de aynı soruna yol açıyordu.
+`CANCEL` modunda kırma artık aynı oyuncunun o bloktaki bekleyen teklifini iptal eder.
+Oyuncu yeniden Shift + sağ tıklayarak teklifi görür ve ikinci Shift + sağ tıkla
+onaylar. `GUI` modundaki kırma menüsü değişmedi.
+
+Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
+`4e53347b381aec134a1d3392d7f212aa06fc1e2cf524e49e345c29356cbc6b9e`.
+
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
 - Onay ve Vazgeç yalnızca normal sol tıkla çalışır. Sağ tık, Shift ile tıklama, sayı tuşları,
@@ -13,7 +24,7 @@
 - Vault çekiminin sonucu belirsizse işlem tekrar denenmez ve zar atılmaz.
   Varsayılan uyarı iki satıra ayrıldı. Mevcut `messages.yml` v4 içindeki özel metinler korunur.
 
-**Test paketi** · `dist/SansSpawner-1.1.0.jar` dosyası `dd13998` kaynaklarından Java 25 ile
+**Önceki test paketi** · `dist/SansSpawner-1.1.0.jar` dosyası `dd13998` kaynaklarından Java 25 ile
 derlendi. Sürüm numarası değişmedi. Önceki paketten ayırt etmek için SHA-256 değeri
 `850e6844c693136c5360dc8c12854878f1e7c2f4701088a25d8a7d398eed81fb`.
 

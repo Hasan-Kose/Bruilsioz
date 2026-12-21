@@ -268,6 +268,15 @@ public final class SpawnerService {
         }
     }
 
+    /** Aynı blokta kazmayla kırma girişimi, bekleyen sağ tık onayını geçersiz kılar. */
+    public void cancelPending(Player player, Block block) {
+        UUID id = player.getUniqueId();
+        Pending pen = pending.get(id);
+        if (pen != null && pen.key().equals(BlockKey.of(block))) {
+            pending.remove(id);
+        }
+    }
+
     public void forget(UUID player) {
         pending.remove(player);
         lastHint.remove(player);
