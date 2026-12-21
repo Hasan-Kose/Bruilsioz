@@ -169,13 +169,12 @@ Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir 
 
 ## Dikkat edilecekler
 
-- **ExcellentEnchants "Silk Spawner"** ile çakışma yok (test edildi): doğal spawner bu büyüyle
-  kırılamıyor ve hiçbir şey düşmüyor; oyuncu spawner'ında yalnızca büyünün kendi eşyası düşüyor
-  (tek kopya), o eşya yere konduğunda türünü korur ve `player_placed` alır.
+- **ExcellentEnchants 5.4.3 ile Silk Spawner** kullanıldığında `CANCEL` modunda doğal
+  spawner yerinde kalır. `NO_DROP` modunda blok kırılır ve spawner eşyası düşmez.
+  Oyuncunun koyduğu spawner geri alındığında tek eşya düşer. Bu eşya yeniden
+  yerleştirildiğinde türünü korur ve `player_placed` etiketini alır.
 - **Bölge koruması** olay önceliğiyle sağlanır, ek bağlantı gerekmez (WorldGuard 7.0.19 ile test
   edildi): üye olmayan oyuncu bölgedeki spawner'da menü açamaz, kırma da reddedilir.
-- `natural-break-mode: NO_DROP` seçilirse kırma iptal edilmediği için ExcellentEnchants
-  Silk Spawner doğal spawner'ı düşürebilir. Bu büyü açıkken varsayılan `CANCEL` kalmalı.
 - Eklenti kurulmadan önce oyuncuların yere koyduğu spawner'larda etiket yoktur; bunlar **doğal sayılır**. Bunları bakarak `/sansspawner mark <oyuncu>` ile sahibine bağlayın.
 - `world` ve `world_nether` dışındaki dünyalarda (ör. `dungeon1/2`) eklenti hiçbir şey yapmaz;
   dünya adlarını `worlds.enabled-worlds` altında güncelleyin.
@@ -203,7 +202,10 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
   desteklenmeyen tür, çift tık onayı, uzaklaşınca red, **iki oyuncunun aynı anda onaylaması
   (yalnızca biri alır, yalnızca birinden para çekilir)**, envanter dolu, menü açıkken bedel artınca ödeme alınmaması, OP bypass, `mark`/`unmark`, işlem kaydı
 - `wg.js` — 4/4: WorldGuard bölgesinde menü ve kırma reddi, bölge dışında normal çalışma
-- `ee.js` — 6/6: ExcellentEnchants Silk Spawner ile çakışma olmaması (EE tetiklenme şansını test kendisi %100 yapar)
+- `ee.js` varsayılan olarak `CANCEL` modunu sınar. Temiz bir test sunucusunda
+  `EE_NO_DROP=1` ile doğal spawner’ın eşyasız kırıldığını da denetleyebilirsiniz.
+  `EE_MODE=dual` iki büyüyü birlikte, `EE_MODE=fallback` ise Silk Spawner
+  tetiklenmediğinde İpeksi Dokunuş ile geri almayı sınar.
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
 - `announce.js` — 43/43: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` sıradan kazanımı duyurmuyor; bypass yöneticiye not düşüyor; `/sansspawner announce` önizlemesi yalnız gönderende; nadir kazanım mor/pembe nabızlı çubukla ucuz türde de duyuruluyor; kaybetme duyurusu `min-cost` ve `fail.enabled`'a uyuyor; kazanan ve kaybedene başlık; sonradan giren oyuncu açık çubuğu görüyor
 - `update.js` — 21/21: 1.0.0 dosyalarından güncelleme; üç dosya da yedekleniyor, `config.yml` değerleri ve `spawners.yml` fiyatları korunuyor, eksik ayar ve `broadcast-on-win` ekleniyor, isteğe bağlı alan eklenmiyor, `messages.yml` yenileniyor, `/sansspawner version` doğru, ikinci açılışta dokunulmuyor, yeni sürümlü dosyaya dokunulmuyor

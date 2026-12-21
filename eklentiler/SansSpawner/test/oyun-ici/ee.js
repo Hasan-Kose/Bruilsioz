@@ -6,12 +6,21 @@ const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' &
 (async () => {
   // Temiz test sunucusunda EE_MODE=dual iki büyüyü, EE_MODE=fallback ise
   // Silk Spawner tetiklenmediğinde İpeksi Dokunuş ile geri almayı sınar.
+  // EE_NO_DROP=1 ile aynı senaryoyu doğal bloğun eşyasız kırıldığı modda çalıştır.
+  const noDrop = process.env.EE_NO_DROP === '1';
   const mode = process.env.EE_MODE || 'single';
   if (!['single', 'dual', 'fallback'].includes(mode)) throw new Error('Geçersiz EE_MODE');
   const dual = mode !== 'single';
   const chance = mode === 'fallback' ? '0.0' : '100.0';
   await H.startServer(); await H.stopServer();
   const fs = require('fs'), path = require('path');
+  if (noDrop) {
+    const cfg = path.join(process.env.SRV, 'plugins/SansSpawner/config.yml');
+    const original = fs.readFileSync(cfg, 'utf8');
+    const updated = original.replace('natural-break-mode: "CANCEL"', 'natural-break-mode: "NO_DROP"');
+    if (updated === original) throw new Error('Temiz CANCEL yapılandırması bekleniyor');
+    fs.writeFileSync(cfg, updated);
+  }
   const ef = path.join(process.env.SRV, 'plugins/ExcellentEnchants/enchants/silk_spawner.yml');
   const config = fs.readFileSync(ef, 'utf8');
   const trigger = /(Trigger_Chance:\r?\n\s+Base: )[\d.]+(\r?\n\s+Per_Level: )[\d.]+/;
@@ -40,7 +49,12 @@ const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' &
   const w = await wp;
   if (w) ali.closeWindow(w);
   await H.sleep(1500);
-  H.check('EE doğal: blok yerinde', ali.blockAt(p).name === 'spawner', ali.blockAt(p).name);
+  if (noDrop) {
+    H.check('NO_DROP doğal: menü açılmadı', !w);
+    H.check('NO_DROP doğal: blok kırıldı', ali.blockAt(p).name === 'air', ali.blockAt(p).name);
+  } else {
+    H.check('EE doğal: blok yerinde', ali.blockAt(p).name === 'spawner', ali.blockAt(p).name);
+  }
   H.check('EE doğal: yerde eşya yok', nearDrops(ali) === 0, nearDrops(ali));
   H.check('EE doğal: envanterde spawner yok', count(ali) === 0);
 

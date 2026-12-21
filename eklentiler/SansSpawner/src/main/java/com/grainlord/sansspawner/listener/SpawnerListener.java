@@ -20,20 +20,24 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class SpawnerListener implements Listener {
 
     private final SansSpawnerPlugin plugin;
     private final Map<BlockBreakEvent, EntityType> pendingSilk = new IdentityHashMap<>();
+    private final Set<BlockBreakEvent> noDropBreaks = Collections.newSetFromMap(new IdentityHashMap<>());
 
     public SpawnerListener(SansSpawnerPlugin plugin) {
         this.plugin = plugin;
@@ -113,6 +117,9 @@ public final class SpawnerListener implements Listener {
         }
         if (s().naturalBreakMode == Settings.NaturalBreakMode.NO_DROP) {
             e.setDropItems(false);
+            if (hasSilkSpawner(p)) {
+                noDropBreaks.add(e);
+            }
             plugin.messages().send(p, "break-no-drop");
             return;
         }
@@ -168,16 +175,40 @@ public final class SpawnerListener implements Listener {
         e.setDropItems(false);
         e.setExpToDrop(0);
         // İki büyü aynı kazmadaysa önce ExcellentEnchants'ın sonucunu bekle.
-        if (p.getInventory().getItemInMainHand().getEnchantments().keySet().stream()
-                .anyMatch(enchant -> enchant.getKey().getKey().equals("silk_spawner"))) {
+        if (hasSilkSpawner(p)) {
             pendingSilk.put(e, type);
             return;
         }
         dropSpawner(e, type);
     }
 
+    private static boolean hasSilkSpawner(Player p) {
+        return p.getInventory().getItemInMainHand().getEnchantments().keySet().stream()
+                .anyMatch(enchant -> enchant.getKey().getKey().equals("silk_spawner"));
+    }
+
+    // Silk Spawner, blok ganimetinden bağımsız olarak doğrudan dünyaya eşya bırakır.
+    // Yalnızca o kırma olayı sürerken aynı blokta oluşan spawner eşyasını engelle.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onSpawnerDrop(ItemSpawnEvent e) {
+        if (noDropBreaks.isEmpty() || e.getEntity().getItemStack().getType() != Material.SPAWNER) {
+            return;
+        }
+        Block block = e.getLocation().getBlock();
+        for (BlockBreakEvent breaking : noDropBreaks) {
+            if (breaking.getBlock().equals(block)) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void finishSilkPickup(BlockBreakEvent e) {
+        if (noDropBreaks.remove(e)) {
+            e.setDropItems(false);
+            return;
+        }
         // İptal edilmiş olayları da temizle. Silk Spawner tetiklendiğinde ExcellentEnchants
         // kendi eşyasını düşürür ve HIGH sırasında dropItems değerini tekrar true yapar.
         EntityType type = pendingSilk.remove(e);
