@@ -15,6 +15,12 @@ dependencies:
       load: BEFORE
       required: false
       join-classpath: false
+    # İki eklenti de kırmayı HIGH önceliğinde dinler. Doğal spawner kırma
+    # işlemi, Silk Spawner eşya düşürmeden önce iptal edilmiş olmalı.
+    ExcellentEnchants:
+      load: AFTER
+      required: false
+      join-classpath: false
     PlaceholderAPI:
       load: BEFORE
       required: false

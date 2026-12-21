@@ -26,11 +26,14 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class SpawnerListener implements Listener {
 
     private final SansSpawnerPlugin plugin;
+    private final Map<BlockBreakEvent, EntityType> pendingSilk = new IdentityHashMap<>();
 
     public SpawnerListener(SansSpawnerPlugin plugin) {
         this.plugin = plugin;
@@ -164,6 +167,27 @@ public final class SpawnerListener implements Listener {
         }
         e.setDropItems(false);
         e.setExpToDrop(0);
+        // İki büyü aynı kazmadaysa önce ExcellentEnchants'ın sonucunu bekle.
+        if (p.getInventory().getItemInMainHand().getEnchantments().keySet().stream()
+                .anyMatch(enchant -> enchant.getKey().getKey().equals("silk_spawner"))) {
+            pendingSilk.put(e, type);
+            return;
+        }
+        dropSpawner(e, type);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void finishSilkPickup(BlockBreakEvent e) {
+        // İptal edilmiş olayları da temizle. Silk Spawner tetiklendiğinde ExcellentEnchants
+        // kendi eşyasını düşürür ve HIGH sırasında dropItems değerini tekrar true yapar.
+        EntityType type = pendingSilk.remove(e);
+        if (type != null && !e.isCancelled() && !e.isDropItems()) {
+            dropSpawner(e, type);
+        }
+    }
+
+    private void dropSpawner(BlockBreakEvent e, EntityType type) {
+        Player p = e.getPlayer();
         Block block = e.getBlock();
         block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), service().createItem(type, 1));
         plugin.messages().send(p, "silk-pickup", Placeholder.parsed("mob", service().displayName(type)));

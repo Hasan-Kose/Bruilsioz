@@ -4,21 +4,33 @@ const { Vec3 } = H;
 const count = b => b.inventory.items().filter(i => i.name === 'spawner').reduce((a, i) => a + i.count, 0);
 const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' && e.position.distanceTo(b.entity.position) < 6).length;
 (async () => {
-  // Silk Spawner'ın tetiklenme şansı varsayılan 0: ilk açılışta oluşan dosyada %100 yap, yeniden başlat.
+  // Temiz test sunucusunda EE_MODE=dual iki büyüyü, EE_MODE=fallback ise
+  // Silk Spawner tetiklenmediğinde İpeksi Dokunuş ile geri almayı sınar.
+  const mode = process.env.EE_MODE || 'single';
+  if (!['single', 'dual', 'fallback'].includes(mode)) throw new Error('Geçersiz EE_MODE');
+  const dual = mode !== 'single';
+  const chance = mode === 'fallback' ? '0.0' : '100.0';
   await H.startServer(); await H.stopServer();
   const fs = require('fs'), path = require('path');
   const ef = path.join(process.env.SRV, 'plugins/ExcellentEnchants/enchants/silk_spawner.yml');
-  fs.writeFileSync(ef, fs.readFileSync(ef, 'utf8').replace(/(Trigger_Chance:\n\s+Base: )[\d.]+/, '$1100.0'));
+  const config = fs.readFileSync(ef, 'utf8');
+  const trigger = /(Trigger_Chance:\r?\n\s+Base: )[\d.]+(\r?\n\s+Per_Level: )[\d.]+/;
+  if (!trigger.test(config)) throw new Error('Silk Spawner tetiklenme ayarı bulunamadı');
+  fs.writeFileSync(ef, config.replace(trigger, (_, base, perLevel) => base + chance + perLevel + '0.0'));
   await H.startServer();
   H.cmd('gamerule doMobSpawning false'); H.cmd('gamerule spawnerBlocksWork false');
   const ali = await H.joinBot('Ali');
   await H.sleep(1000);
   H.cmd('deop Ali'); H.cmd('gamemode survival Ali'); H.cmd('clear Ali');
   H.cmd('tp Ali 0.5 -60 0.5 0 0');
-  console.log(await H.cmdWait('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={"excellentenchants:silk_spawner":1}]', /Gave|Unknown|rror|Expected/));
+  const enchants = dual ? '"excellentenchants:silk_spawner":1,"minecraft:silk_touch":1' : '"excellentenchants:silk_spawner":1';
+  await H.cmdWait('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={' + enchants + '}]', /Gave|Unknown|rror|Expected/);
   await H.sleep(800);
   const pick = ali.inventory.items().find(i => i.name === 'diamond_pickaxe');
   await ali.equip(pick, 'hand');
+  const held = await H.cmdWait('data get entity Ali SelectedItem', /has the following entity data/);
+  H.check('Kazmadaki büyüler doğru (' + mode + ')', held && held.includes('excellentenchants:silk_spawner') &&
+    held.includes('minecraft:silk_touch') === dual);
 
   // 1) Doğal spawner + EE Silk Spawner
   H.cmd('setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:blaze"}}}'); await H.sleep(800);
@@ -32,7 +44,7 @@ const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' &
   H.check('EE doğal: yerde eşya yok', nearDrops(ali) === 0, nearDrops(ali));
   H.check('EE doğal: envanterde spawner yok', count(ali) === 0);
 
-  // 2) Oyuncu spawnerı + EE Silk Spawner (bizim geri alma devrede değil, EE düşürür)
+  // 2) Oyuncunun yerleştirdiği spawner, iki büyü birlikteyken de tek eşya vermeli.
   H.cmd('sansspawner give Ali ZOMBIE 1'); await H.sleep(800);
   H.cmd('setblock 3 -61 0 minecraft:stone'); await H.sleep(300);
   const sp = ali.inventory.items().find(i => i.name === 'spawner');
@@ -43,6 +55,8 @@ const nearDrops = b => Object.values(b.entities).filter(e => e.name === 'item' &
   await ali.dig(ali.blockAt(new Vec3(3, -60, 0))).catch(e => console.log('dig', e.message));
   await H.sleep(1000);
   H.cmd('tp Ali 3.5 -60 0.5'); await H.sleep(1500);
+  H.check('EE oyuncu spawnerı: blok kırıldı', ali.blockAt(new Vec3(3, -60, 0)).name === 'air');
+  H.check('EE oyuncu spawnerı: yerde fazladan eşya yok', nearDrops(ali) === 0);
   const items = ali.inventory.items().filter(i => i.name === 'spawner');
   H.check('EE oyuncu spawnerı: tek eşya düştü', count(ali) === 1, count(ali));
   // EE eşyasını yere koy: tür korunuyor mu, player_placed alıyor mu
