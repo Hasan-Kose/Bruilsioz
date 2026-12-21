@@ -208,8 +208,9 @@ ve `dist/` içindeki jar ile aynı dosyaları üretiyor.
 
 ## Test durumu
 
-Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer botlarıyla
-(`test/oyun-ici/`):
+Aşağıdaki liste farklı test turlarını kapsar. Son paketin ortamı ve bu paketle
+çalıştırılan kontroller [sürüm notlarında](DEGISIKLIKLER.md) yer alır.
+Mineflayer betikleri `test/oyun-ici/` dizinindedir.
 
 - `suite.js` — 79/79 (çerçeveli kart: ortalı ad, çizgiler, ortalı başlık ve giriş): Shift'siz sağ tık ipucu, menü ve bilgileri, başarı, DESTROY, COOLDOWN (kalıcı), yetersiz bakiye,
   Vazgeç, kazmayla kırma (iptal + menü), yere koyma (`player_placed`, `owner`, tür), oyuncu
@@ -225,7 +226,8 @@ Paper 26.2-129 + EssentialsX 2.22.1 + Vault 1.7.3 test sunucusunda, mineflayer b
 - `stats.js` — 18/18: sayaçlar, `/sansspawner stats`, PlaceholderAPI yer tutucuları, yeniden başlatmada kalıcılık
 - `announce.js` — 43/43: duyuru başka oyuncuya gidiyor; BossBar GLOBAL'de herkeste, PLAYER'da yalnız kazananda; sarı/mor renk; animasyonla çubuk azalıyor, süre bitince kalkıyor; en fazla 2 çubuk; reload temizliyor; `broadcast-on-win: false` sıradan kazanımı duyurmuyor; bypass yöneticiye not düşüyor; `/sansspawner announce` önizlemesi yalnız gönderende; nadir kazanım mor/pembe nabızlı çubukla ucuz türde de duyuruluyor; kaybetme duyurusu `min-cost` ve `fail.enabled`'a uyuyor; kazanan ve kaybedene başlık; sonradan giren oyuncu açık çubuğu görüyor
 - `update.js` — 21/21: 1.0.0 dosyalarından güncelleme; üç dosya da yedekleniyor, `config.yml` değerleri ve `spawners.yml` fiyatları korunuyor, eksik ayar ve `broadcast-on-win` ekleniyor, isteğe bağlı alan eklenmiyor, `messages.yml` yenileniyor, `/sansspawner version` doğru, ikinci açılışta dokunulmuyor, yeni sürümlü dosyaya dokunulmuyor
-- `migrate.js` — 5/5: eski `config.yml`'deki `spawners:` bölümü `spawners.yml`'e fiyatlarıyla taşınıyor, ikinci açılışta tekrar taşınmıyor
+- `migrate.js` — 14/14 · Eski `spawners:` bölümü bir kez aktarılır. Yeniden başlatmada
+  dosya değişmez. Bot, Zombi ve Blaze için eski adı, bedeli ve temel şansı menüden doğrular.
 - `types.js` — 14/14: 60 türün hepsi uyarısız yüklenir; Creeper, Wither İskeleti, İnek, Aksolotl, Parched ve Camel Husk spawner'larında menü açılır ve alınır
 - `explode.js` — 3/3: patlamada doğal spawner yerinde kalır, oyuncu spawner'ı vanilla gibi yok olur, ayar kapanınca doğal spawner da yok olur
 - `rank.js` — 9/9 (LuckPerms izni gelene dek menüyü yeniden açar; önceki ara sıra hata giderildi): LuckPerms ile rütbe bonusu (kullanıcı ve grup yetkisi, en yükseği, `false` yetki, %85 sınırı) ve izinli bedel çarpanı

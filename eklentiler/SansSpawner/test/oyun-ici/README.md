@@ -36,7 +36,26 @@ bölgesine üye yapar. Menü açıkken üyeliğini kaldırır ve ödeme alınmad
 Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
 içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
 test ilk açılışta `silk_spawner.yml` içindeki `Trigger_Chance.Base` değerini 100 yapıp sunucuyu yeniden başlatır), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),
-`announce.js` (üç bot: duyuru, BossBar, nadir ve kaybetme duyurusu, başlık, önizleme komutu), `migrate.js` (`PREP="bash migrate-hazirlik.sh"` ile eski config), `update.js` (`PREP="bash update-hazirlik.sh"` ile 1.0.0 dosyaları: yedek, değer koruma, `/sansspawner version`).
+`announce.js` (üç bot: duyuru, BossBar, nadir ve kaybetme duyurusu, başlık, önizleme komutu).
+
+### Eski ayarlardan geçiş
+
+Her betik için ayrı bir geçici Paper dizini kullanın. `SRV` ve `JAVA` mutlak yollar olmalı.
+`server-ip=127.0.0.1` ayarlayın. Hazırlık betikleri örnek dosyalar yazar.
+Aşağıdaki komutları `test/oyun-ici` dizininden çalıştırın.
+
+```bash
+# Önce tek dosyalı eski yapılandırmayı sınayın.
+( cd "${SRV:?SRV gerekli}" && grep -qx "server-ip=127\.0\.0\.1" server.properties && test ! -e world && test ! -e plugins/SansSpawner && bash "$OLDPWD/migrate-hazirlik.sh" ) && node migrate.js
+
+# SRV için ikinci boş test sunucusunun yolunu seçtikten sonra çalıştırın.
+( cd "${SRV:?SRV gerekli}" && grep -qx "server-ip=127\.0\.0\.1" server.properties && test ! -e world && test ! -e plugins/SansSpawner && bash "$OLDPWD/update-hazirlik.sh" ) && node update.js
+```
+
+`migrate.js` ikinci açılışta dosyayı karşılaştırır. Ali botu iki türün teklifini kontrol edip
+Vazgeç'e tıklar. `update.js` ise 1.0.0 dosyalarıyla yedekleri, sürüm komutunu ve
+eklentiden daha yeni bir mesaj dosyasının korunmasını denetler.
+
 
 Test sunucusu başlarken zorluk barışçıla alınır: düz dünyada slime'lar botları öldürüp
 sonuçları bozuyordu.
@@ -50,11 +69,11 @@ sonuçları bozuyordu.
 | `paper.jar` | Paper 26.2-129 |
 | `cache/mojang_26.2.jar` | İnternetsiz ortamda paperclip bunu indirmeye çalışmasın diye |
 | `eula.txt` | `eula=true` |
-| `server.properties` | `online-mode=false`, `level-type=minecraft\:flat`, `server-port=25599`, `spawn-protection=0` |
+| `server.properties` | `server-ip=127.0.0.1`, `online-mode=false`, `level-type=minecraft\:flat`, `server-port=25599`, `spawn-protection=0` |
 | `plugins/` | `SansSpawner-*.jar`, `Vault.jar`, `EssentialsX`, `ViaVersion`, `ViaBackwards` |
 
 ViaVersion ve ViaBackwards, 26.1 istemcisi olan mineflayer'ın 26.2 sunucusuna bağlanması için gerekir.
-Her çalıştırmadan önce `world*` klasörlerini silmek en temizidir.
+Her çalıştırma için yalnızca yerel bağlantı kabul eden yeni bir geçici dünya kullanın.
 
 ## Çalıştırma
 

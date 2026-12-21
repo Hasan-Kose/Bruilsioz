@@ -2,6 +2,26 @@
 
 ## 1.1.0
 
+### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
+
+- Onay ve Vazgeç yalnızca normal sol tıkla çalışır. Sağ tık, Shift ile tıklama, sayı tuşları,
+  Q ve Ctrl + Q ödeme başlatmaz.
+- Onay sırasında teklif ve WorldGuard izinleri yeniden kontrol edilir. Bölge üyeliğini
+  kaybeden oyuncunun açık menüsünden ücret alınmaz.
+- Dolu envanterde teslim edilen spawner yalnızca sahibine verilir. ExcellentEnchants ile
+  doğal spawner kırılırken ikinci eşya oluşmasını önleyen düzeltmeler pakete dâhildir.
+- Vault çekiminin sonucu belirsizse işlem tekrar denenmez ve zar atılmaz.
+  Varsayılan uyarı iki satıra ayrıldı. Mevcut `messages.yml` v4 içindeki özel metinler korunur.
+
+**Test paketi** · `dist/SansSpawner-1.1.0.jar` dosyası `dd13998` kaynaklarından Java 25 ile
+derlendi. Sürüm numarası değişmedi. Önceki paketten ayırt etmek için SHA-256 değeri
+`850e6844c693136c5360dc8c12854878f1e7c2f4701088a25d8a7d398eed81fb`.
+
+Paper 26.2-129 üzerinde WorldGuard 7.0.19 ve ExcellentEnchants 5.4.3 birlikte açıkken
+güncelleme (21/21), eski türleri taşıma (14/14), bölge koruması (11/11) ve dolu envanter
+ile yeniden başlatma (16/16) kontrolleri geçti. Vault 1.7.3, EssentialsX 2.22.0 ile çalıştı.
+EssentialsX bu Paper sürümü için destek uyarısı verdi.
+
 ### Duyurular ve BossBar
 - Neden duyuru görünmüyordu: OP oyuncular varsayılan olarak `sansspawner.bypass` yetkisine sahip.
   Yetkili alım şans sayılmadığı için duyurulmuyordu ve hiçbir not düşmüyordu. Artık yöneticiye
@@ -39,8 +59,8 @@
 - BossBar'daki kaldırılmış ✦ sembolü ✶ ile değiştirildi.
 
 ### Güncelleme sistemi
-- `config.yml` ve `spawners.yml` başına `file-version: 2`, `messages.yml` başına `file-version: 3`
-  eklendi (3: çerçeveli menü metinleri; önceki 1.1.0 kurulumlarında da yenilenir).
+- Bu pakette `file-version` değerleri `config.yml` için 3, `spawners.yml` için 2 ve
+  `messages.yml` için 4'tür.
 - Eski sürümdeki dosya açılışta `<dosya>.v<eski>.bak` olarak yedeklenir, sonra:
   - `config.yml`: değerleriniz korunur, yeni ayarlar açıklamalarıyla eklenir;
   - `spawners.yml`: tür, fiyat ve şansa dokunulmaz, yalnızca `broadcast-on-win` eklenir;
