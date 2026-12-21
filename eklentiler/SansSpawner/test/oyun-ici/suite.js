@@ -215,6 +215,35 @@ function auditTail() { try { return fs.readFileSync(AUDIT, 'utf8').trim().split(
   H.check('bedel artınca: koşullar değişti mesajı', /Bedel ya da şans değişti/.test(out), out);
   H.check('bedel artınca: para aynı', await balance('Ali') === 100000);
   H.check('bedel artınca: blok yerinde', await blockName(ali, p) === 'spawner');
+
+  // ── 8c) Menüde gösterilen kayıp koşulları ağırlaşırsa yeniden onay gerekir ──
+  const cooldown = seconds => [/cooldown-seconds: \d+/, `cooldown-seconds: ${seconds}`];
+  // Eski messages.yml dosyasında yeni uyarı yoksa metin JAR içinden gelmeli.
+  const msgFile = path.join(process.env.SRV, 'plugins/SansSpawner/messages.yml');
+  const messages = fs.readFileSync(msgFile, 'utf8');
+  try {
+    fs.writeFileSync(msgFile, messages.replace(/^failure-terms-changed:.*$/m, ''));
+    for (const [label, changes] of [
+      ['dinlenme yerine parçalanma', [failMode('DESTROY')]],
+      ['daha uzun dinlenme', [failMode('COOLDOWN'), cooldown(120)]],
+    ]) {
+      await cfg([failMode('COOLDOWN'), cooldown(60)]);
+      spawnerAt(0, -60, 2);
+      await H.sleep(500);
+      const before = await balance('Ali'), items = countSpawners(ali), last = auditTail();
+      w = await openMenu(ali, p);
+      H.check(label + ' öncesi menüde dinlenme gösterildi', /boyunca dinlenir/.test(menuLore(w)));
+      await cfg(changes);
+      out = w ? await confirm(ali, w) : '';
+      H.check(label + ' için yeniden onay istendi', /Başarısızlık koşulları değişti/.test(out), out);
+      H.check(label + ' için para çekilmedi', await balance('Ali') === before);
+      H.check(label + ' için blok ve eşya sayısı korundu',
+        await blockName(ali, p) === 'spawner' && countSpawners(ali) === items);
+      H.check(label + ' için işlem kaydı oluşmadı', auditTail() === last);
+    }
+  } finally {
+    fs.writeFileSync(msgFile, messages);
+  }
   await cfg([zombieChance(100), maxChance(100)]);
 
   // ── 9) Yaratıcı mod ─────────────────────────────────

@@ -34,6 +34,7 @@ public final class Messages {
             java.util.Map.entry("cooldown", "cooldown"), java.util.Map.entry("confirm-expired", "cooldown"),
             java.util.Map.entry("busy", "warning"), java.util.Map.entry("break-blocked", "warning"),
             java.util.Map.entry("break-no-drop", "warning"), java.util.Map.entry("terms-changed", "warning"),
+            java.util.Map.entry("failure-terms-changed", "warning"),
             java.util.Map.entry("cancelled", "menu-close"), java.util.Map.entry("silk-pickup", "pickup"),
             java.util.Map.entry("info.not-spawner", "deny"), java.util.Map.entry("info.world-disabled", "warning"),
             java.util.Map.entry("command.player-not-found", "deny"), java.util.Map.entry("command.invalid-mob", "deny"),
@@ -67,7 +68,9 @@ public final class Messages {
     }
 
     public String raw(String key) {
-        return yaml.getString(key, "<red>" + key);
+        // Açık bir varsayılan vermek, eski dosyalarda JAR içindeki metni devre dışı bırakır.
+        String message = yaml.getString(key);
+        return message != null ? message : "<red>" + key;
     }
 
     public Component get(String key, TagResolver... resolvers) {

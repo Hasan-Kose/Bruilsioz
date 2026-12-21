@@ -35,6 +35,7 @@ success: "<gray>Şans yaver gitti, spawner artık sizin. <dark_gray>(<#5CFF8A>�
 success-dropped: "<gray>Envanteriniz dolu, spawner yere bırakıldı. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 fail-destroy: "<gray>Şans gülmedi, spawner parçalandı. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><gray>Bedel <#FFC94D><cost></#FFC94D> <white>akçe</white> ödendi."
 fail-cooldown: "<gray>Şans gülmedi, spawner dinlenmeye geçti. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray><newline><indent><#FFC94D><cost></#FFC94D> <white>akçe</white> <gray>ödendi, <#FFD84D><time></#FFD84D> <gray>bekleyin."
+failure-terms-changed: "<gray>Başarısızlık koşulları değişti, yeniden deneyin. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 terms-changed: "<gray>Bedel ya da şans değişti, yeniden deneyin. <dark_gray>(<#FFA94D>⚠</#FFA94D>)</dark_gray>"
 cancelled: "<gray>İşlem iptal edildi, hiçbir şey ödenmedi."
 silk-pickup: "<white><mob></white> <gray>geri alındı. <dark_gray>(<#5CFF8A>✔</#5CFF8A>)</dark_gray>"

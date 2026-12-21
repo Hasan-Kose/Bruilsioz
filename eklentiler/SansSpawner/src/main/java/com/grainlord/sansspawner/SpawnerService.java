@@ -111,10 +111,10 @@ public final class SpawnerService {
         double total = Math.min(s().maxTotalChance, entry.chance() + silk + rank);
         total = Math.max(0, total);
         if (bypass) {
-            return new Quote(entry, 0, entry.chance(), silk, rank, 100.0, true);
+            return new Quote(entry, 0, entry.chance(), silk, rank, 100.0, true, s().failMode, s().cooldownSeconds);
         }
         double cost = Math.round(entry.cost() * costMultiplier(p) * 100.0) / 100.0;
-        return new Quote(entry, cost, entry.chance(), silk, rank, total, false);
+        return new Quote(entry, cost, entry.chance(), silk, rank, total, false, s().failMode, s().cooldownSeconds);
     }
 
     /** cost-multipliers içinde oyuncunun sahip olduğu izinlerin en yüksek çarpanı; yoksa 1. */
@@ -255,8 +255,8 @@ public final class SpawnerService {
     /**
      * Onaydan sonra asıl işlem. Blok yeniden doğrulanır, kilitlenir, para atomik olarak çekilir;
      * çekim başarısızsa hiçbir şey verilmez. Oyuncuya gösterilen teklif ({@code shown}) ile şimdiki
-     * teklif karşılaştırılır: bedel artmış ya da şans düşmüşse (reload, rütbe değişikliği, el değiştirme)
-     * hiçbir şey çekilmez ve oyuncudan yeniden denemesi istenir.
+     * teklif karşılaştırılır. Bedel artmış, şans düşmüş veya başarısızlık koşulları ağırlaşmışsa
+     * ödeme alınmaz ve oyuncudan yeniden denemesi istenir.
      */
     public void execute(Player p, BlockKey key, Quote shown) {
         EntityType expectedType = shown.entry().type();
@@ -278,6 +278,10 @@ public final class SpawnerService {
         }
         if (q.cost() > shown.cost() + 0.001 || q.chance() < shown.chance() - 0.001) {
             m().send(p, "terms-changed");
+            return;
+        }
+        if (q.hasWorseFailureThan(shown)) {
+            m().send(p, "failure-terms-changed");
             return;
         }
         if (!locks.add(key)) {
@@ -324,7 +328,7 @@ public final class SpawnerService {
                 log(p, key, q, roll, q.bypass() ? "SUCCESS_BYPASS" : "SUCCESS");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), true, q.bypass() ? 0 : q.cost());
                 plugin.announcer().announceWin(p, q);
-            } else if (s().failMode == FailMode.DESTROY) {
+            } else if (q.failMode() == FailMode.DESTROY) {
                 block.setType(Material.AIR);
                 failEffects(p, center);
                 m().send(p, "fail-destroy", resolvers(p, q));
@@ -335,12 +339,12 @@ public final class SpawnerService {
                 CreatureSpawner fresh = spawnerState(block);
                 if (fresh != null) {
                     fresh.getPersistentDataContainer().set(Keys.COOLDOWN_UNTIL, PersistentDataType.LONG,
-                            System.currentTimeMillis() + s().cooldownSeconds * 1000L);
+                            System.currentTimeMillis() + q.cooldownSeconds() * 1000L);
                     fresh.update(true, false);
                 }
                 failEffects(p, center);
                 m().send(p, "fail-cooldown", resolvers(p, q,
-                        Placeholder.unparsed("time", Format.duration(s().cooldownSeconds))));
+                        Placeholder.unparsed("time", Format.duration(q.cooldownSeconds()))));
                 log(p, key, q, roll, "FAIL_COOLDOWN");
                 plugin.stats().record(p.getUniqueId(), q.entry().type(), false, q.cost());
                 plugin.announcer().announceFail(p, q, false);

@@ -193,7 +193,8 @@ public final class SansSpawnerCommand implements BasicCommand {
             default -> entry.chance();
         };
         plugin.announcer().preview(p, kind,
-                new Quote(entry, entry.cost(), entry.chance(), 0, 0, chance, false));
+                new Quote(entry, entry.cost(), entry.chance(), 0, 0, chance, false,
+                        plugin.settings().failMode, plugin.settings().cooldownSeconds));
     }
 
     private static String fileVersion(com.grainlord.sansspawner.FileUpdater u, String name) {

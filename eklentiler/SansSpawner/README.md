@@ -62,9 +62,11 @@ Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (top
 **Güvenlik:** aynı blok için bellek içi kilit; onay anında blok, tür ve mesafe yeniden denetlenir
 (iki oyuncu aynı anda onaylarsa ikincisi "Spawner artık yerinde değil" alır); Vault çekimi
 `transactionSuccess()` vermezse spawner verilmez; menü yalnızca bir kez onaylanabilir.
-Onay anında teklif yeniden hesaplanır: menüde gösterilenden pahalıysa ya da şans düşmüşse
-(reload, rütbe değişikliği, çift tık modunda kazma değiştirme) hiçbir şey çekilmez ve oyuncu
-"Bedel ya da şans değişti" uyarısı alır; ucuzlamışsa yeni bedel uygulanır.
+Eklenti onay anında teklifi yeniden hesaplar. Bedel artmışsa ya da şans düşmüşse ödeme almaz
+ve oyuncuya "Bedel ya da şans değişti" uyarısını gösterir. Bedel düşmüşse yeni bedeli uygular.
+Başarısızlık ihtimali varsa ve ayarlar yenilendiğinde dinlenme süresi uzamışsa veya spawner
+artık dinlenmek yerine parçalanacaksa oyuncudan ödeme almadan yeniden onay ister.
+Bu kontrol hem menüde hem de çift tıkla onayda geçerlidir.
 Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazılır:
 
 ```

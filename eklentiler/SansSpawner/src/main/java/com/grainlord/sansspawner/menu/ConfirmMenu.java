@@ -74,9 +74,9 @@ public final class ConfirmMenu implements InventoryHolder {
         Economy eco = plugin.service().economy();
         double balance = eco == null ? 0 : eco.getBalance(p);
         boolean affordable = q.bypass() || q.cost() <= 0 || balance + 1e-9 >= q.cost();
-        boolean destroy = s.failMode == FailMode.DESTROY;
+        boolean destroy = q.failMode() == FailMode.DESTROY;
         TagResolver r = plugin.service().resolvers(p, q,
-                Placeholder.unparsed("time", Format.duration(s.cooldownSeconds)),
+                Placeholder.unparsed("time", Format.duration(q.cooldownSeconds())),
                 Placeholder.unparsed("missing", Format.money(Math.max(0, q.cost() - balance), s)),
                 Placeholder.unparsed("after", Format.money(Math.max(0, balance - q.cost()), s)),
                 Placeholder.unparsed("lose", Format.percent(100.0 - q.chance())));
