@@ -20,7 +20,15 @@ derlendi. Sürüm numarası değişmedi. Önceki paketten ayırt etmek için SHA
 Paper 26.2-129 üzerinde WorldGuard 7.0.19 ve ExcellentEnchants 5.4.3 birlikte açıkken
 güncelleme (21/21), eski türleri taşıma (14/14), bölge koruması (11/11) ve dolu envanter
 ile yeniden başlatma (16/16) kontrolleri geçti. Vault 1.7.3, EssentialsX 2.22.0 ile çalıştı.
-EssentialsX bu Paper sürümü için destek uyarısı verdi.
+EssentialsX 2.22.0 bu Paper sürümü için destek uyarısı verdi.
+
+[EssentialsX 2.22.1](https://github.com/EssentialsX/Essentials/releases/tag/2.22.1)
+ile aynı Paper sürümünde destek uyarısı kalktı. WorldGuard ve ExcellentEnchants birlikte
+etkinken Vault hata senaryoları (30/30) ve dolu envanter ile yeniden başlatma
+kontrolleri (16/16) geçti. Şans Spawner JAR’ı değişmedi.
+
+Vault testinde bot artık kazmanın envantere gelmesini ve onay kartının yüklenmesini
+bekliyor. Bot, geciken kazmayı envantere gelmeden kuşanmaya çalışmıyor.
 
 ### Duyurular ve BossBar
 - Neden duyuru görünmüyordu: OP oyuncular varsayılan olarak `sansspawner.bypass` yetkisine sahip.

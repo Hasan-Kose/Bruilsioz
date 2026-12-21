@@ -7,10 +7,22 @@ const CONFIRM = 31;
 const records = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
 const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
 
+// Komutun sunucuda tamamlanmasıyla botun güncellemeyi alması aynı anda olmayabilir.
+async function waitFor(read, error) {
+  const deadline = Date.now() + 15000;
+  let value;
+  while (!(value = read())) {
+    if (Date.now() >= deadline) throw new Error(error);
+    await H.sleep(100);
+  }
+  return value;
+}
+
 async function join(name) {
   const bot = await H.joinBot(name);
   H.cmd(`minecraft:tp ${name} 0.5 -60 0.5 0 0`);
-  await H.sleep(1000);
+  await waitFor(() => bot.entity.position.distanceTo(new H.Vec3(0.5, -60, 0.5)) < 1,
+    'Bot test alanına ışınlanamadı');
   return bot;
 }
 
@@ -21,17 +33,18 @@ async function balance(bot) {
 }
 
 async function open(bot) {
+  await waitFor(() => bot.blockAt(pos)?.name === 'spawner', 'Spawner bota ulaşmadı');
   bot.setControlState('sneak', true);
-  await H.sleep(300);
-  const win = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Onay menüsü açılmadı')), 3000);
-    bot.once('windowOpen', w => { clearTimeout(timer); resolve(w); });
-  });
-  await bot.lookAt(pos.offset(0.5, 0.5, 0.5), true);
-  await bot.activateBlock(bot.blockAt(pos));
-  const w = await win;
-  bot.setControlState('sneak', false);
-  if (w.inventoryStart !== 45 || !w.slots[CONFIRM]) throw new Error('Beklenmeyen menü');
+  try {
+    await H.sleep(300);
+    await bot.lookAt(pos.offset(0.5, 0.5, 0.5), true);
+    await bot.activateBlock(bot.blockAt(pos));
+    const w = await waitFor(() => bot.currentWindow, 'Onay menüsü açılmadı');
+    if (w.inventoryStart !== 45) throw new Error('Beklenmeyen menü');
+    await waitFor(() => bot.currentWindow === w && w.slots[CONFIRM], 'Onay kartı yüklenmedi');
+  } finally {
+    bot.setControlState('sneak', false);
+  }
 }
 
 async function spawn() {
@@ -52,6 +65,7 @@ async function confirm(bot, fault) {
   mode(fault);
   try {
     await bot.clickWindow(CONFIRM, 0, 0);
+    await waitFor(() => !bot.currentWindow && bot.chatLog.length > start, 'Onay yanıtı gelmedi');
     await H.sleep(850);
     return bot.chatLog.slice(start).join(' ');
   } finally {
@@ -68,8 +82,9 @@ async function confirm(bot, fault) {
   const ali = await join('Ali');
   H.cmd('deop Ali'); H.cmd('gamemode survival Ali'); H.cmd('eco set Ali 100000');
   H.cmd('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={"excellentenchants:silk_spawner":1,"minecraft:silk_touch":1,"minecraft:efficiency":4}]');
-  await H.sleep(900);
-  await ali.equip(ali.inventory.items().find(i => i.name === 'diamond_pickaxe'), 'hand');
+  const toolItem = await waitFor(() => ali.inventory.items().find(i => i.name === 'diamond_pickaxe'),
+    'Test kazması 15 saniye içinde envantere gelmedi');
+  await ali.equip(toolItem, 'hand');
   const tool = await H.cmdWait('data get entity Ali SelectedItem', /following entity data/);
   H.check('Üç büyü birlikte', tool && ['silk_spawner', 'silk_touch', 'efficiency'].every(k => tool.includes(k)));
   await spawn();
