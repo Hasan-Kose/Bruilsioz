@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 
 /**
  * logs/spawner-transactions.log — her deneme bir satır.
@@ -20,6 +21,7 @@ import java.util.logging.Logger;
 public final class AuditLog {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
     private final Path file;
     private final Logger logger;
@@ -35,7 +37,9 @@ public final class AuditLog {
     }
 
     public void write(String line) {
-        String stamped = LocalDateTime.now().format(TIME) + " | " + line + System.lineSeparator();
+        // Vault hata metni birden fazla satır içerse de her deneme tek kayıt olmalı.
+        String stamped = LocalDateTime.now().format(TIME) + " | "
+                + LINE_BREAK.matcher(line).replaceAll(" ") + System.lineSeparator();
         writer.execute(() -> {
             try {
                 Files.createDirectories(file.getParent());
