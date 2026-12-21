@@ -35,7 +35,13 @@ public final class MenuListener implements Listener {
             if (!menu.markUsed()) {
                 return;
             }
+            // Pencere kapanırken onClose da kaydı sileceğinden önce geçerliliği denetle.
+            boolean valid = plugin.service().releaseMenu(p.getUniqueId(), menu);
             p.closeInventory();
+            if (!valid) {
+                plugin.messages().send(p, "gone");
+                return;
+            }
             plugin.service().execute(p, menu.key(), menu.quote());
         } else if (slot == ConfirmMenu.SLOT_CANCEL) {
             menu.markUsed();
@@ -55,6 +61,7 @@ public final class MenuListener implements Listener {
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
         if (e.getInventory().getHolder(false) instanceof ConfirmMenu menu) {
+            plugin.service().releaseMenu(e.getPlayer().getUniqueId(), menu);
             menu.stopAnimation();
         }
     }

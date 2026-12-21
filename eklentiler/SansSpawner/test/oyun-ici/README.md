@@ -39,6 +39,13 @@ ikinci tık tek ödeme başlatmalıdır. Son olarak farklı konumlardaki teklifl
 birbirinden bağımsız kaldığı denetlenir. Betik yalnızca onay modunu ve süresini
 geçici olarak değiştirir, test sonunda yapılandırmayı geri yükler.
 
+`node menu-replace.js` temiz, yalnızca 127.0.0.1 üzerinden erişilen bir Paper
+sunucusunda varsayılan menü ayarlarıyla çalışır. İki bot aynı spawner için menü
+açar. İlk işlem bloğu kaldırınca aynı konuma aynı türde yeni bir spawner konur.
+Diğer botun eski menüsü ücret almadan reddedilmeli, yeni menü ve farklı konumdaki
+menü çalışmalıdır. Son olarak bir botun bakiyesi yetersiz kaldığında diğer botun
+açık menüsünden işlem yapılabildiği doğrulanır. Fiyat ve şans değiştirilmez.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

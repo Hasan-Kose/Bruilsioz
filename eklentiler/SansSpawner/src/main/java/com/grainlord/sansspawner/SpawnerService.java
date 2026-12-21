@@ -53,6 +53,9 @@ public final class SpawnerService {
     /** CLICK_TWICE modunda bekleyen onaylar. */
     private final Map<UUID, Pending> pending = new HashMap<>();
 
+    /** Yalnızca açık ve henüz geçersiz kılınmamış menüler. */
+    private final Map<UUID, ConfirmMenu> activeMenus = new HashMap<>();
+
     private record Pending(BlockKey key, long expiresAt, Quote shown) {
     }
 
@@ -277,7 +280,17 @@ public final class SpawnerService {
         }
     }
 
+    public void registerMenu(UUID player, ConfirmMenu menu) {
+        activeMenus.put(player, menu);
+    }
+
+    /** Geçerli menüyü yalnızca bir kez teslim alır. Eski pencere yeni menüyü silemez. */
+    public boolean releaseMenu(UUID player, ConfirmMenu menu) {
+        return activeMenus.remove(player, menu);
+    }
+
     public void forget(UUID player) {
+        activeMenus.remove(player);
         pending.remove(player);
         lastHint.remove(player);
     }
@@ -336,6 +349,7 @@ public final class SpawnerService {
                 block.setType(Material.AIR);
                 // Aynı konuma yeni bir spawner gelirse eski teklifler ödeme başlatmasın.
                 pending.values().removeIf(offer -> offer.key().equals(key));
+                activeMenus.values().removeIf(menu -> menu.key().equals(key));
             }
 
             if (win) {

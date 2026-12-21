@@ -118,7 +118,10 @@ public final class ConfirmMenu implements InventoryHolder {
                 affordable ? "menu.confirm" : "menu.confirm-locked", r));
         inv.setItem(SLOT_CANCEL, item(Material.BARRIER, false, m, "menu.cancel", r));
 
-        p.openInventory(inv);
+        if (p.openInventory(inv) == null || p.getOpenInventory().getTopInventory().getHolder(false) != menu) {
+            return;
+        }
+        plugin.service().registerMenu(p.getUniqueId(), menu);
 
         // Şans göstergesi: kazanma payı kadar yeşil, kalanı kırmızı; soldan sağa dolar.
         int green = (int) Math.round(q.chance() / 100.0 * METER_SIZE);

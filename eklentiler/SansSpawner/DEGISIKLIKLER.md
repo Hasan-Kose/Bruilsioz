@@ -16,8 +16,15 @@ geldiğinde ilk tıklamada ücret alınabiliyordu. Şans Spawner artık başarı
 `FAIL_DESTROY` sonucunda kaldırdığı bloğun bekleyen çift tık tekliflerini siler.
 Başka konumlardaki teklifler geçerliliğini korur.
 
+### Açık menüden onay · 22 Aralık 2026
+
+Şans Spawner bir işlem sonunda bloğu kaldırdığında artık aynı konum için açık
+kalan menülerden ödeme alınmaz. Aynı yere aynı türde yeni bir spawner konursa
+oyuncu yeni bir menü açmalıdır. Farklı konumlardaki menüler geçerli kalır.
+Yetersiz bakiye nedeniyle işlem reddedilirse diğer oyuncunun onayı iptal edilmez.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`f9bbc4ac214980386761e715e1b42cedf3fee8d5abda29bc1179644b77be73ad`.
+`4d698a67cf639492c0236196e7642ef15f2293b4c46061c6a47ef527ddf3966a`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
