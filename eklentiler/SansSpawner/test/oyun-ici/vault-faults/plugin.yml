@@ -1,0 +1,5 @@
+name: VaultFaults
+main: lab.VaultFaults
+version: 1.0.0
+api-version: '26.1'
+depend: [Vault, Essentials]

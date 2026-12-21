@@ -1,0 +1,130 @@
+const fs = require('fs');
+const path = require('path');
+const H = require('./harness');
+const pos = new H.Vec3(0, -60, 2);
+const audit = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
+const CONFIRM = 31;
+const records = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
+
+async function join(name) {
+  const bot = await H.joinBot(name);
+  H.cmd(`minecraft:tp ${name} 0.5 -60 0.5 0 0`);
+  await H.sleep(1000);
+  return bot;
+}
+
+async function balance(bot) {
+  const line = await H.cmdWait('balance ' + bot.username, /\$[\d,.]+/);
+  if (!line) throw new Error('Bakiye okunamadı');
+  return Number(line.match(/\$([\d,.]+)/)[1].replace(/,/g, ''));
+}
+
+async function open(bot) {
+  bot.setControlState('sneak', true);
+  await H.sleep(300);
+  const win = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Onay menüsü açılmadı')), 3000);
+    bot.once('windowOpen', w => { clearTimeout(timer); resolve(w); });
+  });
+  await bot.lookAt(pos.offset(0.5, 0.5, 0.5), true);
+  await bot.activateBlock(bot.blockAt(pos));
+  const w = await win;
+  bot.setControlState('sneak', false);
+  if (w.inventoryStart !== 45 || !w.slots[CONFIRM]) throw new Error('Beklenmeyen menü');
+}
+
+async function spawn() {
+  H.cmd('setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
+  await H.sleep(500);
+}
+
+const mode = m => fs.writeFileSync(path.join(process.env.SRV, 'vault-mode.txt'), m);
+const calls = m => H.lines.filter(line => line.endsWith('withdraw invoked ' + m)).length;
+
+async function papi(key) {
+  const line = await H.cmdWait('papi parse Ali %sansspawner_' + key + '%', /INFO\]: [\d.]+$/);
+  return line && line.split('INFO]: ').pop();
+}
+
+async function confirm(bot, fault) {
+  const start = bot.chatLog.length;
+  mode(fault);
+  try {
+    await bot.clickWindow(CONFIRM, 0, 0);
+    await H.sleep(850);
+    return bot.chatLog.slice(start).join(' ');
+  } finally {
+    mode('');
+  }
+}
+
+(async () => {
+  if (records().length) throw new Error('Boş test sunucusu gerekli');
+  process.env.JAVA_TOOL_OPTIONS = (process.env.JAVA_TOOL_OPTIONS || '') + ' -Dsansspawner.vaultTest=true';
+  mode('');
+  await H.startServer();
+  if (!H.lines.some(l => l.includes('Test provider active: true'))) throw new Error('VaultFaults etkin değil');
+  const ali = await join('Ali');
+  H.cmd('deop Ali'); H.cmd('gamemode survival Ali'); H.cmd('eco set Ali 100000');
+  H.cmd('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={"excellentenchants:silk_spawner":1,"minecraft:silk_touch":1,"minecraft:efficiency":4}]');
+  await H.sleep(900);
+  await ali.equip(ali.inventory.items().find(i => i.name === 'diamond_pickaxe'), 'hand');
+  const tool = await H.cmdWait('data get entity Ali SelectedItem', /following entity data/);
+  H.check('Üç büyü birlikte', tool && ['silk_spawner', 'silk_touch', 'efficiency'].every(k => tool.includes(k)));
+  await spawn();
+  await open(ali);
+  const lore = ali.currentWindow.slots.slice(0, 45).filter(Boolean).flatMap(i => i.customLore || []).map(H.text).join(' ');
+  H.check('Tek İpeksi Dokunuş bonusu', lore.includes('Bu denemede kazanma payı %75.'));
+  await H.cmdWait('lp user Ali permission set sansspawner.use false', /Set sansspawner.use/);
+  await H.sleep(700);
+  H.check('Menüde yetki kalkınca onay reddedildi', /yetkiniz yok/.test(await confirm(ali, '')));
+  H.check('Yetki kaybında işlem yok', await balance(ali) === 100000 && !records().length && ali.blockAt(pos).name === 'spawner');
+  await H.cmdWait('lp user Ali permission set sansspawner.use true', /Set sansspawner.use/);
+  await H.sleep(800);
+
+  mode('read');
+  const from = ali.chatLog.length;
+  try { await open(ali); } catch (e) { if (e.message !== 'Onay menüsü açılmadı') throw e; }
+  H.check('Bakiye okunamayınca uyarı', !ali.currentWindow && /Bakiye okunamadı/.test(ali.chatLog.slice(from).join(' ')));
+  if (ali.currentWindow) ali.closeWindow(ali.currentWindow);
+  mode('');
+  for (const fault of ['has', 'throw', 'null']) {
+    await open(ali);
+    const start = records().length;
+    const msg = await confirm(ali, fault);
+    const warning = fault === 'has' ? /Bakiye okunamadı/ : /Ödeme sonucu doğrulanamadı/;
+    H.check(fault + ' hata bildirimi', warning.test(msg), msg);
+    H.check(fault + ' işlem günlüğü', records().length === start + 1 && records()[start].includes('roll=- | ECONOMY_ERROR('));
+    H.check(fault + ' blok, bakiye ve eşya korundu', await balance(ali) === 100000 && ali.blockAt(pos).name === 'spawner' && items(ali) === 0);
+    H.check(fault + ' çekim çağrısı sayısı', calls(fault) === (fault === 'has' ? 0 : 1));
+  }
+  H.check('Reddedilen işlemler sayaçlara girmedi', await papi('attempts') === '0');
+
+  // Gerçek çekim başarılı, yalnızca sonuç mesajının bakiye sorgusu başarısız.
+  const start = records().length;
+  await open(ali);
+  const msg = await confirm(ali, 'post');
+  H.check('Ödeme sonrası mesaj', /Şans yaver gitti|Şans gülmedi/.test(msg), msg);
+  H.check('Tek çekim', await balance(ali) === 95000 && calls('post') === 1);
+  H.check('Tek kayıt', records().length === start + 1 && /\| (SUCCESS|FAIL_DESTROY)$/.test(records()[start]));
+  H.check('Sonuçla tutarlı teslim', ali.blockAt(pos).name === 'air' && items(ali) === (msg.includes('yaver gitti') ? 1 : 0));
+  H.check('PAPI oyuncu ve sunucu sayacı', await papi('attempts') === '1' && await papi('server_attempts') === '1');
+  H.check('PAPI harcama', await papi('spent_raw') === '5000.00');
+
+  // Sağlayıcı parayı çekti, ancak çağırana yanıt veremedi.
+  await spawn();
+  const count = items(ali);
+  await open(ali);
+  H.check('Kayıp yanıt bildirildi', /Ödeme sonucu doğrulanamadı/.test(await confirm(ali, 'lost')));
+  H.check('Kayıp yanıtta ikinci çekim yok', calls('lost') === 1 && await balance(ali) === 90000);
+  H.check('Kayıp yanıtta blok ve eşya korundu', ali.blockAt(pos).name === 'spawner' && items(ali) === count);
+  H.check('Kayıp yanıt inceleme için kaydedildi', records().length === start + 2 &&
+    records().at(-1).includes('roll=- | ECONOMY_ERROR(withdraw_unconfirmed:'));
+  H.check('Doğrulanmayan çekimde zar atılmadı', await papi('attempts') === '1' && await papi('spent_raw') === '5000.00');
+  H.check('İşlenmemiş olay hatası yok', !H.lines.some(l => l.includes('Could not pass event') && l.includes('SansSpawner')));
+  ali.quit();
+  await H.sleep(500);
+  await H.stopServer();
+  process.exit(H.summary() ? 1 : 0);
+})().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });

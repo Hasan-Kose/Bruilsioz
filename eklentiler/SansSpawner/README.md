@@ -75,6 +75,12 @@ Her deneme `plugins/SansSpawner/logs/spawner-transactions.log` dosyasına yazıl
 
 Sonuç değerleri: `SUCCESS`, `SUCCESS_BYPASS`, `FAIL_DESTROY`, `FAIL_COOLDOWN`, `NO_MONEY`, `ECONOMY_ERROR(...)`.
 
+**Vault yanıtı kaybolursa** eklenti ikinci kez ücret çekmez, otomatik iade yapmaz ve zar atmaz.
+Blok yerinde kalır. `ECONOMY_ERROR(withdraw_unconfirmed: ...)` kaydındaki tutar talep edilen
+bedeldir. Paranın çekilip çekilmediğini oyuncu kimliği ve işlem saatiyle ekonomi sağlayıcısının
+kayıtlarından doğrulayın. Şans Spawner sayaçları yalnızca zar atılan işlemleri içerir.
+Başarıyla tamamlanan bir ödeme sonrasında bakiye okunamazsa sonuç ve sayaçlar yine kaydedilir.
+
 ## Denge notu (değer değiştirilmedi)
 
 Başarılı bir spawner'ın **ortalama** maliyeti `bedel ÷ şans`tır. `DESTROY` modunda her

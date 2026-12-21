@@ -11,7 +11,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
-import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -71,11 +70,15 @@ public final class ConfirmMenu implements InventoryHolder {
     public static void open(SansSpawnerPlugin plugin, Player p, BlockKey key, Quote q) {
         Messages m = plugin.messages();
         Settings s = plugin.settings();
-        Economy eco = plugin.service().economy();
-        double balance = eco == null ? 0 : eco.getBalance(p);
+        var current = plugin.service().displayBalance(p);
+        if (current.isEmpty()) {
+            m.send(p, "balance-unavailable");
+            return;
+        }
+        double balance = current.getAsDouble();
         boolean affordable = q.bypass() || q.cost() <= 0 || balance + 1e-9 >= q.cost();
         boolean destroy = q.failMode() == FailMode.DESTROY;
-        TagResolver r = plugin.service().resolvers(p, q,
+        TagResolver r = plugin.service().resolvers(q, current,
                 Placeholder.unparsed("time", Format.duration(q.cooldownSeconds())),
                 Placeholder.unparsed("missing", Format.money(Math.max(0, q.cost() - balance), s)),
                 Placeholder.unparsed("after", Format.money(Math.max(0, balance - q.cost()), s)),

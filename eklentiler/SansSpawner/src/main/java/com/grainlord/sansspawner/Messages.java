@@ -29,6 +29,7 @@ public final class Messages {
             java.util.Map.entry("no-permission", "deny"), java.util.Map.entry("creative-denied", "deny"),
             java.util.Map.entry("unsupported-type", "deny"), java.util.Map.entry("gone", "deny"),
             java.util.Map.entry("too-far", "deny"), java.util.Map.entry("economy-missing", "deny"),
+            java.util.Map.entry("balance-unavailable", "deny"), java.util.Map.entry("payment-unconfirmed", "warning"),
             java.util.Map.entry("economy-error", "deny"), java.util.Map.entry("no-money", "no-money"),
             java.util.Map.entry("egg-blocked", "deny"), java.util.Map.entry("not-owner", "deny"),
             java.util.Map.entry("cooldown", "cooldown"), java.util.Map.entry("confirm-expired", "cooldown"),

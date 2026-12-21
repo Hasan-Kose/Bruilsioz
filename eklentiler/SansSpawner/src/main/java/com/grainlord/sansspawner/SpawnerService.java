@@ -32,6 +32,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -314,27 +315,8 @@ public final class SpawnerService {
         }
         try {
             // 1) Ödeme — başarısızsa çık, spawner'a dokunma
-            if (!q.bypass() && q.cost() > 0) {
-                Economy eco = economy();
-                if (eco == null) {
-                    m().send(p, "economy-missing");
-                    return;
-                }
-                if (!eco.has(p, q.cost())) {
-                    double missing = q.cost() - eco.getBalance(p);
-                    m().send(p, "no-money",
-                            Placeholder.unparsed("cost", Format.money(q.cost(), s())),
-                            Placeholder.unparsed("missing", Format.money(Math.max(missing, 0), s())));
-                    log(p, key, q, -1, "NO_MONEY");
-                    return;
-                }
-                EconomyResponse r = eco.withdrawPlayer(p, q.cost());
-                if (r == null || !r.transactionSuccess()) {
-                    String err = r == null || r.errorMessage == null ? "bilinmeyen hata" : r.errorMessage;
-                    m().send(p, "economy-error", Placeholder.unparsed("error", err));
-                    log(p, key, q, -1, "ECONOMY_ERROR(" + err + ")");
-                    return;
-                }
+            if (!q.bypass() && q.cost() > 0 && !charge(p, key, q)) {
+                return;
             }
 
             // 2) Zar
@@ -376,6 +358,57 @@ public final class SpawnerService {
         } finally {
             locks.remove(key);
         }
+    }
+
+    private boolean charge(Player p, BlockKey key, Quote q) {
+        Economy eco = economy();
+        if (eco == null) {
+            m().send(p, "economy-missing");
+            return false;
+        }
+        boolean enough;
+        double missing;
+        try {
+            enough = eco.has(p, q.cost());
+            missing = enough ? 0 : q.cost() - eco.getBalance(p);
+        } catch (RuntimeException ex) {
+            log(p, key, q, -1, "ECONOMY_ERROR(balance: " + ex.getClass().getSimpleName() + ")");
+            m().send(p, "balance-unavailable");
+            return false;
+        }
+        if (!enough) {
+            m().send(p, "no-money",
+                    Placeholder.unparsed("cost", Format.money(q.cost(), s())),
+                    Placeholder.unparsed("missing", Format.money(Math.max(missing, 0), s())));
+            log(p, key, q, -1, "NO_MONEY");
+            return false;
+        }
+
+        // Sağlayıcı parayı çektikten sonra da hata verebilir. İkinci çekim veya iade yapma.
+        EconomyResponse response;
+        try {
+            response = eco.withdrawPlayer(p, q.cost());
+        } catch (RuntimeException ex) {
+            return unconfirmed(p, key, q, ex.getClass().getSimpleName());
+        }
+        if (response == null) {
+            return unconfirmed(p, key, q, "null");
+        }
+        if (!response.transactionSuccess()) {
+            String error = response.errorMessage == null ? "bilinmeyen hata" : response.errorMessage;
+            m().send(p, "economy-error", Placeholder.unparsed("error", error));
+            log(p, key, q, -1, "ECONOMY_ERROR(" + error + ")");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean unconfirmed(Player p, BlockKey key, Quote q, String reason) {
+        log(p, key, q, -1, "ECONOMY_ERROR(withdraw_unconfirmed: " + reason + ")");
+        plugin.getLogger().warning("Ödeme sonucu doğrulanamadı. Oyuncu " + p.getUniqueId()
+                + ", blok " + key + ", bedel " + q.cost() + " (" + reason + ")");
+        m().send(p, "payment-unconfirmed");
+        return false;
     }
 
     // ───────────────────────────── Eşya ─────────────────────────────
@@ -464,9 +497,22 @@ public final class SpawnerService {
 
     // ───────────────────────────── Yardımcılar ─────────────────────────────
 
-    public TagResolver resolvers(Player p, Quote q, TagResolver... extra) {
+    /** Görüntüleme amaçlı sorgunun hatası, tamamlanmış bir işlemin kaydını kesmemeli. */
+    public OptionalDouble displayBalance(Player p) {
         Economy eco = economy();
-        double balance = eco == null ? 0 : eco.getBalance(p);
+        try {
+            return OptionalDouble.of(eco == null ? 0 : eco.getBalance(p));
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("Bakiye okunamadı (" + ex.getClass().getSimpleName() + ")");
+            return OptionalDouble.empty();
+        }
+    }
+
+    public TagResolver resolvers(Player p, Quote q, TagResolver... extra) {
+        return resolvers(q, displayBalance(p), extra);
+    }
+
+    public TagResolver resolvers(Quote q, OptionalDouble balance, TagResolver... extra) {
         List<TagResolver> list = new ArrayList<>(List.of(
                 Placeholder.parsed("mob", q.entry().displayName()),
                 Placeholder.unparsed("type", q.entry().type().name()),
@@ -476,7 +522,7 @@ public final class SpawnerService {
                 Placeholder.unparsed("rank", Format.percent(q.rank())),
                 Placeholder.unparsed("chance", Format.percent(q.chance())),
                 Placeholder.unparsed("cap", Format.percent(s().maxTotalChance)),
-                Placeholder.unparsed("balance", Format.money(balance, s()))));
+                Placeholder.unparsed("balance", balance.isPresent() ? Format.money(balance.getAsDouble(), s()) : "—")));
         TagResolver numbers = TagResolver.resolver(list);
         String silkKey = !s().silkBonusEnabled || q.entry().silkBonus() <= 0 ? "menu.silk-disabled"
                 : q.silk() > 0 ? "menu.silk-active" : "menu.silk-hint";

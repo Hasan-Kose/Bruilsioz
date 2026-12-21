@@ -58,3 +58,28 @@ SRV=/yol/test-sunucu JAVA=/yol/jdk-25/bin/java node suite.js
 
 Çıktı her kontrol için `PASS | ...` ya da `FAIL | ...` ve sonda `=== N/M geçti ===` verir.
 `VERBOSE=1` sunucu konsolunu ve bot sohbetini de yazdırır.
+
+
+## Vault kesintileri ve birlikte çalışma
+
+`vault.js` yerel bir test sunucusunda Ali botuna özel Vault hataları üretir.
+Boş ve geçici bir Paper dünyası kullanın. Test sağlayıcısını canlı sunucuya kurmayın.
+Yukarıdaki eklentilere ek olarak LuckPerms, PlaceholderAPI, WorldGuard, FAWE,
+ExcellentEnchants, nightcore ve packetevents kurulu olmalı. İlk Paper kurulumunu
+tamamlayıp sunucuyu kapatın. `server.properties` içinde `server-ip=127.0.0.1` ayarlayın.
+
+JDK 25 araçları PATH üzerinde olacak şekilde Linux ortamında `test/oyun-ici` dizininden çalıştırın.
+
+```bash
+export SRV=/yol/bos-test-sunucusu
+export JAVA=/yol/jdk-25/bin/java
+bash vault-faults/build.sh
+node vault.js
+```
+
+`VaultFaults` yalnızca yerel adrese bağlı sunucuda ve betiğin etkinleştirdiği
+`sansspawner.vaultTest` özelliğiyle çalışır. Test, üç büyülü kazmayı ve açık menüde
+yetki kaybını denetler. Ardından bakiye okuma hatasını, boş çekim yanıtını,
+çekimden önce ve sonra oluşan hataları ve PlaceholderAPI sayaçlarını kontrol eder.
+Son senaryoda test sağlayıcısı ücret çekildikten sonra yanıtı keser. Botun bakiyesi
+bu nedenle deneme sayacındaki harcamadan bir deneme bedeli daha azdır.
