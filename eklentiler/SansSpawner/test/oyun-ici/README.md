@@ -7,6 +7,14 @@ desteklenmeyen tür, çift tık onayı, uzaklaşma, iki oyuncunun aynı anda ona
 envanter dolu ve OP bypass. Şans config'te %100 / %0 yapılarak sonuç kesinleştirilir;
 test bitince config eski hâline döner.
 
+`reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
+Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
+ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,
+envanter ve blok birbiriyle tutarlı olmalıdır. Betik fiyatı ve şansı değiştirmez.
+Normal çıkış için `node reconnect.js`, bağlantıyı aniden kesmek için
+`ABRUPT=1 node reconnect.js` kullanın. Her iki çalıştırmada da aşağıdaki `SRV`
+ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın.
+
 Diğer betikler: `wg.js` (WorldGuard + FAWE gerekir; `plugins/WorldGuard/worlds/world/regions.yml`
 içinde `koruma` adlı 20,-64,20 – 30,0,30 bölgesi; `PREP="bash wg-hazirlik.sh"` ile kurulur), `ee.js` (ExcellentEnchants + nightcore;
 test ilk açılışta `silk_spawner.yml` içindeki `Trigger_Chance.Base` değerini 100 yapıp sunucuyu yeniden başlatır), `rank.js` (LuckPerms), `stats.js` (PlaceholderAPI),
