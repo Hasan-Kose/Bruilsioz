@@ -68,6 +68,40 @@ async function confirm(bot, at, label) {
     /\| (SUCCESS|FAIL_DESTROY)$/.test(log[0]) && items(bot) === count + Number(log[0].endsWith(' | SUCCESS')));
 }
 
+// EXPIRY_TEST=1 node pair-confirm.js — varsayılan beş saniyelik onay süresi.
+async function checkExpiry(bots, original) {
+  const [ali, veli] = bots;
+  const before = rows().length;
+  fs.writeFileSync(config, original.replace('confirm-mode: "GUI"', 'confirm-mode: "CLICK_TWICE"'));
+  if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Ayarlar yüklenmedi');
+  await spawn(bots, pos);
+  const from = ali.chatLog.length;
+  await offer(ali, pos, 'Ali süre başlangıcı');
+  H.check('Teklif süresi beş saniye', ali.chatLog.slice(from).some(s => /\b5 sn içinde yine Shift/.test(s)));
+
+  // İlk teklif görüldükten sonra saymaya başla. Veli daha geç tıklasın.
+  const first = performance.now();
+  await H.sleep(3500);
+  const second = performance.now();
+  await offer(veli, pos, 'Veli geç başlayan teklif');
+  await H.sleep(Math.max(0, first + 5100 - performance.now()));
+  await offer(ali, pos, 'Ali süre dolunca');
+  await confirm(veli, pos, 'Veli geçerli teklifini onayladı');
+  H.check('Veli kendi süresi içinde onayladı', performance.now() - second < 5000);
+  H.check('Yalnız Veli ödedi', rows().length === before + 1 &&
+    await balance(ali) === 90000 && await balance(veli) === 85000);
+
+  await spawn(bots, pos);
+  await offer(ali, pos, 'Ali yeni blok');
+  for (let i = 1; i <= 2; i++) {
+    await H.sleep(5100);
+    await offer(ali, pos, 'Ali süre yenileme ' + i);
+  }
+  await confirm(ali, pos, 'Ali son teklifi onayladı');
+  H.check('İki onay için iki işlem', rows().length === before + 2 &&
+    await balance(ali) === 85000 && await balance(veli) === 85000);
+}
+
 // SESSION_TEST=1 node pair-confirm.js — iki bekleyen teklif varken normal
 // yeniden başlatma, ardından yalnızca Ali'nin bağlantısının aniden kesilmesi.
 async function rejoin(name, uuid) {
@@ -159,6 +193,7 @@ async function checkSessions(ali, veli) {
     await confirm(veli, other, 'Veli farklı konumda bekleyen onay');
     H.check('Dört blok için dört işlem', rows().length === 4 && await balance(ali) === 90000 &&
       await balance(veli) === 90000);
+    if (process.env.EXPIRY_TEST === '1') await checkExpiry(bots, original);
     for (const bot of bots) bot.quit();
   } finally {
     fs.writeFileSync(config, original);
