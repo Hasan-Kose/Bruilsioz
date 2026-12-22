@@ -59,6 +59,17 @@ Varsayılan çalıştırma menüyü ve normal kazmayı sınar. `TWICE=1` çift t
 Betik sonunda Şans Spawner ayarları geri yüklenir. Fiyatlar, spawner şansları ve
 büyülerin tetiklenme oranları değişmez.
 
+`node explosion-confirm.js` temiz, yerel Paper sunucusunda iki botla çalışır.
+İlk bot teklif aldıktan sonra TNT patlar. `ANCHOR=1` ile ikinci bot bunun yerine
+dolu bir yeniden doğma çapası kullanır. `TWICE=1` menü yerine varsayılan beş
+saniyelik çift tık onayını sınar. Dört kombinasyonu ayrı dünyalarda çalıştırın.
+
+Patlamanın gerçekleştiğini doğrulamak için komşu camın kırılması beklenir.
+Doğal spawner korunursa teklif bir kez kullanılabilmelidir. Koruma kapalıyken
+patlayan bloğun yerine aynı türden yeni bir spawner konur. Eski tekliften
+ücret alınmamalı, yeni onay tek işlem başlatmalıdır. Betik test bitince
+yapılandırmayı geri yükler. Şansı ve fiyatı değiştirmez.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

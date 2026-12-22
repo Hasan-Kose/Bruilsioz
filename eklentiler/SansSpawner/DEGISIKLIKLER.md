@@ -30,8 +30,15 @@ onayları geçersiz olur. Böylece `NO_DROP` modunda kırılan spawner'ın yerin
 aynı türden bir yenisi konduğunda eski tekliften ücret alınmaz. WorldGuard
 kırmayı engellerse diğer oyuncunun geçerli teklifi korunur.
 
+### Patlama sırasında bekleyen onaylar · 22 Aralık 2026
+
+TNT veya yeniden doğma çapası bir spawner'ı yok ettiğinde o konumdaki eski
+menü ve çift tık teklifleri geçersiz olur. Aynı yere yeni bir spawner konursa
+oyuncu yeniden onay verir. Patlama koruması sayesinde yerinde kalan blokların
+teklifleri korunur.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`cc3dac29cafa14a53941ceb24d8b02795956a7b138db474dd23137110a8b71d5`.
+`fd9118bcfe3037104539b5f93445211580464c238d5066f77810802fb07af871`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

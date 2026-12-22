@@ -6,6 +6,7 @@ import com.grainlord.sansspawner.SansSpawnerPlugin;
 import com.grainlord.sansspawner.Settings;
 import com.grainlord.sansspawner.SpawnerService;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -153,6 +154,28 @@ public final class SpawnerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent e) {
         shieldNatural(e.blockList());
+    }
+
+    // Koruma eklentileri blok listesini daralttıktan sonra kalan spawner'ları işle.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void afterEntityExplode(EntityExplodeEvent e) {
+        invalidateExplodedSpawners(e.getExplosionResult(), e.blockList());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void afterBlockExplode(BlockExplodeEvent e) {
+        invalidateExplodedSpawners(e.getExplosionResult(), e.blockList());
+    }
+
+    private void invalidateExplodedSpawners(ExplosionResult result, List<Block> blocks) {
+        if (result != ExplosionResult.DESTROY && result != ExplosionResult.DESTROY_WITH_DECAY) {
+            return;
+        }
+        for (Block block : blocks) {
+            if (block.getType() == Material.SPAWNER) {
+                service().invalidateConfirmations(BlockKey.of(block));
+            }
+        }
     }
 
     private void shieldNatural(List<Block> blocks) {
