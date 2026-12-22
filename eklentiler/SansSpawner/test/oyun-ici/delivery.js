@@ -2,6 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
+// INVENTORY_CHANGE=fill veya free ile son yuvayı menü açıkken değiştir.
+const change = process.env.INVENTORY_CHANGE || 'none';
+if (!['none', 'fill', 'free'].includes(change)) throw new Error('Geçersiz INVENTORY_CHANGE');
 const pos = new H.Vec3(0, -60, 2);
 const audit = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
 const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').trim().split(/\r?\n/).filter(Boolean) : [];
@@ -22,7 +25,22 @@ async function join(name, x) {
   return bot;
 }
 
+async function setLastSlot(bot, view, full) {
+  const slot = view.hotbarStart + 8;
+  const item = full ? 'minecraft:stone 64' : 'minecraft:air';
+  H.cmd('minecraft:item replace entity ' + bot.username + ' hotbar.8 with ' + item);
+  const end = Date.now() + 5000;
+  while (Date.now() < end) {
+    const stack = view.slots[slot];
+    if (view.emptySlotCount() === (full ? 0 : 1) &&
+        (full ? stack?.name === 'stone' && stack.count === 64 : !stack)) return;
+    await H.sleep(50);
+  }
+  throw new Error('Son envanter yuvası güncellenmedi');
+}
+
 async function attempt(bot) {
+  if (change !== 'none') await setLastSlot(bot, bot.inventory, change === 'free');
   H.cmd('setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
   await H.sleep(500);
   bot.setControlState('sneak', true);
@@ -36,6 +54,15 @@ async function attempt(bot) {
   const w = await menu;
   bot.setControlState('sneak', false);
   if (!w || w.inventoryStart !== 45) throw new Error('Onay menüsü açılmadı');
+  if (change !== 'none') {
+    const fill = change === 'fill';
+    H.check('Menü açılışında boş yuva sayısı', w.emptySlotCount() === (fill ? 1 : 0), w.emptySlotCount());
+    const n = rows().length;
+    await setLastSlot(bot, w, fill);
+    H.check('Aynı menüde boş yuva sayısı değişti', bot.currentWindow === w &&
+      w.emptySlotCount() === (fill ? 0 : 1), w.emptySlotCount());
+    H.check('Onay öncesi işlem ve ücret yok', rows().length === n && await balance() === 100000 - 5000 * n);
+  }
   const from = bot.chatLog.length;
   await bot.clickWindow(31, 0, 0);
   await H.sleep(900);
@@ -43,6 +70,10 @@ async function attempt(bot) {
 }
 
 (async () => {
+  const srv = process.env.SRV;
+  const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+      fs.existsSync(path.join(srv, 'world')) || fs.existsSync(audit)) throw new Error('Temiz yerel sunucu gerekli');
   await H.startServer();
   let ali = await join('Ali', 0.5);
   const veli = await join('Veli', 5.5);
@@ -66,18 +97,37 @@ async function attempt(bot) {
     if (line.endsWith(' | SUCCESS')) break;
     if (n === 16) throw new Error('Başarı gözlenemedi, teslim testi sonuçsuz');
   } while (true);
-  H.check('Dolu envanter uyarısı verildi', /Envanteriniz dolu/.test(chat));
+  H.check('Dolu envanter uyarısı teslim şekliyle uyumlu', /Envanteriniz dolu/.test(chat) === (change !== 'free'));
   H.check('Her denemede tek ücret alındı', await balance() === 100000 - 5000 * n);
   H.check('Başarıdan sonra doğal blok kaldırıldı', ali.blockAt(pos).name === 'air');
-  H.check('Tek eşya yerde, envanterde kopya yok', drops(ali).length === 1 && count(ali) === 0);
-  H.cmd('minecraft:tp Ali 4.5 -60 0.5');
-  H.cmd('minecraft:tp Veli 0.5 -60 0.5');
-  await H.sleep(1800);
-  H.check('Diğer oyuncu yerdeki eşyayı alamadı', count(veli) === 0 && drops(veli).length === 1);
-  H.cmd('minecraft:clear Ali minecraft:stone');
-  H.cmd('minecraft:tp Ali 0.5 -60 0.5');
-  await H.sleep(1400);
-  H.check('Sahibi tek spawner aldı', count(ali) === 1 && count(veli) === 0 && drops(ali).length === 0);
+  if (change === 'free') {
+    H.check('Açılan yuvaya tek spawner yerleşti', ali.inventory.slots[ali.inventory.hotbarStart + 8]?.name === 'spawner' &&
+      count(ali) === 1 && count(veli) === 0 && drops(ali).length === 0);
+    H.cmd('minecraft:clear Ali minecraft:stone');
+    await H.sleep(500);
+  } else {
+    // Eşya rastgele bir yöne düşebilir. İki bot da aynı eşyanın yanına gitmeli.
+    const ground = drops(ali);
+    const drop = ground[0];
+    const stack = drop?.getDroppedItem();
+    if (ground.length !== 1 || !drop.uuid || stack?.name !== 'spawner' || stack.count !== 1) {
+      throw new Error('Yerde tek bir spawner bekleniyordu');
+    }
+    H.check('Tek eşya yerde, envanterde kopya yok', count(ali) === 0);
+    H.cmd('minecraft:tp Ali 5.5 -60 0.5');
+    H.cmd('minecraft:tp Veli ' + drop.uuid);
+    await H.sleep(1800);
+    const nearby = drops(veli).find(e => e.uuid === drop.uuid);
+    H.check('Diğer oyuncu eşyanın üstünde dururken alamadı', count(veli) === 0 &&
+      nearby && nearby.position.distanceTo(veli.entity.position) < 0.8);
+    H.cmd('minecraft:tp Veli 5.5 -60 0.5');
+    H.cmd('minecraft:clear Ali minecraft:stone');
+    H.cmd('minecraft:tp Ali ' + drop.uuid);
+    const end = Date.now() + 5000;
+    while (Date.now() < end && (!count(ali) || drops(ali).length)) await H.sleep(100);
+    H.check('Sahibi tek spawner aldı', count(ali) === 1 && count(veli) === 0 && drops(ali).length === 0);
+    H.cmd('minecraft:tp Ali 0.5 -60 0.5');
+  }
   H.cmd('setblock 3 -61 0 minecraft:stone');
   await H.sleep(300);
   await ali.equip(ali.inventory.items().find(i => i.name === 'spawner'), 'hand');

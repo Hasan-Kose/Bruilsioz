@@ -94,6 +94,15 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+Her çalıştırma için ayrı, boş bir yerel sunucu kullanın. İki ek senaryo,
+menü açıldıktan sonra ve onay verilmeden önce son yuvayı değiştirir.
+
+- `INVENTORY_CHANGE=fill node delivery.js` son boş yuvayı doldurur. Botlar
+  yere düşen spawner'ın kimliğiyle aynı eşyanın yanına gider. Yalnızca
+  sahibi alabilmelidir.
+- `INVENTORY_CHANGE=free node delivery.js` dolu envanterde bir yuva boşaltır.
+  Kazanılan spawner doğrudan bu yuvaya gelmeli, yere eşya düşmemelidir.
+
 `node world-bars.js` için LuckPerms yüklü, Nether açık, yalnızca 127.0.0.1
 üzerinden erişilen ve dünyaları henüz oluşturulmamış bir Paper sunucusu kullanın.
 Betik üç botla normal dünya ve Nether arasında geçişi, yeniden girişi,
