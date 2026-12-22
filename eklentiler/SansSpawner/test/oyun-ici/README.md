@@ -103,6 +103,12 @@ menü açıldıktan sonra ve onay verilmeden önce son yuvayı değiştirir.
 - `INVENTORY_CHANGE=free node delivery.js` dolu envanterde bir yuva boşaltır.
   Kazanılan spawner doğrudan bu yuvaya gelmeli, yere eşya düşmemelidir.
 
+`HOPPER_TEST=1 node delivery.js` aynı ödülü önce huninin, ardından hunili
+vagonun üzerine taşır. İkisi de kontrol taşını toplamalı, spawner yerde
+kalmalıdır. Sonra Veli ve Ali aynı eşyayı almayı dener. Bu testi
+`INVENTORY_CHANGE=fill` ile de çalıştırabilirsiniz. `free` seçeneğinde
+ödül yere düşmediği için huni testi yapılamaz.
+
 `node world-bars.js` için LuckPerms yüklü, Nether açık, yalnızca 127.0.0.1
 üzerinden erişilen ve dünyaları henüz oluşturulmamış bir Paper sunucusu kullanın.
 Betik üç botla normal dünya ve Nether arasında geçişi, yeniden girişi,

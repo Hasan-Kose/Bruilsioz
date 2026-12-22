@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Dolu envanterde ödül koruması · 22 Aralık 2026
+
+Envanter doluyken yere bırakılan spawner'ı sahibi almadan huni toplayabiliyordu.
+Artık huniler ve hunili vagonlar sahibi olan Şans Spawner ödüllerini alamaz.
+Sahipsiz eşyalar ve eklentinin tür işaretini taşımayan spawner'lar bu
+korumadan etkilenmez.
+
 ### Yeniden doğduktan sonra onay · 22 Aralık 2026
 
 Oyuncu aynı dünyada yeniden doğup teklif süresi dolmadan spawner'a
@@ -112,7 +119,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`1cc648e8d0140c4ca0ff7d8695054b914539f2ca0b9a6a7d6979968d274c537a`.
+`94334fd8738bf1c4707ed4c52638aa9acfb56b09d5302acaf14d279e5fb39dea`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

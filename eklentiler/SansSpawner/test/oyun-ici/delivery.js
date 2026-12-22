@@ -5,6 +5,8 @@ const H = require('./harness');
 // INVENTORY_CHANGE=fill veya free ile son yuvayı menü açıkken değiştir.
 const change = process.env.INVENTORY_CHANGE || 'none';
 if (!['none', 'fill', 'free'].includes(change)) throw new Error('Geçersiz INVENTORY_CHANGE');
+const testHoppers = process.env.HOPPER_TEST === '1';
+if (testHoppers && change === 'free') throw new Error('Huni testi için envanter dolu olmalı');
 const pos = new H.Vec3(0, -60, 2);
 const audit = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
 const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').trim().split(/\r?\n/).filter(Boolean) : [];
@@ -37,6 +39,29 @@ async function setLastSlot(bot, view, full) {
     await H.sleep(50);
   }
   throw new Error('Son envanter yuvası güncellenmedi');
+}
+
+// Taşı da aynı noktaya bırak. Taş alınmadıysa toplama işlemini sınamış olmayız.
+async function checkHoppers(ali, drop) {
+  for (const cart of [false, true]) {
+    const label = cart ? 'Hunili vagon' : 'Huni';
+    const point = cart ? new H.Vec3(-1.5, -59.5, 3.5) : new H.Vec3(2.5, -60, 3.5);
+    const coords = point.toArray().join(' ');
+    if (cart) H.cmd('minecraft:summon minecraft:hopper_minecart -1.5 -60 3.5');
+    else H.cmd('minecraft:setblock 2 -61 3 minecraft:hopper');
+    H.cmd('minecraft:tp ' + drop.uuid + ' ' + coords);
+    H.cmd('minecraft:summon minecraft:item ' + coords + ' {Item:{id:"minecraft:stone",count:1}}');
+    await H.sleep(1800);
+    const target = cart ? 'entity @e[type=minecraft:hopper_minecart,limit=1]' : 'block 2 -61 3';
+    const contents = await H.cmdWait('minecraft:data get ' + target + ' Items', /has the following (block|entity) data/);
+    if (!contents?.includes('minecraft:stone')) throw new Error(label + ' kontrol taşını almadı');
+    const reward = drops(ali).find(e => e.uuid === drop.uuid);
+    const stack = reward?.getDroppedItem();
+    const protectedDrop = !contents.includes('minecraft:spawner') && reward &&
+      reward.position.distanceTo(point) < 1 && stack?.name === 'spawner' && stack.count === 1;
+    H.check(label + ' taşı aldı, sahipli spawner yerde kaldı', protectedDrop);
+    if (!protectedDrop) throw new Error(label + ' üzerinde tek ödül bekleniyordu');
+  }
 }
 
 async function attempt(bot) {
@@ -114,6 +139,7 @@ async function attempt(bot) {
       throw new Error('Yerde tek bir spawner bekleniyordu');
     }
     H.check('Tek eşya yerde, envanterde kopya yok', count(ali) === 0);
+    if (testHoppers) await checkHoppers(ali, drop);
     H.cmd('minecraft:tp Ali 5.5 -60 0.5');
     H.cmd('minecraft:tp Veli ' + drop.uuid);
     await H.sleep(1800);

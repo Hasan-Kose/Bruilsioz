@@ -12,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -24,6 +25,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -272,6 +274,20 @@ public final class SpawnerListener implements Listener {
         Block block = e.getBlock();
         block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), service().createItem(type, 1));
         plugin.messages().send(p, "silk-pickup", Placeholder.parsed("mob", service().displayName(type)));
+    }
+
+    /** Dolu envanterden düşen ödülü sahibi almadan huniye aktarma. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onInventoryPickup(InventoryPickupItemEvent e) {
+        Item item = e.getItem();
+        if (item.getOwner() == null) {
+            return;
+        }
+        ItemStack stack = item.getItemStack();
+        if (stack.getType() == Material.SPAWNER
+                && stack.getPersistentDataContainer().has(Keys.ITEM_MOB, PersistentDataType.STRING)) {
+            e.setCancelled(true);
+        }
     }
 
     /** Oyuncunun koyduğu her spawner player_placed = true ve owner = UUID alır. */
