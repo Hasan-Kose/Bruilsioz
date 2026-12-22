@@ -54,15 +54,13 @@ public final class WinAnnouncer implements Listener {
         final Settings.BossBarScope scope;
         // Dünya nesnesini açık tutmadan duyurunun kaynağını sakla.
         final UUID worldId;
-        final boolean preview;
         BukkitTask task;
 
-        ActiveBar(BossBar bar, List<Player> viewers, Settings.BossBarScope scope, UUID worldId, boolean preview) {
+        ActiveBar(BossBar bar, List<Player> viewers, Settings.BossBarScope scope, UUID worldId) {
             this.bar = bar;
             this.viewers = viewers;
             this.scope = scope;
             this.worldId = worldId;
-            this.preview = preview;
         }
 
         void dispose() {
@@ -160,7 +158,7 @@ public final class WinAnnouncer implements Listener {
                 case FAIL -> s.failColor;
             };
             showBar(subject, m().get(key + "bossbar", r), color, kind == Kind.RARE && s.rarePulse,
-                    preview ? Settings.BossBarScope.PLAYER : s.bossBarScope, preview);
+                    preview ? Settings.BossBarScope.PLAYER : s.bossBarScope);
         }
         title(subject, kind, q, destroyed);
     }
@@ -205,7 +203,7 @@ public final class WinAnnouncer implements Listener {
     }
 
     private void showBar(Player subject, Component title, BossBar.Color color, boolean pulse,
-                         Settings.BossBarScope scope, boolean preview) {
+                         Settings.BossBarScope scope) {
         Settings s = s();
         List<Player> viewers = new ArrayList<>(switch (scope) {
             case GLOBAL -> Bukkit.getOnlinePlayers();
@@ -217,7 +215,7 @@ public final class WinAnnouncer implements Listener {
         }
         BossBar bar = BossBar.bossBar(title, 1.0f, color, s.bossBarOverlay);
         UUID worldId = scope == Settings.BossBarScope.WORLD ? subject.getWorld().getUID() : null;
-        ActiveBar ab = new ActiveBar(bar, viewers, scope, worldId, preview);
+        ActiveBar ab = new ActiveBar(bar, viewers, scope, worldId);
         active.addLast(ab);
         trimBars(s.bossBarMaxConcurrent);
         for (Audience a : viewers) {
@@ -256,16 +254,17 @@ public final class WinAnnouncer implements Listener {
         if (active.size() <= limit) {
             return;
         }
-        if (active.stream().noneMatch(ab -> ab.preview || ab.worldId != null)) {
+        if (active.stream().allMatch(ab -> ab.scope == Settings.BossBarScope.GLOBAL)) {
             active.removeFirst().dispose();
             return;
         }
         var visible = new HashMap<Player, Integer>();
-        // Her dünya kendi sınırını kullanır. Diğer kapsamlar eski ortak sırayı korur.
+        // GLOBAL ve WORLD çubukları yeni izleyiciler için saklanır. PLAYER sınırı yalnızca ekrana aittir.
         var announcements = new HashMap<UUID, Integer>();
         for (var it = active.descendingIterator(); it.hasNext();) {
             ActiveBar ab = it.next();
-            if (!ab.preview && announcements.merge(ab.worldId, 1, Integer::sum) > limit) {
+            if (ab.scope != Settings.BossBarScope.PLAYER
+                    && announcements.merge(ab.worldId, 1, Integer::sum) > limit) {
                 it.remove();
                 ab.dispose();
                 continue;
@@ -335,7 +334,7 @@ public final class WinAnnouncer implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         for (var it = active.iterator(); it.hasNext();) {
             ActiveBar ab = it.next();
-            if (ab.viewers.remove(e.getPlayer()) && ab.preview) {
+            if (ab.viewers.remove(e.getPlayer()) && ab.scope == Settings.BossBarScope.PLAYER) {
                 it.remove();
                 ab.dispose();
             }

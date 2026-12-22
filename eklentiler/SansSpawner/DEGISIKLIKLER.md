@@ -89,8 +89,16 @@ yeniden bağlanan oyuncu o dünyanın süresi dolmamış çubuklarını görür.
 başka bir dünyanın çubuğunu kapatmaz. Özel önizlemeler oyuncuya ait kalır.
 Sohbet, ses ve başlık ayarları değişmedi.
 
+### Oyuncuya özel duyuru çubukları · 22 Aralık 2026
+
+`PLAYER` modunda bir oyuncunun denemesi başka bir oyuncunun duyurusunu
+süresi dolmadan kapatabiliyordu. Artık `max-concurrent` her oyuncunun
+kendi ekranına uygulanır. Oyuncu dünya değiştirdiğinde kişisel çubuğu
+görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
+görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`69f741137fdce96b503707535b87ea0c0284ea1ce710003391b4e6da76a95dce`.
+`f568e859a8ff411539e1d813b2781e49371b84e4cf34dc9baae7b73f280b23bb`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

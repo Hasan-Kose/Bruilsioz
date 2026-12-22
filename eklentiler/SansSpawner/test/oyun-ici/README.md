@@ -89,9 +89,12 @@ deneme sayısı ve işlem kayıtlarını karşılaştırır.
 `node world-bars.js` için LuckPerms yüklü, Nether açık, yalnızca 127.0.0.1
 üzerinden erişilen ve dünyaları henüz oluşturulmamış bir Paper sunucusu kullanın.
 Betik üç botla normal dünya ve Nether arasında geçişi, yeniden girişi,
-dünya başına çubuk sınırını ve yönetici önizlemesini sınar. `GLOBAL` ve
-`PLAYER` görünürlüğünü, yeniden yüklemeyi ve beş Blaze işleminin bakiyelerini
-de kontrol eder. Test sırasında çubuk sınırı 1, süre 20 saniyedir. Test sonunda
+dünya başına çubuk sınırını, yönetici önizlemesini, `GLOBAL` görünürlüğünü ve
+yeniden yüklemeyi sınar. `PLAYER` modunda Ali ve Veli ayrı dünyalardayken
+birbirlerinin çubuğunu kapatmamalıdır. Aynı dünyaya döndüklerinde Ali'nin
+yeni denemesi yalnızca kendi çubuğunu değiştirmelidir. Veli yeniden girince
+eski kişisel çubuğunu görmemelidir. Betik beşinci ve yedinci Blaze işleminden
+sonra iki bakiyeyi de kontrol eder. Çubuk sınırı 1, süre 20 saniyedir. Test sonunda
 `config.yml` geri yüklenir. Varsayılan şans ve bedeller korunur. Geçici dünyaları
 ve bot verilerini sonraki testlerde kullanmayın.
 

@@ -104,8 +104,11 @@ async function attempt(bot) {
     // Nether tavanındaki geçici platform.
     H.cmd('minecraft:execute in minecraft:the_nether run minecraft:tp Veli 0.5 130 0.5');
     await waitFor(() => veli.game.dimension === nether, 'Nether yüklenemedi');
-    H.cmd('minecraft:execute in minecraft:the_nether run minecraft:fill -2 129 -2 4 129 4 minecraft:stone');
-    await H.sleep(500);
+    // Boyut paketi, platformun bulunduğu chunk yüklenmeden gelebilir.
+    const floor = new H.Vec3(0, 129, 0);
+    await waitFor(() => veli.blockAt(floor), 'Nether zemini yüklenemedi');
+    H.cmd('minecraft:execute in minecraft:the_nether run minecraft:fill 0 129 0 4 129 4 minecraft:stone');
+    await waitFor(() => veli.blockAt(floor)?.name === 'stone', 'Nether platformu kurulamadı');
     await move(veli, nether);
     const can = await H.joinBot('Can');
     await move(can, main);
@@ -164,7 +167,29 @@ async function attempt(bot) {
     expectBars('PLAYER geçiş', again);
     H.check('Beş işlem ve doğru bakiyeler', rows().length === 5 &&
       await balance(ali) === 25000 && await balance(veli) === 50000);
-    for (const bot of [ali, veli, again]) bot.quit();
+    const ownerBar = ali.bossBars[0]?.entityUUID;
+    await attempt(veli);
+    expectBars('PLAYER ikinci oyuncu', veli, 'Veli');
+    expectBars('PLAYER bağımsız sınır', ali, 'Ali');
+    expectBars('PLAYER diğer dünyadaki izleyici', again);
+    const otherBar = veli.bossBars[0]?.entityUUID;
+    await move(veli, main);
+    expectBars('PLAYER sahibi dünya değiştirince', veli, 'Veli');
+    await attempt(ali);
+    expectBars('PLAYER yalnızca kendi çubuğunu yeniler', ali, 'Ali');
+    H.check('PLAYER önceki çubuk değişti', !!ownerBar && ali.bossBars.length === 1 &&
+      ali.bossBars[0].entityUUID !== ownerBar);
+    H.check('PLAYER diğer oyuncunun çubuğu aynı kaldı',
+      !!otherBar && veli.bossBars.length === 1 && veli.bossBars[0].entityUUID === otherBar);
+    H.check('Yedi işlem ve doğru bakiyeler', rows().length === 7 &&
+      await balance(ali) === 0 && await balance(veli) === 25000);
+    veli.quit();
+    await H.sleep(900);
+    const returned = await H.joinBot('Veli');
+    await H.sleep(450);
+    expectBars('PLAYER yeniden girişte eski çubuk yok', returned);
+    expectBars('PLAYER diğer oyuncu ayrıldığında', ali, 'Ali');
+    for (const bot of [ali, returned, again]) bot.quit();
   } finally {
     fs.writeFileSync(cfg, base);
   }
