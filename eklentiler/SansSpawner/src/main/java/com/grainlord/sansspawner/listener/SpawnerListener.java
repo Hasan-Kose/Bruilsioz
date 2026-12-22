@@ -1,5 +1,6 @@
 package com.grainlord.sansspawner.listener;
 
+import com.grainlord.sansspawner.BlockKey;
 import com.grainlord.sansspawner.Keys;
 import com.grainlord.sansspawner.SansSpawnerPlugin;
 import com.grainlord.sansspawner.Settings;
@@ -130,6 +131,15 @@ public final class SpawnerListener implements Listener {
             // Kırma, CLICK_TWICE için ne ilk tık ne de ödeme onayıdır.
             service().cancelPending(p, block);
             plugin.messages().send(p, "break-blocked");
+        }
+    }
+
+    /** WorldGuard veya başka bir eklenti kırmayı iptal ederse teklifler geçerli kalır. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpawnerBroken(BlockBreakEvent e) {
+        Block block = e.getBlock();
+        if (block.getType() == Material.SPAWNER) {
+            service().invalidateConfirmations(BlockKey.of(block));
         }
     }
 

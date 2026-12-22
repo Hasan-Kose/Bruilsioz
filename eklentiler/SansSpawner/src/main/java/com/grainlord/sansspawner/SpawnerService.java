@@ -280,6 +280,12 @@ public final class SpawnerService {
         }
     }
 
+    /** Aynı konuma yeni bir spawner gelirse eski teklifler ödeme başlatmasın. */
+    public void invalidateConfirmations(BlockKey key) {
+        pending.values().removeIf(offer -> offer.key().equals(key));
+        activeMenus.values().removeIf(menu -> menu.key().equals(key));
+    }
+
     public void registerMenu(UUID player, ConfirmMenu menu) {
         activeMenus.put(player, menu);
     }
@@ -347,9 +353,7 @@ public final class SpawnerService {
 
             if (win || q.failMode() == FailMode.DESTROY) {
                 block.setType(Material.AIR);
-                // Aynı konuma yeni bir spawner gelirse eski teklifler ödeme başlatmasın.
-                pending.values().removeIf(offer -> offer.key().equals(key));
-                activeMenus.values().removeIf(menu -> menu.key().equals(key));
+                invalidateConfirmations(key);
             }
 
             if (win) {

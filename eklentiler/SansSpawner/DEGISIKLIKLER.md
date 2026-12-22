@@ -23,8 +23,15 @@ kalan menülerden ödeme alınmaz. Aynı yere aynı türde yeni bir spawner konu
 oyuncu yeni bir menü açmalıdır. Farklı konumlardaki menüler geçerli kalır.
 Yetersiz bakiye nedeniyle işlem reddedilirse diğer oyuncunun onayı iptal edilmez.
 
+### Eşyasız kırma ve bekleyen onaylar · 22 Aralık 2026
+
+Bir oyuncu spawner'ı kırdığında o konum için bekleyen menü ve çift tık
+onayları geçersiz olur. Böylece `NO_DROP` modunda kırılan spawner'ın yerine
+aynı türden bir yenisi konduğunda eski tekliften ücret alınmaz. WorldGuard
+kırmayı engellerse diğer oyuncunun geçerli teklifi korunur.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`4d698a67cf639492c0236196e7642ef15f2293b4c46061c6a47ef527ddf3966a`.
+`cc3dac29cafa14a53941ceb24d8b02795956a7b138db474dd23137110a8b71d5`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

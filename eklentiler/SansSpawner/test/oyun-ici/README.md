@@ -46,6 +46,19 @@ Diğer botun eski menüsü ücret almadan reddedilmeli, yeni menü ve farklı ko
 menü çalışmalıdır. Son olarak bir botun bakiyesi yetersiz kaldığında diğer botun
 açık menüsünden işlem yapılabildiği doğrulanır. Fiyat ve şans değiştirilmez.
 
+`node no-drop-confirm.js` için her seferinde temiz bir yerel Paper sunucusu
+kullanın. WorldGuard, FAWE ve ExcellentEnchants kurulu olmalı. Önce sunucu
+dizininde `wg-hazirlik.sh` ile `koruma` bölgesini oluşturun. Veli, Ali'nin teklif
+aldığı spawner'ı `NO_DROP` modunda kırar. Aynı yere aynı türde yeni bir spawner
+konduğunda eski teklif ücret alınmadan reddedilmelidir. Ardından WorldGuard
+Veli'nin kırma girişimini engeller. Ali'nin geçerli teklifi tek ödeme almalıdır.
+
+Varsayılan çalıştırma menüyü ve normal kazmayı sınar. `TWICE=1` çift tıklamayı,
+`EE_TOOL=1` Silk Spawner, İpeksi Dokunuş ve Verimlilik büyülerini etkinleştirir.
+İki seçenek birlikte kullanılabilir. Çift tık testinde süre 30 saniyeye çıkarılır.
+Betik sonunda Şans Spawner ayarları geri yüklenir. Fiyatlar, spawner şansları ve
+büyülerin tetiklenme oranları değişmez.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere
