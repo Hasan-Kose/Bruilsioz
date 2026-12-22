@@ -37,8 +37,15 @@ menü ve çift tık teklifleri geçersiz olur. Aynı yere yeni bir spawner konur
 oyuncu yeniden onay verir. Patlama koruması sayesinde yerinde kalan blokların
 teklifleri korunur.
 
+### Onay ayarlarını yeniden yükleme · 22 Aralık 2026
+
+Onay modu değiştiğinde eklenti açık onay menülerini kapatır ve bekleyen çift
+tık tekliflerini siler. Böylece menüde vazgeçen oyuncu çift tık moduna dönünce
+ilk tıklamada ücret ödemez. Süre veya Shift şartı değişirse çift tık için yeni
+teklif gerekir. Aynı ayarları yeniden yüklemek geçerli teklifi iptal etmez.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`fd9118bcfe3037104539b5f93445211580464c238d5066f77810802fb07af871`.
+`689c770a9aa50ee8018930124302cd7413d2af372b1d907547e98fd74dd92218`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

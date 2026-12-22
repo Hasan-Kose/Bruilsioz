@@ -70,6 +70,15 @@ patlayan bloğun yerine aynı türden yeni bir spawner konur. Eski tekliften
 ücret alınmamalı, yeni onay tek işlem başlatmalıdır. Betik test bitince
 yapılandırmayı geri yükler. Şansı ve fiyatı değiştirmez.
 
+`node reload-confirm.js` temiz, yalnızca 127.0.0.1 üzerinden erişilen bir Paper
+sunucusunda iki botla çalışır. Menü ile çift tık arasında geçişi, menüde vazgeçmeyi,
+onay süresinin kısaltılmasını, Shift şartının kaldırılmasını ve aynı ayarların
+yeniden yüklenmesini sınar. Eski teklifler yeni tıklama koşullarıyla ödeme
+başlatmamalıdır. İki oyuncunun açık menüleri ve bekleyen teklifleri de denetlenir.
+
+Betik başarısızlık sonucunu beklemeden blok kaybına çevirerek risk uyarısını
+kontrol eder. Şans ve fiyat değişmez. Test bitince yapılandırma geri yüklenir.
+
 `delivery.js` boş bir test dünyasında varsayılan ayarlarla çalışır. Ali'nin envanterini
 doldurur ve ilk başarıya kadar doğal zombi spawner'larıyla en fazla 16 deneme yapar.
 Şansı ve bedeli değiştirmez. Başarı gözlenmezse test sonuçsuz kalır. Veli'nin yere

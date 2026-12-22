@@ -74,9 +74,13 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         if (spawners.getKeys(false).isEmpty() && getConfig().isConfigurationSection("spawners")) {
             spawners = getConfig().getConfigurationSection("spawners");
         }
+        Settings previous = settings;
         settings = new Settings(getConfig(), spawners, getLogger());
         updater.update("messages.yml");
         messages = new Messages(this, settings);
+        if (service != null) {
+            service.onSettingsReloaded(previous);
+        }
         if (bossBars != null) {
             bossBars.clearAll();
         }

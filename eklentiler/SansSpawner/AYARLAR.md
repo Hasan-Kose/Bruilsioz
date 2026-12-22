@@ -175,6 +175,12 @@ başarı oranını ve eriyen akçeyi gösterir.
 | `max-distance` | `6.0` | Onay anında oyuncu spawner'dan en fazla kaç blok uzakta olabilir. Uzaklaşan oyuncunun denemesi reddedilir. |
 | `block-spawn-egg-change` | `true` | Spawn yumurtasıyla spawner türünü değiştirmeyi engeller (`sansspawner.admin` hariç). Ucuz spawner alıp Blaze'e çevirmeyi önler. |
 
+`/sansspawner reload` ile `confirm-mode` değişirse açık Şans Spawner onay
+menüleri kapanır ve bekleyen çift tık teklifleri iptal edilir. `confirm-seconds`
+veya `require-shift-right-click` değişirse çift tık için yeniden teklif alınır.
+Bu iki ayar açık menüleri kapatmaz. Aynı ayarları yeniden yüklemek bekleyen
+teklifin süresini uzatmaz.
+
 ## 3. Dünyalar (`worlds`)
 
 ```yaml

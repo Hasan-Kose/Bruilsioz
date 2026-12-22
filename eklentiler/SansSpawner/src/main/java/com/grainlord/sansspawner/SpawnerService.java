@@ -286,6 +286,24 @@ public final class SpawnerService {
         activeMenus.values().removeIf(menu -> menu.key().equals(key));
     }
 
+    /** Yalnızca onay yöntemi değişen teklifleri iptal et. */
+    void onSettingsReloaded(Settings previous) {
+        Settings current = s();
+        boolean modeChanged = previous.confirmMode != current.confirmMode;
+        if (modeChanged || previous.confirmSeconds != current.confirmSeconds
+                || previous.requireShift != current.requireShift) {
+            pending.clear();
+        }
+        if (modeChanged) {
+            // Pencere kapanınca MenuListener aynı haritadan kayıt siler.
+            List<ConfirmMenu> menus = List.copyOf(activeMenus.values());
+            activeMenus.clear();
+            for (ConfirmMenu menu : menus) {
+                menu.getInventory().close();
+            }
+        }
+    }
+
     public void registerMenu(UUID player, ConfirmMenu menu) {
         activeMenus.put(player, menu);
     }
