@@ -315,9 +315,13 @@ public final class SpawnerService {
         return activeMenus.remove(player, menu);
     }
 
-    public void forget(UUID player) {
+    public void clearConfirmations(UUID player) {
         activeMenus.remove(player);
         pending.remove(player);
+    }
+
+    public void forget(UUID player) {
+        clearConfirmations(player);
         lastHint.remove(player);
     }
 

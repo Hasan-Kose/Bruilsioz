@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Dünya değişiminde onay · 22 Aralık 2026
+
+Oyuncu teklif süresi içinde başka bir dünyaya gidip geri döndüğünde ilk
+Shift + sağ tıklamada ücret alınabiliyordu. Dünya değişimi artık yalnızca
+o oyuncunun bekleyen teklifini ve açık menü onayını geçersiz kılar.
+Geri döndüğünde ilk tıklama yeni teklif gösterir.
+
 ### Çift tıkla onay · 22 Aralık 2026
 
 `CLICK_TWICE` modunda bir kırma girişimi, bekleyen teklifi onaylayıp ücret
@@ -98,7 +105,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`f568e859a8ff411539e1d813b2781e49371b84e4cf34dc9baae7b73f280b23bb`.
+`9403719ab03e2c7ffcbc1140115547d4e2b154453b076193a8f0b05494fe4e71`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

@@ -23,6 +23,7 @@ import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -286,6 +287,12 @@ public final class SpawnerListener implements Listener {
         // Vanilla, OP olmayan oyunculara eşyadaki blok verisini uygulamaz; türü kendimiz yazıyoruz.
         EntityType type = SpawnerService.itemType(e.getItemInHand());
         SpawnerService.markPlayerPlaced(cs, e.getPlayer().getUniqueId(), type);
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent e) {
+        // Oyuncu geri döndüğünde ilk tıklama eski tekliften ücret almamalı.
+        service().clearConfirmations(e.getPlayer().getUniqueId());
     }
 
     @EventHandler

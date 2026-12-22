@@ -181,6 +181,9 @@ veya `require-shift-right-click` değişirse çift tık için yeniden teklif al�
 Bu iki ayar açık menüleri kapatmaz. Aynı ayarları yeniden yüklemek bekleyen
 teklifin süresini uzatmaz.
 
+Dünya değiştiren oyuncunun bekleyen onayı geçersiz olur. Oyuncu aynı
+spawner'a döndüğünde yeniden teklif alır. Diğer oyuncuların onayları korunur.
+
 ## 3. Dünyalar (`worlds`)
 
 ```yaml

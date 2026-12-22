@@ -103,7 +103,7 @@ async function checkExpiry(bots, original) {
 }
 
 // SESSION_TEST=1 node pair-confirm.js — iki bekleyen teklif varken normal
-// yeniden başlatma, ardından yalnızca Ali'nin bağlantısının aniden kesilmesi.
+// yeniden başlatma, Ali'nin bağlantısının kesilmesi ve dünya değiştirmesi.
 async function rejoin(name, uuid) {
   const bot = await H.joinBot(name);
   if (!uuid || bot.player.uuid !== uuid) throw new Error(name + ' aynı kimlikle dönmedi');
@@ -131,6 +131,15 @@ async function checkSessions(ali, veli) {
   ali = await rejoin('Ali', aliId);
   await offer(ali, pos, 'Bağlantısı kesilip dönen Ali');
   H.check('Yeniden giriş eski tekliflerin süresi içinde sınandı', Date.now() - start < 120000);
+  // Ali Nether'da hiçbir bloğa tıklamadan geri döner. Veli aynı blokta bekler.
+  H.cmd('minecraft:execute in minecraft:the_nether run minecraft:tp Ali 0.5 130 0.5');
+  await waitFor(() => ali.game.dimension === 'the_nether' && ali.blockAt(new H.Vec3(0, 127, 0)),
+    'Ali Nether dünyasına ulaşamadı');
+  H.cmd('minecraft:execute in minecraft:overworld run minecraft:tp Ali 0.5 -60 0.5 0 0');
+  await waitFor(() => ali.game.dimension === 'overworld' && ali.blockAt(pos)?.name === 'spawner' &&
+    Math.abs(ali.entity.position.y - pos.y) < 0.2, 'Ali ilk spawner konumuna dönemedi');
+  await offer(ali, pos, 'Dünya değiştirip dönen Ali');
+  H.check('Dünya geçişinde eski teklif süresi dolmadı', Date.now() - start < 120000);
   H.check('Oturum değişimleri ücretsiz ve eşyasız', !rows().length &&
     await balance(ali) === 100000 && await balance(veli) === 100000 && !items(ali) && !items(veli));
   return [ali, veli];

@@ -39,6 +39,13 @@ ikinci tık tek ödeme başlatmalıdır. Son olarak farklı konumlardaki teklifl
 birbirinden bağımsız kaldığı denetlenir. Betik yalnızca onay modunu ve süresini
 geçici olarak değiştirir, test sonunda yapılandırmayı geri yükler.
 
+`SESSION_TEST=1 node pair-confirm.js` için Nether açık olmalıdır. İki oyuncu
+aynı spawner için teklif aldığında sunucu yeniden başlatılır. İkisi de yeni
+teklif aldıktan sonra Ali'nin bağlantısı kesilir. Ali geri girip tekrar teklif
+alır, Nether'a gidip döner. Dönüşte ilk tıklama ücretsiz olmalı, Veli'nin
+bekleyen onayı geçerli kalmalıdır. Betik bu senaryoda geçici onay süresini
+120 saniyeye çıkarır.
+
 `node menu-replace.js` temiz, yalnızca 127.0.0.1 üzerinden erişilen bir Paper
 sunucusunda varsayılan menü ayarlarıyla çalışır. İki bot aynı spawner için menü
 açar. İlk işlem bloğu kaldırınca aynı konuma aynı türde yeni bir spawner konur.
