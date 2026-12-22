@@ -68,6 +68,40 @@ async function confirm(bot, at, label) {
     /\| (SUCCESS|FAIL_DESTROY)$/.test(log[0]) && items(bot) === count + Number(log[0].endsWith(' | SUCCESS')));
 }
 
+// SESSION_TEST=1 node pair-confirm.js — iki bekleyen teklif varken normal
+// yeniden başlatma, ardından yalnızca Ali'nin bağlantısının aniden kesilmesi.
+async function rejoin(name, uuid) {
+  const bot = await H.joinBot(name);
+  if (!uuid || bot.player.uuid !== uuid) throw new Error(name + ' aynı kimlikle dönmedi');
+  await waitFor(() => bot.blockAt(pos)?.name === 'spawner', 'Spawner geri gelmedi');
+  return bot;
+}
+
+async function checkSessions(ali, veli) {
+  const aliId = ali.player.uuid, veliId = veli.player.uuid;
+  const start = Date.now();
+  await offer(ali, pos, 'Kapanış öncesi Ali');
+  await offer(veli, pos, 'Kapanış öncesi Veli');
+  await H.stopServer();
+  await H.startServer();
+  veli = await rejoin('Veli', veliId);
+  ali = await rejoin('Ali', aliId);
+  await offer(veli, pos, 'Açılış sonrası Veli');
+  await offer(ali, pos, 'Açılış sonrası Ali');
+  H.check('Yeniden başlatma eski tekliflerin süresi içinde sınandı', Date.now() - start < 120000);
+
+  // Veli bağlı kalır. Aşağıdaki kırma testinde ilk sağ tıkıyla ödeme yapabilmeli.
+  const from = H.lines.length;
+  ali._client.socket.destroy();
+  if (!await H.waitLine(/Ali left the game/, 10000, from)) throw new Error('Ali çıkmadı');
+  ali = await rejoin('Ali', aliId);
+  await offer(ali, pos, 'Bağlantısı kesilip dönen Ali');
+  H.check('Yeniden giriş eski tekliflerin süresi içinde sınandı', Date.now() - start < 120000);
+  H.check('Oturum değişimleri ücretsiz ve eşyasız', !rows().length &&
+    await balance(ali) === 100000 && await balance(veli) === 100000 && !items(ali) && !items(veli));
+  return [ali, veli];
+}
+
 (async () => {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
@@ -75,24 +109,28 @@ async function confirm(bot, at, label) {
   await H.startServer();
   const original = fs.readFileSync(config, 'utf8');
   try {
+    const sessions = process.env.SESSION_TEST === '1';
     fs.writeFileSync(config, original.replace('confirm-mode: "GUI"', 'confirm-mode: "CLICK_TWICE"')
-      .replace('confirm-seconds: 5', 'confirm-seconds: 60'));
+      .replace('confirm-seconds: 5', sessions ? "confirm-seconds: 120" : "confirm-seconds: 60"));
     if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Ayarlar yüklenmedi');
-    const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
-    const bots = [ali, veli];
+    let bots = [await H.joinBot('Ali'), await H.joinBot('Veli')];
     for (const bot of bots) {
       H.cmd('deop ' + bot.username);
       H.cmd('minecraft:gamemode survival ' + bot.username);
-      H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
+      H.cmd('minecraft:tp ' + bot.username + (bot.username === 'Ali' ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
       H.cmd('eco set ' + bot.username + ' 100000');
     }
+    await spawn(bots, pos);
+    if (sessions) bots = await checkSessions(...bots);
+    const [ali, veli] = bots;
     H.cmd('minecraft:give Ali minecraft:diamond_pickaxe');
     await ali.equip(await waitFor(() => ali.inventory.items().find(i => i.name === 'diamond_pickaxe'),
       'Kazma gelmedi'), 'hand');
-    await spawn(bots, pos);
     const start = Date.now();
-    await offer(ali, pos, 'Ali ilk tık');
-    await offer(veli, pos, 'Veli ilk tık');
+    if (!sessions) {
+      await offer(ali, pos, 'Ali ilk tık');
+      await offer(veli, pos, 'Veli ilk tık');
+    }
     const from = ali.chatLog.length;
     await ali.dig(ali.blockAt(pos));
     H.check('Ali kırma uyarısı aldı', await H.waitChat(ali, blocked, 15000, from));
