@@ -86,6 +86,16 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+`node stats-confirm.js` için LuckPerms ve PlaceholderAPI kurulu, yalnızca
+127.0.0.1 üzerinden erişilen temiz bir Paper sunucusu kullanın. Betik iki botla
+vazgeçmeyi, menü açıkken yetki kaybını, yetersiz bakiyeyi ve diğer botun
+geçersiz kalan onayını sınar. Her adımda oyuncu ve sunucu için deneme sayısını,
+başarı sayısını, başarı oranını, biçimli ve ham harcamayı karşılaştırır.
+Yalnızca ücretli deneme sayılmalıdır. Beklenen başarı sonucu işlem kaydından
+alınır. Betik sunucuyu yeniden başlatıp sayaçları, bakiyeleri ve kayıtları
+tekrar denetler. Varsayılan şans ve bedel korunur. Geçici dünyayı ve bot
+verilerini sonraki testlerde kullanmayın.
+
 `node permission-confirm.js` için LuckPerms kurulu, yalnızca 127.0.0.1 üzerinden
 erişilen, dünyası henüz oluşturulmamış temiz bir Paper sunucusu kullanın.
 İki bot aynı spawner için teklif alır. Betik bir botun `sansspawner.use`
