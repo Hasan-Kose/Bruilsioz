@@ -1,4 +1,4 @@
-// Boş, yerel Paper dünyasında varsayılan Zombi Spawnerı ile iki bot ve gerçek yeniden başlatma.
+// Boş, yerel Paper dünyasında varsayılan Zombi Spawnerı ile botlar ve gerçek yeniden başlatma.
 const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
@@ -6,6 +6,8 @@ const H = require('./harness');
 const change = process.env.INVENTORY_CHANGE || 'none';
 if (!['none', 'fill', 'free'].includes(change)) throw new Error('Geçersiz INVENTORY_CHANGE');
 const testHoppers = process.env.HOPPER_TEST === '1';
+const testOwnersOnly = process.env.OWNER_TEST === '1';
+if (testOwnersOnly && (testHoppers || change !== 'none')) throw new Error('Sahiplik testi tek başına çalıştırılmalı');
 if (testHoppers && change === 'free') throw new Error('Huni testi için envanter dolu olmalı');
 const pos = new H.Vec3(0, -60, 2);
 const audit = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
@@ -14,8 +16,8 @@ const count = b => b.inventory.items().filter(i => i.name === 'spawner').reduce(
 const drops = b => Object.values(b.entities).filter(e => e.name === 'item' && e.position.distanceTo(b.entity.position) < 5);
 const blockData = () => H.cmdWait('data get block 3 -60 0', /has the following block data/);
 
-async function balance() {
-  const line = await H.cmdWait('balance Ali', /Balance of Ali: \$/);
+async function balance(name = 'Ali') {
+  const line = await H.cmdWait('balance ' + name, new RegExp('Balance of ' + name + ': [$]'));
   if (!line) throw new Error('Bakiye okunamadı');
   return Number(line.split('$').pop().replace(/,/g, ''));
 }
@@ -94,6 +96,86 @@ async function attempt(bot) {
   return bot.chatLog.slice(from).join(' ');
 }
 
+async function testOwners(ali, veli) {
+  const rewards = [];
+  for (const bot of [ali, veli]) {
+    const name = bot.username;
+    H.cmd('eco set ' + name + ' 100000');
+    H.cmd('minecraft:give ' + name + ' minecraft:stone 2304');
+    H.cmd('minecraft:tp ' + name + ' 0.5 -60 0.5');
+    await H.sleep(900);
+    H.check(name + ' envanteri dolu', bot.inventory.emptySlotCount() === 0);
+    const start = rows().length;
+    for (let n = 1; n <= 16; n++) {
+      const chat = await attempt(bot);
+      const line = rows()[start + n - 1] || '';
+      if (rows().length !== start + n || !/\| ZOMBIE \| cost=5000\.00 .*\| (SUCCESS|FAIL_DESTROY)$/.test(line)) {
+        throw new Error('Beklenmeyen işlem kaydı: ' + line);
+      }
+      const owner = line.split(' | ')[1];
+      if (!H.lines.some(s => s.includes('UUID of player ' + name + ' is ' + owner))) throw new Error('İşlem sahibi yanlış');
+      if (!line.endsWith(' | SUCCESS')) continue;
+      const fresh = drops(bot).filter(e => !rewards.some(r => r.uuid === e.uuid));
+      const item = fresh[0]?.getDroppedItem();
+      if (fresh.length !== 1 || !fresh[0].uuid || item?.name !== 'spawner' || item.count !== 1) {
+        throw new Error(name + ' için yeni ve tek ödül bekleniyordu');
+      }
+      H.check(name + ' dolu envanter uyarısı ve teslim', /Envanteriniz dolu/.test(chat) && count(bot) === 0);
+      H.check(name + ' bakiyesi', await balance(name) === 100000 - 5000 * n);
+      rewards.push({ name, uuid: fresh[0].uuid, n });
+      H.cmd('minecraft:tp ' + fresh[0].uuid + ' 3.5 -60 0.5');
+      H.cmd('minecraft:tp ' + name + ' 5.5 -60 0.5');
+      await H.sleep(500);
+      break;
+    }
+    if (!rewards.some(r => r.name === name)) throw new Error('Başarı gözlenemedi, test sonuçsuz');
+  }
+  const saved = rows();
+  const point = new H.Vec3(3.5, -60, 0.5);
+  const intact = (bot, reward) => drops(bot).some(e => e.uuid === reward.uuid &&
+    e.position.distanceTo(point) < 0.5 && e.getDroppedItem()?.name === 'spawner' && e.getDroppedItem().count === 1);
+  // Aynı noktadaki iki taş birleşmiyorsa ödüllerin ayrı kalması tek başına yeterli kanıt değildir.
+  for (let i = 0; i < 2; i++) H.cmd('minecraft:summon minecraft:item 3.5 -60 0.5 {Motion:[0d,0d,0d],Item:{id:"minecraft:stone",count:1}}');
+  await H.sleep(3500);
+  const stones = drops(ali).filter(e => e.getDroppedItem()?.name === 'stone');
+  if (stones.length !== 1 || stones[0].getDroppedItem().count !== 2) throw new Error('Kontrol taşları birleşmedi');
+  H.check('Kontrol taşları birleşti, iki ödül ayrı kaldı', drops(ali).length === 3 && rewards.every(r => intact(ali, r)));
+  ali.quit(); veli.quit(); await H.sleep(600);
+  await H.stopServer();
+  await H.startServer();
+  ali = await join('Ali', 5.5);
+  veli = await join('Veli', 6.5);
+  H.check('Yeniden başlatmada iki ayrı ödül yerde', drops(ali).length === 3 && rewards.every(r => intact(ali, r)));
+  // İlk gelen bot iki ödülün de sahibi değildir. Taşları gerçekten alabilmelidir.
+  const visitor = await join('Can', 7.5);
+  H.cmd('deop Can');
+  H.cmd('gamemode survival Can');
+  H.cmd('minecraft:tp Can 3.5 -60 0.5');
+  await H.sleep(1800);
+  H.check('Can kontrol taşlarını aldı', visitor.inventory.items().some(i => i.name === 'stone' && i.count === 2));
+  H.check('Can iki ödülü de alamadı', count(visitor) === 0 && drops(visitor).length === 2 &&
+    rewards.every(r => intact(visitor, r)));
+  visitor.quit();
+  await H.sleep(500);
+  H.check('Yeniden başlatmada envanterde kopya yok', count(ali) === 0 && count(veli) === 0);
+  H.check('Doğal blok geri gelmedi', ali.blockAt(pos).name === 'air');
+  for (const r of rewards) H.check(r.name + ' bakiyesi korundu', await balance(r.name) === 100000 - 5000 * r.n);
+  for (const bot of [ali, veli]) {
+    H.cmd('minecraft:clear ' + bot.username + ' minecraft:stone');
+    H.cmd('minecraft:tp ' + bot.username + ' 3.5 -60 0.5');
+    await H.sleep(1600);
+    H.check(bot.username + ' yalnızca kendi ödülünü aldı', count(bot) === 1 &&
+      (bot === ali ? drops(bot).length === 1 && intact(bot, rewards[1]) && count(veli) === 0 :
+        drops(bot).length === 0 && count(ali) === 1));
+    H.cmd('minecraft:tp ' + bot.username + ' 5.5 -60 0.5');
+  }
+  H.check('İki başarı ve değişmeyen işlem günlüğü', saved.filter(s => s.endsWith(' | SUCCESS')).length === 2 &&
+    JSON.stringify(saved) === JSON.stringify(rows()));
+  ali.quit(); veli.quit(); await H.sleep(600);
+  await H.stopServer();
+  process.exit(H.summary() ? 1 : 0);
+}
+
 (async () => {
   const srv = process.env.SRV;
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
@@ -104,6 +186,7 @@ async function attempt(bot) {
   const veli = await join('Veli', 5.5);
   H.cmd('deop Ali'); H.cmd('deop Veli');
   H.cmd('gamemode survival Ali'); H.cmd('gamemode survival Veli');
+  if (testOwnersOnly) return testOwners(ali, veli);
   H.cmd('eco set Ali 100000');
   H.cmd('minecraft:give Ali minecraft:stone 2304');
   await H.sleep(900);

@@ -109,6 +109,13 @@ kalmalıdır. Sonra Veli ve Ali aynı eşyayı almayı dener. Bu testi
 `INVENTORY_CHANGE=fill` ile de çalıştırabilirsiniz. `free` seçeneğinde
 ödül yere düşmediği için huni testi yapılamaz.
 
+`OWNER_TEST=1 node delivery.js` tek başına çalıştırılır. Ali ve Veli dolu
+envanterle aynı türden birer ödül kazanır. İki ödül aynı noktada ayrı
+kalırken kontrol taşları birleşmelidir. Sunucu eşyalar yerdeyken yeniden
+başlatılır. Can yalnızca taşları alabilmeli, ardından Ali ve Veli kendi
+ödüllerini alabilmelidir. Test eşya kimliklerini, iki oyuncunun bakiyelerini
+ve işlem günlüğünü karşılaştırır. Her oyuncu için en fazla 16 deneme yapılır.
+
 `node world-bars.js` için LuckPerms yüklü, Nether açık, yalnızca 127.0.0.1
 üzerinden erişilen ve dünyaları henüz oluşturulmamış bir Paper sunucusu kullanın.
 Betik üç botla normal dünya ve Nether arasında geçişi, yeniden girişi,
