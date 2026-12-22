@@ -102,8 +102,21 @@ async function checkExpiry(bots, original) {
     await balance(ali) === 85000 && await balance(veli) === 85000);
 }
 
+async function respawnHere(bot) {
+  const uuid = bot.player.uuid;
+  let died = false, back = false;
+  bot.once('death', () => { died = true; });
+  bot.once('respawn', () => { back = true; });
+  H.cmd('minecraft:spawnpoint ' + bot.username + ' 0 -60 0');
+  H.cmd('minecraft:kill ' + bot.username);
+  await waitFor(() => died && back && bot.isAlive && bot.health > 0, 'Ölüm ve yeniden doğma doğrulanamadı');
+  await waitFor(() => bot.game.dimension === 'overworld' && bot.blockAt(pos)?.name === 'spawner' &&
+    bot.entity.position.distanceTo(pos.offset(0.5, 0, -1.5)) < 1, 'Oyuncu aynı spawner konumuna dönmedi');
+  H.check('Aynı oyuncu aynı dünyada yeniden doğdu', !!uuid && bot.player.uuid === uuid);
+}
+
 // SESSION_TEST=1 node pair-confirm.js — iki bekleyen teklif varken normal
-// yeniden başlatma, Ali'nin bağlantısının kesilmesi ve dünya değiştirmesi.
+// yeniden başlatma, bağlantı kesilmesi, dünya değişimi ve yeniden doğma.
 async function rejoin(name, uuid) {
   const bot = await H.joinBot(name);
   if (!uuid || bot.player.uuid !== uuid) throw new Error(name + ' aynı kimlikle dönmedi');
@@ -140,6 +153,9 @@ async function checkSessions(ali, veli) {
     Math.abs(ali.entity.position.y - pos.y) < 0.2, 'Ali ilk spawner konumuna dönemedi');
   await offer(ali, pos, 'Dünya değiştirip dönen Ali');
   H.check('Dünya geçişinde eski teklif süresi dolmadı', Date.now() - start < 120000);
+  await respawnHere(ali);
+  await offer(ali, pos, 'Aynı dünyada yeniden doğan Ali');
+  H.check('Yeniden doğduktan sonra eski teklif süresi dolmadı', Date.now() - start < 120000);
   H.check('Oturum değişimleri ücretsiz ve eşyasız', !rows().length &&
     await balance(ali) === 100000 && await balance(veli) === 100000 && !items(ali) && !items(veli));
   return [ali, veli];

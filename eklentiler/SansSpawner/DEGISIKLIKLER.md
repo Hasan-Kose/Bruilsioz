@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Yeniden doğduktan sonra onay · 22 Aralık 2026
+
+Oyuncu aynı dünyada yeniden doğup teklif süresi dolmadan spawner'a
+tıkladığında eski teklif üzerinden ücret alınabiliyordu. Ölüm artık yalnızca
+ölen oyuncunun bekleyen onaylarını temizler. İptal edilen ölüm olaylarında
+teklif korunur.
+
 ### Dünya değişiminde onay · 22 Aralık 2026
 
 Oyuncu teklif süresi içinde başka bir dünyaya gidip geri döndüğünde ilk
@@ -105,7 +112,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`9403719ab03e2c7ffcbc1140115547d4e2b154453b076193a8f0b05494fe4e71`.
+`1cc648e8d0140c4ca0ff7d8695054b914539f2ca0b9a6a7d6979968d274c537a`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
