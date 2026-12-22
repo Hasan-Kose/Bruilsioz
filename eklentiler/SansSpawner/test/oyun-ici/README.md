@@ -15,6 +15,22 @@ Normal çıkış için `node reconnect.js`, bağlantıyı aniden kesmek için
 `ABRUPT=1 node reconnect.js` kullanın. Her iki çalıştırmada da aşağıdaki `SRV`
 ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın.
 
+`unloaded.js` açık menüyle uzaklaşıldığında boşaltılan bölgenin onay
+sırasında yeniden yüklenmediğini doğrular. Aynı oyun adımında yüklenip
+boşalan bölgeleri de yakalamak için yalnızca yerel test sunucusunda
+`ChunkProbe` kullanır. JDK 25 araçları PATH içinde olmalı. `SRV` ve `JAVA`
+değişkenlerini aşağıdaki gibi ayarlayın. Paper kütüphaneleri hazır,
+henüz dünyası oluşturulmamış düz bir sunucuda varsayılan ayarları kullanın.
+Dünya başlangıç noktası (0, 0) bölgesini sürekli yüklü tutmamalıdır.
+
+```bash
+bash chunk-probe/build.sh
+node unloaded.js
+```
+
+Uzak onay ücret, işlem kaydı veya ödül oluşturmamalı. Bot döndüğünde
+bölge yeniden yüklenmeli ve yeni onay yalnızca bir kez işlenmelidir.
+
 `node clicks.js` için `server-ip=127.0.0.1` ayarlı, henüz dünya oluşturulmamış bir
 test sunucusu ve varsayılan Zombi Spawnerı ayarlarını kullanın. Test, sağ tık,
 Shift ile sol ve sağ tık, sayı tuşu, Q ve Ctrl + Q sonrasında menünün açık kaldığını,

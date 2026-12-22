@@ -334,15 +334,20 @@ public final class SpawnerService {
     public void execute(Player p, BlockKey key, Quote shown) {
         EntityType expectedType = shown.entry().type();
         Block block = key.block();
-        CreatureSpawner cs = spawnerState(block);
-        if (cs == null || !isNatural(cs) || cs.getSpawnedType() != expectedType) {
+        if (block == null) {
             m().send(p, "gone");
             return;
         }
+        // Blok türünü okumak boşaltılmış bölgeyi yükleyebilir. Önce mesafeyi denetle.
         Location center = block.getLocation().toCenterLocation();
         if (!p.getWorld().equals(block.getWorld())
                 || p.getLocation().distanceSquared(center) > s().maxDistance * s().maxDistance) {
             m().send(p, "too-far");
+            return;
+        }
+        CreatureSpawner cs = spawnerState(block);
+        if (cs == null || !isNatural(cs) || cs.getSpawnedType() != expectedType) {
+            m().send(p, "gone");
             return;
         }
         Quote q = precheck(p, block);

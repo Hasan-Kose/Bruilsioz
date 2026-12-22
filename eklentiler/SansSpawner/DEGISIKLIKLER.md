@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Uzaktan onay ve bölge yükleme · 23 Aralık 2026
+
+Oyuncu menü açıkken uzaklaşırsa eski onay, ücret alınmadan reddediliyordu.
+Ancak blok türü okunurken boşaltılmış bölge kısa süreliğine yüklenebiliyordu.
+Artık dünya ve mesafe, blok türünden önce kontrol edilir. Oyuncu geri
+döndüğünde yeni bir menü açarak tekrar deneyebilir.
+
 ### Dolu envanterde ödül koruması · 22 Aralık 2026
 
 Envanter doluyken yere bırakılan spawner'ı sahibi almadan huni toplayabiliyordu.
@@ -119,7 +126,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`94334fd8738bf1c4707ed4c52638aa9acfb56b09d5302acaf14d279e5fb39dea`.
+`8bf3c83dd0b3e6291e37bec6adc4b58b98b5f49318501f946a6ce784c5e12e36`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
