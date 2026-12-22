@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
@@ -20,6 +21,7 @@ import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Sunucu geneli duyurular: sohbet mesajı, bildirim sesi, süreli ve animasyonlu BossBar, oyuncuya başlık.
@@ -30,7 +32,7 @@ import java.util.List;
  *   <li>{@link Kind#FAIL}: bedeli {@code fail.min-cost} ve üstündeki denemenin kaybedilmesi.</li>
  * </ul>
  * Her oyuncu en fazla {@code max-concurrent} çubuk görür. Önizleme yalnızca kendi ekranında yer açar.
- * GLOBAL çubuk gösterilirken sunucuya giren oyuncu da çubuğu görür. {@link #clearAll()} reload ve
+ * WORLD çubukları işlemin yapıldığı dünyaya aittir. {@link #clearAll()} reload ve
  * kapanışta bütün çubukları gizler, görevleri iptal eder.
  */
 public final class WinAnnouncer implements Listener {
@@ -49,15 +51,17 @@ public final class WinAnnouncer implements Listener {
     private static final class ActiveBar {
         final BossBar bar;
         final List<Player> viewers;
-        /** Sunucuya sonradan girenler de görsün mü (GLOBAL kapsam, önizleme değil). */
-        final boolean global;
+        final Settings.BossBarScope scope;
+        // Dünya nesnesini açık tutmadan duyurunun kaynağını sakla.
+        final UUID worldId;
         final boolean preview;
         BukkitTask task;
 
-        ActiveBar(BossBar bar, List<Player> viewers, boolean global, boolean preview) {
+        ActiveBar(BossBar bar, List<Player> viewers, Settings.BossBarScope scope, UUID worldId, boolean preview) {
             this.bar = bar;
             this.viewers = viewers;
-            this.global = global;
+            this.scope = scope;
+            this.worldId = worldId;
             this.preview = preview;
         }
 
@@ -212,7 +216,8 @@ public final class WinAnnouncer implements Listener {
             return;
         }
         BossBar bar = BossBar.bossBar(title, 1.0f, color, s.bossBarOverlay);
-        ActiveBar ab = new ActiveBar(bar, viewers, scope == Settings.BossBarScope.GLOBAL && !preview, preview);
+        UUID worldId = scope == Settings.BossBarScope.WORLD ? subject.getWorld().getUID() : null;
+        ActiveBar ab = new ActiveBar(bar, viewers, scope, worldId, preview);
         active.addLast(ab);
         trimBars(s.bossBarMaxConcurrent);
         for (Audience a : viewers) {
@@ -251,15 +256,16 @@ public final class WinAnnouncer implements Listener {
         if (active.size() <= limit) {
             return;
         }
-        if (active.stream().noneMatch(ab -> ab.preview)) {
+        if (active.stream().noneMatch(ab -> ab.preview || ab.worldId != null)) {
             active.removeFirst().dispose();
             return;
         }
         var visible = new HashMap<Player, Integer>();
-        int announcements = 0;
+        // Her dünya kendi sınırını kullanır. Diğer kapsamlar eski ortak sırayı korur.
+        var announcements = new HashMap<UUID, Integer>();
         for (var it = active.descendingIterator(); it.hasNext();) {
             ActiveBar ab = it.next();
-            if (!ab.preview && ++announcements > limit) {
+            if (!ab.preview && announcements.merge(ab.worldId, 1, Integer::sum) > limit) {
                 it.remove();
                 ab.dispose();
                 continue;
@@ -271,8 +277,8 @@ public final class WinAnnouncer implements Listener {
                 player.hideBossBar(ab.bar);
                 return true;
             });
-            // GLOBAL duyuruyu sonradan bağlanan oyuncular da görebilir.
-            if (!ab.global && ab.viewers.isEmpty()) {
+            // GLOBAL ve WORLD duyurularını sonradan gelenler de görebilir.
+            if (ab.scope == Settings.BossBarScope.PLAYER && ab.viewers.isEmpty()) {
                 it.remove();
                 ab.dispose();
             }
@@ -284,13 +290,43 @@ public final class WinAnnouncer implements Listener {
         ab.dispose();
     }
 
-    /** GLOBAL çubuk gösterilirken sunucuya giren oyuncu da görsün. */
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
+        Player player = e.getPlayer();
+        UUID worldId = player.getWorld().getUID();
         for (ActiveBar ab : active) {
-            if (ab.global) {
-                e.getPlayer().showBossBar(ab.bar);
-                ab.viewers.add(e.getPlayer());
+            if (ab.scope == Settings.BossBarScope.GLOBAL || worldId.equals(ab.worldId)) {
+                player.showBossBar(ab.bar);
+                ab.viewers.add(player);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent e) {
+        Player player = e.getPlayer();
+        UUID worldId = player.getWorld().getUID();
+        List<ActiveBar> entering = new ArrayList<>();
+        for (ActiveBar ab : active) {
+            if (ab.worldId == null) {
+                continue;
+            }
+            if (worldId.equals(ab.worldId)) {
+                if (!ab.viewers.contains(player)) {
+                    ab.viewers.add(player);
+                    entering.add(ab);
+                }
+            } else if (ab.viewers.remove(player)) {
+                player.hideBossBar(ab.bar);
+            }
+        }
+        if (!entering.isEmpty()) {
+            // Oyuncunun özel önizlemelerini de ekran sınırına dahil et.
+            trimBars(s().bossBarMaxConcurrent);
+            for (ActiveBar ab : entering) {
+                if (ab.viewers.contains(player)) {
+                    player.showBossBar(ab.bar);
+                }
             }
         }
     }

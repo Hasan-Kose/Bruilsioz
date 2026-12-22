@@ -86,6 +86,15 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+`node world-bars.js` için LuckPerms yüklü, Nether açık, yalnızca 127.0.0.1
+üzerinden erişilen ve dünyaları henüz oluşturulmamış bir Paper sunucusu kullanın.
+Betik üç botla normal dünya ve Nether arasında geçişi, yeniden girişi,
+dünya başına çubuk sınırını ve yönetici önizlemesini sınar. `GLOBAL` ve
+`PLAYER` görünürlüğünü, yeniden yüklemeyi ve beş Blaze işleminin bakiyelerini
+de kontrol eder. Test sırasında çubuk sınırı 1, süre 20 saniyedir. Test sonunda
+`config.yml` geri yüklenir. Varsayılan şans ve bedeller korunur. Geçici dünyaları
+ve bot verilerini sonraki testlerde kullanmayın.
+
 `node preview-isolation.js` için LuckPerms yüklü, yalnızca 127.0.0.1 üzerinden
 erişilen temiz bir Paper sunucusu kullanın. Varsayılan Blaze ayarlarını ve
 duyuru sınırını koruyun. Betik üç botla genel duyuruların özel önizlemelerden

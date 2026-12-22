@@ -80,8 +80,17 @@ ekranında yer açar. Her oyuncu en fazla `max-concurrent` kadar çubuk görür.
 Sonradan katılanlar süresi dolmamış genel duyuruları görmeye devam eder.
 Yönetici ayrıldığında kendi önizleme görevleri iptal edilir.
 
+### Dünyaya özel duyuru çubukları · 22 Aralık 2026
+
+`WORLD` kapsamındaki çubuklar işlemin gerçekleştiği dünyaya bağlıdır.
+Dünya değiştirince önceki dünyanın çubukları kapanır. Yeni dünyaya giren veya
+yeniden bağlanan oyuncu o dünyanın süresi dolmamış çubuklarını görür.
+`max-concurrent` sınırı her dünyada ayrı uygulanır. Bir dünyadaki duyuru
+başka bir dünyanın çubuğunu kapatmaz. Özel önizlemeler oyuncuya ait kalır.
+Sohbet, ses ve başlık ayarları değişmedi.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`57b73ecdac0b0e5d154e1a685805526ff93e4712b98468faed2814cf64c166ed`.
+`69f741137fdce96b503707535b87ea0c0284ea1ce710003391b4e6da76a95dce`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
