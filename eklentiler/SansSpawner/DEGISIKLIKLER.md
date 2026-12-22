@@ -58,8 +58,22 @@ iptal edilir. Oyuncu yeniden işlem yapabildiğinde ilk tıklama ücret almadan 
 teklif gösterir. Diğer oyuncuların ve farklı bloklardaki tekliflerin geçerliliği
 korunur.
 
+### Türkçe sayı ve yüzde gösterimi · 22 Aralık 2026
+
+Menüler ve PlaceholderAPI sorguları sayı ve yüzde biçimlendiricilerini aynı
+iş parçacığında yeniden kullanır. Türkçe ayraçlar ve yuvarlama kuralları korundu.
+
+Yerel Paper 26.2-129 testinde WorldGuard 7.0.19 ve ExcellentEnchants 5.4.3
+birlikte çalıştı. Sekiz bot menüleri açıp kapatırken her oyun adımında bot
+başına 12 alan sorgulandı. İki ölçümde de 96 alan için PlaceholderAPI
+çağrıları sırasında ana iş parçacığında ayrılan bellek 66,45 KiB'den
+37,07 KiB'ye indi. Birlikte yük altında her iki sürüm de yaklaşık 20 TPS verdi.
+JVM'in en yüksek heap kullanımı 728 MiB'den 877 MiB'ye çıktı. Test sonunda
+çöp toplama sonrası kullanılan bellek sırasıyla 427 ve 426 MiB oldu. Bu kısa
+test toplam bellek tüketiminde bir azalma göstermedi.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`2ee4daba25b468d71ae59945e0a258fba85a95c893bb07e6ffb21c8f832b12a5`.
+`fc0dec0966c96168241377caab12218dec47600b117c03fa614d63fea3788156`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

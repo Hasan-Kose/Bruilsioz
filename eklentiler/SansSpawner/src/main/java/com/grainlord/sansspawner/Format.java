@@ -9,6 +9,10 @@ public final class Format {
 
     private static final Locale TR = Locale.forLanguageTag("tr-TR");
 
+    // DecimalFormat eşzamanlı kullanıma uygun olmadığından her iş parçacığı kendi örneklerini kullanır.
+    private static final ThreadLocal<DecimalFormat> NUMBER = ThreadLocal.withInitial(() -> df("#,##0.##"));
+    private static final ThreadLocal<DecimalFormat> PERCENT = ThreadLocal.withInitial(() -> df("0.#"));
+
     private Format() {
     }
 
@@ -17,7 +21,7 @@ public final class Format {
     }
 
     public static String number(double v) {
-        return df("#,##0.##").format(v);
+        return NUMBER.get().format(v);
     }
 
     public static String money(double v, Settings s) {
@@ -25,7 +29,7 @@ public final class Format {
     }
 
     public static String percent(double v) {
-        return df("0.#").format(v);
+        return PERCENT.get().format(v);
     }
 
     public static String duration(long totalSeconds) {
