@@ -86,6 +86,14 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+`node preview-isolation.js` için LuckPerms yüklü, yalnızca 127.0.0.1 üzerinden
+erişilen temiz bir Paper sunucusu kullanın. Varsayılan Blaze ayarlarını ve
+duyuru sınırını koruyun. Betik üç botla genel duyuruların özel önizlemelerden
+etkilenmediğini, sonradan katılan oyuncunun yalnızca genel çubuğu gördüğünü ve
+iki yöneticinin birbirinin önizlemelerini kapatamadığını denetler. Ayrıca
+ekrandaki son iki çubuğu, süre bitimini, yeniden yüklemeyi ve dört ücretli
+denemenin bakiyesini kontrol eder. Geçici bot ve izin verilerini tekrar kullanmayın.
+
 `node stats-confirm.js` için LuckPerms ve PlaceholderAPI kurulu, yalnızca
 127.0.0.1 üzerinden erişilen temiz bir Paper sunucusu kullanın. Betik iki botla
 vazgeçmeyi, menü açıkken yetki kaybını, yetersiz bakiyeyi ve diğer botun

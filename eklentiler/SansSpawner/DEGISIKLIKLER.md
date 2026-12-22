@@ -72,8 +72,16 @@ JVM'in en yüksek heap kullanımı 728 MiB'den 877 MiB'ye çıktı. Test sonunda
 çöp toplama sonrası kullanılan bellek sırasıyla 427 ve 426 MiB oldu. Bu kısa
 test toplam bellek tüketiminde bir azalma göstermedi.
 
+### Duyuru önizlemesi · 22 Aralık 2026
+
+Yönetici art arda önizleme açtığında diğer oyuncuların duyuru çubukları
+erkenden kayboluyordu. Artık önizleme yalnızca komutu kullanan yöneticinin
+ekranında yer açar. Her oyuncu en fazla `max-concurrent` kadar çubuk görür.
+Sonradan katılanlar süresi dolmamış genel duyuruları görmeye devam eder.
+Yönetici ayrıldığında kendi önizleme görevleri iptal edilir.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`fc0dec0966c96168241377caab12218dec47600b117c03fa614d63fea3788156`.
+`57b73ecdac0b0e5d154e1a685805526ff93e4712b98468faed2814cf64c166ed`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

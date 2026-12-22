@@ -18,6 +18,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -28,7 +29,7 @@ import java.util.List;
  *       değişen çubuk. Nadir kazanım, türün {@code broadcast-on-win} değerine bakılmadan duyurulur;</li>
  *   <li>{@link Kind#FAIL}: bedeli {@code fail.min-cost} ve üstündeki denemenin kaybedilmesi.</li>
  * </ul>
- * Aynı anda en fazla {@code max-concurrent} çubuk gösterilir; fazlası gelirse en eskisi kaldırılır.
+ * Her oyuncu en fazla {@code max-concurrent} çubuk görür. Önizleme yalnızca kendi ekranında yer açar.
  * GLOBAL çubuk gösterilirken sunucuya giren oyuncu da çubuğu görür. {@link #clearAll()} reload ve
  * kapanışta bütün çubukları gizler, görevleri iptal eder.
  */
@@ -50,12 +51,14 @@ public final class WinAnnouncer implements Listener {
         final List<Player> viewers;
         /** Sunucuya sonradan girenler de görsün mü (GLOBAL kapsam, önizleme değil). */
         final boolean global;
+        final boolean preview;
         BukkitTask task;
 
-        ActiveBar(BossBar bar, List<Player> viewers, boolean global) {
+        ActiveBar(BossBar bar, List<Player> viewers, boolean global, boolean preview) {
             this.bar = bar;
             this.viewers = viewers;
             this.global = global;
+            this.preview = preview;
         }
 
         void dispose() {
@@ -208,15 +211,13 @@ public final class WinAnnouncer implements Listener {
         if (viewers.isEmpty()) {
             return;
         }
-        while (active.size() >= s.bossBarMaxConcurrent) {
-            active.pollFirst().dispose();
-        }
         BossBar bar = BossBar.bossBar(title, 1.0f, color, s.bossBarOverlay);
-        ActiveBar ab = new ActiveBar(bar, viewers, scope == Settings.BossBarScope.GLOBAL && !preview);
+        ActiveBar ab = new ActiveBar(bar, viewers, scope == Settings.BossBarScope.GLOBAL && !preview, preview);
+        active.addLast(ab);
+        trimBars(s.bossBarMaxConcurrent);
         for (Audience a : viewers) {
             a.showBossBar(bar);
         }
-        active.addLast(ab);
 
         long totalTicks = s.bossBarSeconds * 20L;
         BossBar.Color alt = color == BossBar.Color.PINK ? BossBar.Color.PURPLE : BossBar.Color.PINK;
@@ -245,6 +246,39 @@ public final class WinAnnouncer implements Listener {
         }
     }
 
+    /** Önizlemeler genel duyuru kotasını tüketmez. Her ekranda en yeni çubuklar kalır. */
+    private void trimBars(int limit) {
+        if (active.size() <= limit) {
+            return;
+        }
+        if (active.stream().noneMatch(ab -> ab.preview)) {
+            active.removeFirst().dispose();
+            return;
+        }
+        var visible = new HashMap<Player, Integer>();
+        int announcements = 0;
+        for (var it = active.descendingIterator(); it.hasNext();) {
+            ActiveBar ab = it.next();
+            if (!ab.preview && ++announcements > limit) {
+                it.remove();
+                ab.dispose();
+                continue;
+            }
+            ab.viewers.removeIf(player -> {
+                if (visible.merge(player, 1, Integer::sum) <= limit) {
+                    return false;
+                }
+                player.hideBossBar(ab.bar);
+                return true;
+            });
+            // GLOBAL duyuruyu sonradan bağlanan oyuncular da görebilir.
+            if (!ab.global && ab.viewers.isEmpty()) {
+                it.remove();
+                ab.dispose();
+            }
+        }
+    }
+
     private void remove(ActiveBar ab) {
         active.remove(ab);
         ab.dispose();
@@ -263,8 +297,12 @@ public final class WinAnnouncer implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
-        for (ActiveBar ab : active) {
-            ab.viewers.remove(e.getPlayer());
+        for (var it = active.iterator(); it.hasNext();) {
+            ActiveBar ab = it.next();
+            if (ab.viewers.remove(e.getPlayer()) && ab.preview) {
+                it.remove();
+                ab.dispose();
+            }
         }
     }
 
