@@ -51,8 +51,15 @@ bekleyen çift tık teklifi iptal edilir. İzin geri geldiğinde ilk tıklama ü
 almadan yeni teklif gösterir. Diğer oyuncuların ve farklı konumlardaki
 spawner'ların teklifleri korunur.
 
+### Kullanım yetkisi ve çift tık · 22 Aralık 2026
+
+İkinci tıklama yetki kaybı veya oyun modu nedeniyle reddedildiğinde eski teklif
+iptal edilir. Oyuncu yeniden işlem yapabildiğinde ilk tıklama ücret almadan yeni
+teklif gösterir. Diğer oyuncuların ve farklı bloklardaki tekliflerin geçerliliği
+korunur.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`690e53a7b70836b2f76e7760c2d5d3edca5ea4a0b799534736f5c2640266a4cc`.
+`2ee4daba25b468d71ae59945e0a258fba85a95c893bb07e6ffb21c8f832b12a5`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

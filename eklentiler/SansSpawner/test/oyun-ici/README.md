@@ -86,6 +86,15 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+`node permission-confirm.js` için LuckPerms kurulu, yalnızca 127.0.0.1 üzerinden
+erişilen, dünyası henüz oluşturulmamış temiz bir Paper sunucusu kullanın.
+İki bot aynı spawner için teklif alır. Betik bir botun `sansspawner.use`
+yetkisini geçici bir grup üzerinden ve doğrudan kaldırıp geri verir. Ayrıca
+yaratıcı moda geçişi, başka bir bloktaki reddi ve açık menüde yetki kaybını
+denetler. Reddedilen tekliften ücret alınmamalı, diğer oyuncunun onayı
+geçerli kalmalıdır. Çift tık süresi, şans ve bedel değişmez. Test sonunda
+Şans Spawner ayarları geri yüklenir. Geçici LuckPerms verilerini yeniden kullanmayın.
+
 `node wg-confirm.js` için WorldGuard ve FAWE yüklü, henüz dünya oluşturulmamış
 yerel bir Paper sunucusu kullanın. Önce sunucu dizininde `wg-hazirlik.sh` ile
 `koruma` bölgesini hazırlayın. Betik iki botla `CLICK_TWICE` modunda, varsayılan

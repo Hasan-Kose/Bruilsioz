@@ -232,6 +232,8 @@ public final class SpawnerService {
     public void begin(Player p, Block block) {
         Quote q = precheck(p, block);
         if (q == null) {
+            // Reddedilen ikinci tık, koşullar düzelince yeniden ödeme başlatmasın.
+            cancelPending(p, block);
             return;
         }
         BlockKey key = BlockKey.of(block);
