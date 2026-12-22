@@ -271,7 +271,7 @@ public final class SpawnerService {
         }
     }
 
-    /** Aynı blokta kazmayla kırma girişimi, bekleyen sağ tık onayını geçersiz kılar. */
+    /** Yalnızca bu oyuncunun aynı blok için bekleyen sağ tık onayını iptal eder. */
     public void cancelPending(Player player, Block block) {
         UUID id = player.getUniqueId();
         Pending pen = pending.get(id);

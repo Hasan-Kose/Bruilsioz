@@ -44,8 +44,15 @@ tık tekliflerini siler. Böylece menüde vazgeçen oyuncu çift tık moduna dö
 ilk tıklamada ücret ödemez. Süre veya Shift şartı değişirse çift tık için yeni
 teklif gerekir. Aynı ayarları yeniden yüklemek geçerli teklifi iptal etmez.
 
+### Bölge koruması ve çift tık · 22 Aralık 2026
+
+WorldGuard ana elle sağ tıklamayı reddettiğinde o oyuncunun aynı spawner için
+bekleyen çift tık teklifi iptal edilir. İzin geri geldiğinde ilk tıklama ücret
+almadan yeni teklif gösterir. Diğer oyuncuların ve farklı konumlardaki
+spawner'ların teklifleri korunur.
+
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`689c770a9aa50ee8018930124302cd7413d2af372b1d907547e98fd74dd92218`.
+`690e53a7b70836b2f76e7760c2d5d3edca5ea4a0b799534736f5c2640266a4cc`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

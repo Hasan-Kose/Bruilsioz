@@ -86,6 +86,15 @@ düşen eşyayı alamadığını ve Ali'nin tek eşya aldığını kontrol eder.
 yerleştirdikten sonra sunucuyu durdurup yeniden başlatır. Sahip, tür, bakiye,
 deneme sayısı ve işlem kayıtlarını karşılaştırır.
 
+`node wg-confirm.js` için WorldGuard ve FAWE yüklü, henüz dünya oluşturulmamış
+yerel bir Paper sunucusu kullanın. Önce sunucu dizininde `wg-hazirlik.sh` ile
+`koruma` bölgesini hazırlayın. Betik iki botla `CLICK_TWICE` modunda, varsayılan
+beş saniyelik süre içinde üyeliğin kaldırılmasını ve geri verilmesini sınar.
+Reddedilen onaydan sonra ilk tık yeni teklif göstermeli, diğer oyuncunun ve
+başka bloktaki tekliflerin geçerliliği korunmalıdır. Ayrıca üyelik değişmeden
+`block-break` izni kaldırılıp geri verilir. Test fiyatı ve şansı değiştirmez.
+Sonunda Şans Spawner ayarları geri yüklenir. Geçici dünyayı tekrar kullanmayın.
+
 `wg.js` için temiz bir test bölgesi kullanın. Test Ali'yi geçici olarak `koruma`
 bölgesine üye yapar. Menü açıkken üyeliğini kaldırır ve ödeme alınmadığını denetler.
 Üyeliği geri verdiğinde yeni onayın tek ücretle tamamlandığını kontrol eder.

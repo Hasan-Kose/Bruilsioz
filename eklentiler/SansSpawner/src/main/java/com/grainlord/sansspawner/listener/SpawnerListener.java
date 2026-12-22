@@ -55,7 +55,7 @@ public final class SpawnerListener implements Listener {
 
     /**
      * Shift + Sağ Tık. HIGH önceliğinde çalışır: bölge koruma eklentileri (WorldGuard,
-     * UltimateClaims …) daha önce etkileşimi reddettiyse dokunulmaz.
+     * UltimateClaims …) etkileşimi reddettiyse yalnızca aynı oyuncunun bu bloktaki çift tık teklifi iptal edilir.
      */
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent e) {
@@ -80,7 +80,11 @@ public final class SpawnerListener implements Listener {
         }
 
         if (e.useInteractedBlock() == Event.Result.DENY) {
-            return; // bölge koruması reddetti
+            // İzin geri geldiğinde ilk tık reddedilen teklifi onaylamasın.
+            if (e.getHand() == EquipmentSlot.HAND) {
+                service().cancelPending(p, block);
+            }
+            return;
         }
         if (!service().isManagedNatural(block)) {
             return;
