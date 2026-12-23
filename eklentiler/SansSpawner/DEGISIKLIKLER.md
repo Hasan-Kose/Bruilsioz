@@ -17,12 +17,17 @@ arka planda kaydeder. Ani kapanışta son başarılı kayıttan sonraki değişi
 kaybolabilir. Eklenti yalnızca yeni bir yerleştirme sırasında
 aynı kimliği önceki yüklü blokta doğrularsa çakışma uyarısı verir.
 
-Bu test paketi `385df92` kaynaklarından yeniden derlendi. JAR içindeki
+Çerçeveli menülerde kart adı, bölüm başlığı ve ortalı açıklamalar artık
+ayırıcı çizginin gerçek genişliğini de hesaba katıyor. Boşlukları en yakın
+konuma yuvarlayarak metnin sola kaymasını önledik. Eklentinin piksel hesabında
+hedef merkezden sapma en fazla 2 pikseldir. Özel yazı tiplerinde görünüm değişebilir.
+
+Test paketi `60d7a4a` kaynaklarından derlendi. JAR içindeki
 `META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
-tam kimliğini gösterir. Eklenti sınıfları ve varsayılan ayarlar değişmedi.
+tam kimliğini gösterir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`8a8496c461384d7b51097d18820cf9a116d69079c45e42f014c5c86e60bd6ee7`.
+`8bc38efd65a1fdaf60f907450f82f124f60e76e6409092cab1d3f1d8a34f7e71`.
 
 ## 1.1.0
 
