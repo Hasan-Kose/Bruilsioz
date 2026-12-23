@@ -2,6 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
+const { simplify } = require('prismarine-nbt');
+const assert = require('node:assert/strict');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
 const audit = path.join(dir, 'logs/spawner-transactions.log');
@@ -57,6 +59,51 @@ async function preview(bot, kind) {
   H.check(bot.username + ' için ' + kind + ' önizlemesi açıldı', hasBar(bot, bot.username));
 }
 
+// Önizlemenin ses ve başlık paketleri diğer oyunculara gitmemeli.
+async function checkEffects(viewer, observers, locale) {
+  viewer.setSettings({ locale });
+  const events = [];
+  const listeners = [viewer, ...observers].map(bot => {
+    const capture = (packet, meta) => {
+      if (meta.name.startsWith('set_title_') ||
+          (meta.name.endsWith('sound_effect') && packet.soundCategory === 'master')) {
+        events.push({ bot, name: meta.name, packet });
+      }
+    };
+    bot._client.on('packet', capture);
+    return () => bot._client.off('packet', capture);
+  });
+  try {
+    const pling = ['block.note_block.pling', 0.7, 1];
+    const sounds = {
+      win: [pling],
+      rare: [pling, ['block.amethyst_block.chime', 1, 1.2]],
+      fail: [['block.note_block.bass', 0.6, 0.8]]
+    };
+    for (const [kind, expected] of Object.entries(sounds)) {
+      events.length = 0;
+      const label = locale + ' ' + kind;
+      viewer.chat('/sansspawner announce ' + kind + ' zombie_villager');
+      await waitFor(() => events.some(e => e.bot === viewer && e.name === 'set_title_text'),
+        label + ' başlık gelmedi');
+      await H.sleep(250);
+      H.check(label + ' diğer oyunculara ses ve başlık gitmedi', events.every(e => e.bot === viewer));
+      const audio = events.filter(e => e.name.endsWith('sound_effect'));
+      H.check(label + ' özel duyuru sesleri', audio.length === expected.length &&
+        expected.every(([name, volume, pitch]) => audio.some(({ packet: p }) =>
+          // Mineflayer 26.1 kayıt tablosunda sesler 1, çözümlenmiş pakette 0 ile başlar.
+          p.entityId === viewer.entity.id && p.sound.soundId + 1 === viewer.registry.soundsByName[name].id &&
+          Math.abs(p.volume - volume) < 0.001 && Math.abs(p.pitch - pitch) < 0.001)));
+      const subs = events.filter(e => e.name === 'set_title_subtitle');
+      const translated = c => c.translate === 'entity.minecraft.zombie_villager' || c.extra?.some(translated);
+      H.check(label + ' alt başlıkta istemci çevirisi korundu', subs.length === 1 &&
+        translated(simplify(subs[0].packet.text)));
+    }
+  } finally {
+    for (const remove of listeners) remove();
+  }
+}
+
 async function reload() {
   if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Yenileme başarısız');
   await H.sleep(300);
@@ -76,6 +123,12 @@ async function reload() {
     H.cmd('eco set ' + bot.username + ' 100000');
   }
   for (const bot of bots) {
+    bot.resultParticles = [];
+    bot._client.on('world_particles', p => {
+      if (p.x === pos.x + 0.5 && p.y === pos.y + 0.5 && p.z === pos.z + 0.5) {
+        bot.resultParticles.push([p.particle.type, p.amount]);
+      }
+    });
     bot.created = [];
     bot.on('bossBarCreated', bar => bot.created.push(bar.entityUUID));
   }
@@ -138,6 +191,19 @@ async function reload() {
     await balance(veli) === 100000);
   await reload();
   H.check('Genel ve özel çubuklar birlikte temizlendi', [ali, veli, can].every(b => b.bossBars.length === 0));
+  await checkEffects(ali, [veli, can], 'tr_tr');
+  await checkEffects(veli, [ali, can], 'en_us');
+  H.check('Ses ve başlık önizlemelerinde işlem yok', rows().length === 4 &&
+    await balance(ali) === 0 && await balance(veli) === 100000);
+  // Rastgele sonucu değiştirmeden, blok merkezindeki efektleri işlem sırasıyla karşılaştır.
+  const expected = rows().flatMap(row => {
+    if (row.endsWith(' | SUCCESS')) return [['totem_of_undying', 60], ['happy_villager', 25]];
+    if (row.endsWith(' | FAIL_DESTROY')) return [['large_smoke', 30], ['dust', 40]];
+    throw new Error('Beklenmeyen Blaze sonucu');
+  });
+  for (const bot of bots) {
+    assert.deepEqual(bot.resultParticles, expected, bot.username + ' sonuç parçacıkları');
+  }
   for (const bot of [ali, veli, can]) bot.quit();
   await H.stopServer();
   process.exit(H.summary() ? 1 : 0);
