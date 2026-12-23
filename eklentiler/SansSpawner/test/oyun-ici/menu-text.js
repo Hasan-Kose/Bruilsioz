@@ -47,6 +47,12 @@ async function open(bot, at) {
 }
 
 const file = path.join(dir, 'messages.yml');
+function customMessages(original) {
+  return original.replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
+    .replace(/^  cancel-lore:\r?\n(?:    - .*\r?\n)+/m, '  cancel-lore: []\n')
+    .replace('Bu doğal spawner\'ı şansla alabilirsiniz.', 'Deneme <balance>');
+}
+
 async function reload(text) {
   fs.writeFileSync(file, text);
   if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Mesajlar yüklenemedi');
@@ -86,8 +92,15 @@ async function inspect(bot, amount, label) {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
+  const customStart = process.env.CUSTOM_START === '1';
+  let original;
+  if (customStart) {
+    original = fs.readFileSync(path.join(__dirname, '../../src/main/resources/messages.yml'), 'utf8');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(file, customMessages(original), { flag: 'wx' });
+  }
   await H.startServer();
-  const original = fs.readFileSync(file, 'utf8');
+  if (!customStart) original = fs.readFileSync(file, 'utf8');
   const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
   const bots = [ali, veli];
   try {
@@ -97,15 +110,17 @@ async function inspect(bot, amount, label) {
       H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
     }
     await spawn(bots, pos);
+    if (customStart) {
+      await inspect(ali, 12345, 'Deneme');
+      await inspect(veli, 321, 'Deneme');
+      await reload(original);
+    }
     const a = await inspect(ali, 12345);
     const b = await inspect(veli, 321);
     // Aynı oyuncuda bir akçe eksikten tam bedele geçişte eski kilit ve metin kalmamalı.
     await inspect(ali, 4999);
     await inspect(ali, 5000);
-    const custom = original.replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
-      .replace(/^  cancel-lore:\r?\n(?:    - .*\r?\n)+/m, '  cancel-lore: []\n')
-      .replace('Bu doğal spawner\'ı şansla alabilirsiniz.', 'Deneme <balance>');
-    await reload(custom);
+    await reload(customMessages(original));
     await inspect(ali, 321, 'Deneme');
     await inspect(veli, 12345, 'Deneme');
     await reload(original);

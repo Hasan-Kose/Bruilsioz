@@ -26,6 +26,12 @@ bakiyeyi yeniden okur. Ayrıca onay düğmesinin yalnızca yeterli bakiye varsa
 parladığını ve vazgeçme kartının açıklaması boş bırakıldığında adının
 görünmeye devam ettiğini doğrular. Test yalnızca vazgeçme düğmesini kullanır.
 
+İlk açılışı da sınamak için kaynak ağacındaki `test/oyun-ici` dizininde
+`CUSTOM_START=1 node menu-text.js` çalıştırın. Bu seçenek, boş test
+sunucusu başlamadan önce `src/main/resources/messages.yml` kopyasındaki
+bilgi kartına bakiye alanları ekler. İki oyuncunun ilk menülerini kontrol
+ettikten sonra varsayılan metinleri yükleyip normal testlere devam eder.
+
 `unloaded.js` açık menüyle uzaklaşıldığında boşaltılan bölgenin onay
 sırasında yeniden yüklenmediğini doğrular. Aynı oyun adımında yüklenip
 boşalan bölgeleri de yakalamak için yalnızca yerel test sunucusunda
