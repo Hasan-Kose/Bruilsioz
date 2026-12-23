@@ -6,7 +6,12 @@ const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
 const noAudit = process.env.NO_AUDIT === '1';
 const disconnect = process.env.TRANSFER_DISCONNECT === '1';
-const transferTest = disconnect || process.env.TRANSFER_TEST === '1';
+const eeMode = process.env.EE_TOOL || '0';
+if (!['0', '1', 'stress'].includes(eeMode)) throw new Error('Geçersiz EE_TOOL');
+const enchanted = eeMode !== '0';
+// Normal seviye I. Yalnızca sınır testinde komutla seviye IV verilir.
+const silkLevel = eeMode === 'stress' ? 4 : 1;
+const transferTest = enchanted || disconnect || process.env.TRANSFER_TEST === '1';
 if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
@@ -88,6 +93,23 @@ async function confirmLogout(bot, from) {
   check(bot.username + ' bağlantısının koptuğunu sunucu doğruladı',
     await H.waitLine(new RegExp(bot.username + ' left the game'), 5000, from));
 }
+async function equipPick(bot) {
+  const enchants = enchanted
+    ? JSON.stringify({'excellentenchants:silk_spawner': silkLevel, 'minecraft:silk_touch': 1, 'minecraft:efficiency': 4})
+    : '{"minecraft:silk_touch":1}';
+  H.cmd('minecraft:give ' + bot.username + ' minecraft:diamond_pickaxe[enchantments=' + enchants + ']');
+  const pick = () => bot.inventory.items().find(it => it.name === 'diamond_pickaxe');
+  await until(pick, bot.username + ' kazması yok');
+  await bot.equip(pick(), 'hand');
+  if (enchanted) await verifyPick(bot);
+}
+async function verifyPick(bot) {
+  const held = await H.cmdWait('data get entity ' + bot.username + ' SelectedItem', /following entity data/);
+  check(bot.username + ' üç büyülü kazmayı tutuyor', held &&
+    held.includes('minecraft:diamond_pickaxe') &&
+    held.match(/"excellentenchants:silk_spawner":\s*(\d+)/)?.[1] === String(silkLevel) &&
+    /"minecraft:silk_touch":\s*1\b/.test(held) && /"minecraft:efficiency":\s*4\b/.test(held));
+}
 async function transfer(ali, key, kept) {
   const drops = bot => Object.values(bot.entities).filter(e => e.name === 'item' && e.position.distanceTo(target) < 10);
   const one = (bot, expected) => rewards(bot).length === 1 && rewards(bot)[0].count === 1 && id(rewards(bot)[0]) === expected;
@@ -159,6 +181,7 @@ async function transfer(ali, key, kept) {
     await H.waitChat(ali, /Veli yerleştirdi/, 5000, from) && await H.waitChat(ali, new RegExp(key), 5000, from));
 
   await ali.equip(ali.inventory.items().find(it => it.name === 'diamond_pickaxe'), 'hand');
+  if (enchanted) await verifyPick(ali);
   const start = ali.chatLog.length;
   const attempt = ali.dig(ali.blockAt(target)).catch(() => {});
   check('Eski sahibin geri alma isteği reddedildi', await H.waitChat(ali, /Bu spawner size ait değil/, 6000, start));
@@ -169,10 +192,7 @@ async function transfer(ali, key, kept) {
     one(ali, kept) && !rewards(veli).length && !drops(veli).length && history().length === 5);
 
   H.cmd('minecraft:tp Ali -4.5 -60 0.5');
-  H.cmd('minecraft:give Veli minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]');
-  const pick = () => veli.inventory.items().find(it => it.name === 'diamond_pickaxe');
-  await until(pick, 'Yeni sahibin kazması yok');
-  await veli.equip(pick(), 'hand');
+  await equipPick(veli);
   await veli.dig(veli.blockAt(target));
   await H.sleep(600);
   H.cmd('minecraft:tp Veli 3.5 -60 0.5');
@@ -184,9 +204,14 @@ async function transfer(ali, key, kept) {
   await H.sleep(500);
   await H.stopServer();
   const moves = history().map(row => row.split(' | ')).filter(row => row[1] === key);
+  // Seviye I'de EE tetiklenmezse İpeksi Dokunuş tek başına geri alır.
+  const allowedDrops = eeMode === 'stress' ? ['DROP_EE'] : enchanted ? ['DROP_EE', 'DROP_SILK'] : ['DROP_SILK'];
+  const dropsLogged = moves.filter(row => allowedDrops.includes(row[2]));
+  check('Her kırma için tek geçerli eşya kaydı (' + dropsLogged.map(row => row[2]).join(', ') + ')',
+    dropsLogged.length === 2);
   check('Aynı kimlikte tüm işlemler doğru oyuncuya yazıldı',
     history().length === 6 && moves.map(row => row[2] + '/' + row[4]).join() ===
-    'WIN_BYPASS/Ali,PLACE/Ali,DROP_SILK/Ali,PLACE/Veli,DROP_SILK/Veli' &&
+    `WIN_BYPASS/Ali,PLACE/Ali,${dropsLogged[0][2]}/Ali,PLACE/Veli,${dropsLogged[1][2]}/Veli` &&
     moves.every(row => row[3] === playerId(row[4]) && row.at(-1) === 'ZOMBIE'));
   check('Devir ek işlem yaratmadı', rows('transactions').length === 2 &&
     rows('transactions').every(row => row.endsWith('| SUCCESS_BYPASS')));
@@ -225,10 +250,7 @@ async function transfer(ali, key, kept) {
   const from = bot.chatLog.length;
   bot.chat('/sansspawner info');
   check('Bilgi komutunda aynı kimlik', await H.waitChat(bot, new RegExp(a), 5000, from));
-  H.cmd('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]');
-  const pick = () => bot.inventory.items().find(it => it.name === 'diamond_pickaxe');
-  await until(pick, 'Kazma yok');
-  await bot.equip(pick(), 'hand');
+  await equipPick(bot);
   await bot.dig(bot.blockAt(target));
   await H.sleep(600);
   H.cmd('minecraft:tp Ali 3.5 -60 0.5');

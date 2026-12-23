@@ -62,6 +62,19 @@ kimliğe sahip tek spawner bulunmalı, yerde kopya kalmamalı ve devir ek bir
 işlem oluşturmamalıdır. Bu seçenek devir testini kendiliğinden açar ve
 `NO_AUDIT=1` ile birlikte kullanılamaz.
 
+`EE_TOOL=1 node identity.js` devir testini Silk Spawner I, İpeksi Dokunuş I
+ve Verimlilik IV ile çalıştırır. WorldGuard ve ExcellentEnchants 5.4.3 yüklü,
+işlem günlüğü açık, boş bir yerel Paper sunucusu kullanın. İki botun elindeki
+büyü seviyeleri sunucudan okunur. Eski sahibin isteği reddedilmeli, her
+başarılı kırmada aynı kimlik için tek bir `DROP_EE` veya `DROP_SILK` kaydı
+oluşmalıdır. Test hangi büyünün eşyayı düşürdüğünü sonuçta gösterir.
+
+`EE_TOOL=stress node identity.js` sınır testinde komutla normal üst sınırın
+üzerinde Silk Spawner IV verir. Varsayılan ExcellentEnchants ayarlarıyla
+her iki kırma da `DROP_EE` üretmelidir. Testler büyü ve spawner şanslarını
+yapılandırma dosyalarında değiştirmez. İki seçenek de `TRANSFER_DISCONNECT=1`
+ile çalıştırılabilir. Her çalıştırmada ayrı bir geçici dünya kullanın.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,
