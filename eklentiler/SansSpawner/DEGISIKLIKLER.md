@@ -1,5 +1,14 @@
 # Şans Spawner · Değişiklikler
 
+## 1.2.0 · 23 Aralık 2026
+
+Kalıcı kimlik, devir takibi ve kimlik çakışması uyarılarını içeren test paketi
+artık 1.2.0 sürümünü gösterir. Oyun kuralları ve yapılandırma dosyalarının
+sürümleri değişmedi.
+
+`dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
+`b8359da3f4e46612a001dcab9725d4f53a54ccca7d378f7d1c3638045e67e35a`.
+
 ## 1.1.0
 
 ### Aynı kimliğe sahip spawner'lar · 23 Aralık 2026
@@ -159,7 +168,7 @@ kendi ekranına uygulanır. Oyuncu dünya değiştirdiğinde kişisel çubuğu
 görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
-Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
+Önceki test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
 `b3f7974477459edcdb3d4503b971faff2638725c627cd6b50c3e55269baf21e7`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026

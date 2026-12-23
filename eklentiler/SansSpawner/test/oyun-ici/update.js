@@ -1,4 +1,4 @@
-// 1.0.0 → 1.1.0 dosya güncellemesi: yedek, değer koruma, eksik alan, metin yenileme, sürüm komutu.
+// 1.0.0 → 1.2.0 dosya güncellemesi: yedek, değer koruma, eksik alan, metin yenileme, sürüm komutu.
 const H = require('./harness');
 const fs = require('fs');
 const D = process.env.SRV + '/plugins/SansSpawner/';
@@ -26,7 +26,7 @@ const rd = f => fs.existsSync(D + f) ? fs.readFileSync(D + f, 'utf8') : '';
     H.lines.some(l => /messages\.yml 1 → 4 sürümüne güncellendi/.test(l)));
   const out = await H.cmdWait('sansspawner version', /ᴇᴋᴏɴᴏᴍɪ ›/);
   const blk = H.lines.slice(-8).join('\n');
-  H.check('sürüm komutu: eklenti', /süʀüᴍ › Eklenti 1\.1\.0 çalışıyor\./.test(blk), blk);
+  H.check('sürüm komutu: eklenti', /süʀüᴍ › Eklenti 1\.2\.0 çalışıyor\./.test(blk), blk);
   H.check('sürüm komutu: dosyalar', /config v3, spawners v2, messages v4\./.test(blk), blk);
   H.check('sürüm komutu: tür sayısı', /Yüklü spawner türü 2\./.test(blk), blk);
   await H.stopServer();
