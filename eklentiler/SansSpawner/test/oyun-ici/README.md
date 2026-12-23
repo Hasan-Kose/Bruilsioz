@@ -107,6 +107,13 @@ Eski sahip veya huni aynı noktadaki kontrol taşını alabilmeli, spawner’ı
 alamamalıdır. Veli bir yuva açınca tek spawner almalı, yerde kopya ve
 günlükte fazladan işlem olmamalıdır.
 
+`RESTART_DROP=1` seçeneğini `FULL_TRANSFER=player` veya `FULL_TRANSFER=hopper`
+ile birlikte kullanın. Örneğin `WG_TRANSFER=1 EE_TOOL=stress FULL_TRANSFER=hopper RESTART_DROP=1 node identity.js`
+komutu, eşya yerdeyken Veli’nin bağlantısını keser ve Paper’ı normal şekilde
+yeniden başlatır. Veli geri gelmeden önce yerdeki eşyanın UUID’si ve spawner
+kimliği korunmalıdır. Yeniden girişte envanter dolu kalmalı, eski sahip veya
+huni spawner’ı alamamalı ve Veli bir yuva açtığında tek eşya almalıdır.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,

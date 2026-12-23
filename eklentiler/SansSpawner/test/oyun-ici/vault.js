@@ -27,9 +27,11 @@ async function join(name) {
 }
 
 async function balance(bot) {
-  const line = await H.cmdWait('balance ' + bot.username, /\$[\d,.]+/);
+  // Hata izlerindeki sınıf adları da $1 gibi sayılar içerebilir.
+  const reply = new RegExp('INFO\\]: Balance of ' + bot.username + ': \\$([0-9,]+(?:\\.[0-9]+)?)$');
+  const line = await H.cmdWait('balance ' + bot.username, reply);
   if (!line) throw new Error('Bakiye okunamadı');
-  return Number(line.match(/\$([\d,.]+)/)[1].replace(/,/g, ''));
+  return Number(line.match(reply)[1].replace(/,/g, ''));
 }
 
 async function open(bot) {

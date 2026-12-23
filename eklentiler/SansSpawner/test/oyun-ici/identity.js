@@ -14,6 +14,8 @@ const silkLevel = eeMode === 'stress' ? 4 : 1;
 const region = process.env.WG_TRANSFER === '1';
 const full = process.env.FULL_TRANSFER || 'off';
 if (!['off', 'player', 'hopper'].includes(full)) throw new Error('Geçersiz FULL_TRANSFER');
+const restartDrop = process.env.RESTART_DROP === '1';
+if (restartDrop && full === 'off') throw new Error('RESTART_DROP için FULL_TRANSFER gerekli');
 const transferTest = full !== 'off' || region || enchanted || disconnect || process.env.TRANSFER_TEST === '1';
 if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
@@ -242,7 +244,7 @@ async function transfer(ali, key, kept) {
   await H.sleep(600);
   if (full !== 'off') {
     await until(() => drops(veli).some(e => e.getDroppedItem()?.name === 'spawner'), 'Spawner yere düşmedi');
-    const [item] = drops(veli);
+    let [item] = drops(veli);
     const single = () => {
       const nearby = drops(veli);
       const stack = nearby[0]?.getDroppedItem();
@@ -253,6 +255,29 @@ async function transfer(ali, key, kept) {
     await H.sleep(1200);
     check('Dolu envanterde aynı kimlikle tek spawner yerde',
       veli.inventory.emptySlotCount() === 0 && !rewards(veli).length && single());
+    if (restartDrop) {
+      const entityId = item.uuid;
+      const before = history().join('\n');
+      const mark = H.lines.length;
+      veli._client.socket.destroy();
+      await confirmLogout(veli, mark);
+      check('Sahibi çevrimdışıyken tek spawner yerde',
+        drops(ali).length === 1 && drops(ali)[0].uuid === entityId && one(ali, kept));
+      ali.quit();
+      await H.sleep(500);
+      await H.stopServer();
+      ali = await login();
+      await until(() => drops(ali).some(e => e.uuid === entityId), 'Kayıttaki eşya yüklenmedi');
+      check('Yeni sahip girmeden aynı eşya yerde', one(ali, kept) && drops(ali).length === 1 &&
+        id(drops(ali)[0].getDroppedItem()) === key);
+      veli = await H.joinBot('Veli');
+      await until(() => veli.inventory.emptySlotCount() === 0 &&
+        drops(veli).some(e => e.uuid === entityId && e.getDroppedItem()), 'Envanter veya eşya yüklenmedi');
+      item = drops(veli).find(e => e.uuid === entityId);
+      check('Yeniden başlatmada kimlik, dolu envanter ve işlem geçmişi korundu',
+        single() && !rewards(veli).length && veli.blockAt(target)?.name === 'air' &&
+        history().join('\n') === before && rows('transactions').length === 2);
+    }
     // Aynı noktadaki kontrol taşı, eşya toplamanın gerçekten çalıştığını gösterir.
     const point = target.offset(0.5, 0, 0.5);
     const coords = point.toArray().join(' ');
