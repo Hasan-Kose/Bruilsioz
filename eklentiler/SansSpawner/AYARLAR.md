@@ -208,7 +208,11 @@ Bu spawner'larda şans menüsü açılmaz.
 | Ayar | Varsayılan | Açıklama |
 | :--- | :--- | :--- |
 | `silk-touch-pickup` | `true` | İpeksi Dokunuş'lu kazmayla kırılınca spawner eşyası düşer; akçe istenmez. |
-| `owner-only` | `false` | `true` olursa yalnızca spawner'ı koyan oyuncu (ve `sansspawner.admin`) geri alabilir. |
+| `owner-only` | `false` | Açıldığında spawner’ı yalnızca yerleştiren oyuncu veya `sansspawner.admin` yetkilisi geri alabilir. İpeksi Dokunuş veya Silk Spawner ile düşen eşyayı yerden yalnızca bloğu kıran oyuncu alabilir. |
+
+Envanter doluysa eşya yerde kalır. Koruma açıkken huni de bu eşyayı alamaz.
+Eşyayı kaybolmadan önce almak için envanterde bir yuva açın. Eşyayı aldıktan
+sonra başka bir oyuncuya verebilirsiniz.
 
 Eklenti kurulmadan önce yere konmuş spawner'larda işaret yoktur ve bunlar doğal sayılır.
 Bir yönetici spawner'a bakarak şu komutlarla düzeltebilir:

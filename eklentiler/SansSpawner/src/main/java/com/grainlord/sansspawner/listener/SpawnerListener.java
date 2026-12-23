@@ -268,6 +268,7 @@ public final class SpawnerListener implements Listener {
                 pendingSilk.remove(breaking);
                 service().identify(stack, drop.id());
                 e.getEntity().setItemStack(stack);
+                protectPickup(e.getEntity(), breaking.getPlayer());
                 service().recordIdentity(drop.id(), "DROP_EE", breaking.getPlayer(), BlockKey.of(block), drop.type());
                 return;
             }
@@ -294,12 +295,20 @@ public final class SpawnerListener implements Listener {
         Block block = e.getBlock();
         ItemStack reward = service().createItem(type, 1);
         service().identify(reward, drop.id());
-        block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), reward);
+        Item dropped = block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), reward);
+        protectPickup(dropped, p);
         service().recordIdentity(drop.id(), "DROP_SILK", p, BlockKey.of(block), type);
         plugin.messages().send(p, "silk-pickup", Placeholder.parsed("mob", service().displayName(type)));
     }
 
-    /** Dolu envanterden düşen ödülü sahibi almadan huniye aktarma. */
+    // Koruma yalnızca yerdeki eşyaya aittir. Teslimden sonra oyuncu eşyayı devredebilir.
+    private void protectPickup(Item item, Player breaker) {
+        if (s().ownerOnly) {
+            item.setOwner(breaker.getUniqueId());
+        }
+    }
+
+    /** Sahipli ödülleri ve geri alınan spawner’ları huniye aktarma. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryPickup(InventoryPickupItemEvent e) {
         Item item = e.getItem();
@@ -307,8 +316,13 @@ public final class SpawnerListener implements Listener {
             return;
         }
         ItemStack stack = item.getItemStack();
-        if (stack.getType() == Material.SPAWNER
-                && stack.getPersistentDataContainer().has(Keys.ITEM_MOB, PersistentDataType.STRING)) {
+        if (stack.getType() != Material.SPAWNER) {
+            return;
+        }
+        // Silk Spawner eşyasında mob etiketi olmayabilir, ancak kimlik korunur.
+        var data = stack.getPersistentDataContainer();
+        if (data.has(Keys.ITEM_MOB, PersistentDataType.STRING)
+                || SpawnerService.identity(data.get(Keys.SPAWNER_ID, PersistentDataType.STRING)) != null) {
             e.setCancelled(true);
         }
     }

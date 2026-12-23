@@ -3,8 +3,13 @@
 ## 1.2.0 · 23 Aralık 2026
 
 Kalıcı kimlik, devir takibi ve kimlik çakışması uyarılarını içeren test paketi
-artık 1.2.0 sürümünü gösterir. Oyun kuralları ve yapılandırma dosyalarının
-sürümleri değişmedi.
+1.2.0 sürümünü gösterir. Yapılandırma dosyalarının sürümleri değişmedi.
+
+`player-placed.owner-only` açıkken İpeksi Dokunuş veya ExcellentEnchants
+Silk Spawner ile geri alınan spawner’ı yerden yalnızca bloğu yetkili olarak
+kıran oyuncu toplayabilir. Envanter doluyken başka bir oyuncunun veya huninin
+eşyayı almasına yol açan hata düzeltildi. Oyuncu eşyayı aldıktan sonra normal
+şekilde devredebilir. Varsayılan ayar kapalıdır.
 
 İşlem günlüğü açıkken son 4.096 kimliğin konumu artık normal yeniden
 başlatmalarda korunur. Eklenti değişen konumları ayrıca 200 tick arayla
@@ -13,7 +18,7 @@ kaybolabilir. Eklenti yalnızca yeni bir yerleştirme sırasında
 aynı kimliği önceki yüklü blokta doğrularsa çakışma uyarısı verir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`49753aac02dae83e46386e94e71f283fcd1b663bbc7dec5afc6e902deb7b0e94`.
+`03fa9bd6ac047dfe482912a2688a5e92273c407121ceaf611d9f0ce5cd076986`.
 
 ## 1.1.0
 

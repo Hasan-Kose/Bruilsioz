@@ -12,7 +12,9 @@ const enchanted = eeMode !== '0';
 // Normal seviye I. Yalnızca sınır testinde komutla seviye IV verilir.
 const silkLevel = eeMode === 'stress' ? 4 : 1;
 const region = process.env.WG_TRANSFER === '1';
-const transferTest = region || enchanted || disconnect || process.env.TRANSFER_TEST === '1';
+const full = process.env.FULL_TRANSFER || 'off';
+if (!['off', 'player', 'hopper'].includes(full)) throw new Error('Geçersiz FULL_TRANSFER');
+const transferTest = full !== 'off' || region || enchanted || disconnect || process.env.TRANSFER_TEST === '1';
 if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
@@ -205,6 +207,16 @@ async function transfer(ali, key, kept) {
 
   H.cmd('minecraft:tp Ali -4.5 -60 0.5');
   await equipPick(veli);
+  if (full !== 'off') {
+    const spaces = veli.inventory.emptySlotCount();
+    check('Kazma dışında yuvalar boş', spaces === 35);
+    H.cmd('minecraft:give Veli minecraft:stone ' + spaces * 64);
+    // /give sırasında istemcide kısa süre görünen taşlar da kaybolmuş olmalı.
+    await until(() => veli.inventory.emptySlotCount() === 0 && !drops(veli).length,
+      'Envanter dolmadı veya yerde eşya kaldı');
+    const stacks = veli.inventory.items().filter(i => i.name === 'stone' && i.count === 64);
+    check('Veli kırmadan önce envanteri dolu', stacks.length === spaces && !rewards(veli).length);
+  }
   if (region) {
     // Sahiplik tek başına WorldGuard korumasını aşmamalı.
     const denied = async reason => {
@@ -228,7 +240,42 @@ async function transfer(ali, key, kept) {
   }
   await veli.dig(veli.blockAt(target));
   await H.sleep(600);
-  H.cmd('minecraft:tp Veli 3.5 -60 0.5');
+  if (full !== 'off') {
+    await until(() => drops(veli).some(e => e.getDroppedItem()?.name === 'spawner'), 'Spawner yere düşmedi');
+    const [item] = drops(veli);
+    const single = () => {
+      const nearby = drops(veli);
+      const stack = nearby[0]?.getDroppedItem();
+      return nearby.length === 1 && nearby[0].uuid === item.uuid &&
+        stack?.name === 'spawner' && stack.count === 1 && id(stack) === key;
+    };
+    H.cmd('minecraft:tp Veli ' + item.uuid);
+    await H.sleep(1200);
+    check('Dolu envanterde aynı kimlikle tek spawner yerde',
+      veli.inventory.emptySlotCount() === 0 && !rewards(veli).length && single());
+    // Aynı noktadaki kontrol taşı, eşya toplamanın gerçekten çalıştığını gösterir.
+    const point = target.offset(0.5, 0, 0.5);
+    const coords = point.toArray().join(' ');
+    if (full === 'hopper') H.cmd('minecraft:setblock 3 -61 0 minecraft:hopper');
+    else H.cmd('minecraft:tp Ali ' + coords);
+    H.cmd('minecraft:tp ' + item.uuid + ' ' + coords);
+    H.cmd('minecraft:summon minecraft:item ' + coords + ' {Motion:[0d,0d,0d],Item:{id:"minecraft:stone",count:1}}');
+    await H.sleep(1800);
+    if (full === 'hopper') {
+      const contents = await H.cmdWait('minecraft:data get block 3 -61 0 Items', /following block data/);
+      check('Huni kontrol taşını aldı', contents?.includes('minecraft:stone'));
+      check('Huni spawnerı alamadı', !contents.includes('minecraft:spawner') && single() &&
+        item.position.distanceTo(point) < 1);
+    } else {
+      check('Eski sahip kontrol taşını aldı', ali.inventory.items().some(i => i.name === 'stone'));
+      check('Eski sahip yerdeki spawnerı alamadı', one(ali, kept) && single() &&
+        item.position.distanceTo(ali.entity.position) < 1);
+    }
+    H.cmd('minecraft:clear Veli minecraft:stone 64');
+    H.cmd('minecraft:tp Veli ' + item.uuid);
+  } else {
+    H.cmd('minecraft:tp Veli 3.5 -60 0.5');
+  }
   await until(() => one(veli, key), 'Yeni sahip spawnerı geri alamadı');
   check('Veli tek eşya aldı, blok ve yerde kopya yok',
     one(ali, kept) && veli.blockAt(target).name === 'air' && !drops(veli).length);

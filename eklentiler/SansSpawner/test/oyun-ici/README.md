@@ -95,6 +95,18 @@ Kırma izni geri geldiğinde Veli aynı kimlikli tek eşya almalıdır.
 Ayrı geçici sunucularda `EE_TOOL=stress` veya yalnızca İpeksi Dokunuş
 için `EE_TOOL=0` ile de çalıştırabilirsiniz.
 
+`FULL_TRANSFER=player` ve `FULL_TRANSFER=hopper` devir testinde Veli'nin
+kazma dışındaki 35 yuvasını taşla doldurur. Yukarıdaki bölge hazırlığını her
+seferinde ayrı bir boş sunucuda yapın. Örneğin
+`WG_TRANSFER=1 EE_TOOL=stress FULL_TRANSFER=player node identity.js` ile eski
+sahibi, `WG_TRANSFER=1 EE_TOOL=0 FULL_TRANSFER=hopper node identity.js` ile
+huniyi sınayın. Her iki testi de diğer kazmayla çalıştırabilirsiniz.
+
+İzin geri geldikten sonra yerde aynı kimlikle tek spawner kalmalıdır.
+Eski sahip veya huni aynı noktadaki kontrol taşını alabilmeli, spawner’ı
+alamamalıdır. Veli bir yuva açınca tek spawner almalı, yerde kopya ve
+günlükte fazladan işlem olmamalıdır.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,
