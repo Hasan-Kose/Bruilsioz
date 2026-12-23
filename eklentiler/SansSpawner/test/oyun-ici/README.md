@@ -19,6 +19,15 @@ dizindeki varsayılan `config.yml` dosyasını test sunucusuna kopyalarken yaln�
 ve yeniden başlatma ile geri alma sonrasında bloktaki kimlikle karşılaştırır.
 Sunucu kapandığında kimlik ve işlem günlüklerinin oluşmadığını da doğrular.
 
+`TRANSFER_TEST=1 node identity.js` için günlük açık, ayrı bir boş sunucu kullanın.
+Betik yalnızca geçici yapılandırmada `player-placed.owner-only` ayarını açar.
+Ali, kazandığı iki spawner'dan birini yerleştirip geri alır ve yere bırakarak
+Veli'ye verir. Veli aynı spawner'ı yerleştirir. Yeniden başlatmanın ardından
+blokta ilk spawner kimliği ve Veli'nin oyuncu kimliği bulunmalıdır. Ali'nin
+İpeksi Dokunuş ile geri alma isteği reddedilmeli, Veli tek eşya almalıdır.
+Betik her hareketin doğru oyuncuya yazıldığını ve ek işlem oluşmadığını da sınar.
+Bu seçenek `NO_AUDIT=1` ile birlikte kullanılamaz.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,

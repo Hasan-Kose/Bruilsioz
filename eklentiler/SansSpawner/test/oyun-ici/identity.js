@@ -5,6 +5,8 @@ const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
 const noAudit = process.env.NO_AUDIT === '1';
+const transferTest = process.env.TRANSFER_TEST === '1';
+if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split(/\r?\n/).filter(Boolean) : [];
@@ -60,28 +62,110 @@ async function win(bot, n) {
     current[2] === 'WIN_BYPASS' && item?.count === 1 && current.at(-1) === 'ZOMBIE');
   return current[1];
 }
-async function blockIdentity(expected) {
-  const data = await H.cmdWait('data get block 3 -60 0', /following block data|not a block entity/);
-  check('Blok kimliği, tür ve sahiplik', data?.includes('sansspawner:spawner_id') &&
-    data.includes(expected) && data.includes('minecraft:zombie') && data.includes('sansspawner:owner'));
+function playerId(name) {
+  const prefix = 'UUID of player ' + name + ' is ';
+  const value = H.lines.find(line => line.includes(prefix))?.split(prefix)[1]?.trim();
+  if (!value) throw new Error(name + ' UUID bulunamadı');
+  return value;
 }
-async function place(bot, key) {
+async function blockIdentity(expected, owner = 'Ali') {
+  const data = await H.cmdWait('data get block 3 -60 0', /following block data|not a block entity/);
+  // UUID açıklamada da görünebilir. Kalıcı anahtarların değerlerini denetle.
+  check('Blok kimliği, tür ve sahiplik (' + owner + ')',
+    data?.match(/"sansspawner:spawner_id":\s*"([^"]+)"/)?.[1] === expected &&
+    data.match(/"sansspawner:owner":\s*"([^"]+)"/)?.[1] === playerId(owner) &&
+    data.includes('minecraft:zombie'));
+}
+async function place(bot, key, remaining = 1) {
   const item = rewards(bot).find(it => id(it) === key);
   await bot.equip(item, 'hand');
   await bot.placeBlock(bot.blockAt(target.offset(0, -1, 0)), new H.Vec3(0, 1, 0));
-  await until(() => rewards(bot).length === 1 && bot.blockAt(target)?.name === 'spawner', 'Yerleştirilemedi');
-  await blockIdentity(key);
+  await until(() => rewards(bot).length === remaining && bot.blockAt(target)?.name === 'spawner', 'Yerleştirilemedi');
+  await blockIdentity(key, bot.username);
+}
+async function transfer(ali, key, kept) {
+  const drops = bot => Object.values(bot.entities).filter(e => e.name === 'item' && e.position.distanceTo(target) < 10);
+  const one = (bot, expected) => rewards(bot).length === 1 && rewards(bot)[0].count === 1 && id(rewards(bot)[0]) === expected;
+  let veli = await H.joinBot('Veli');
+  H.cmd('minecraft:gamemode survival Veli');
+  H.cmd('minecraft:tp Veli 0.5 -60 -4.5');
+  await H.sleep(800);
+  await ali.lookAt(new H.Vec3(0.5, -60, 2.5), true);
+  await ali.tossStack(rewards(ali).find(it => id(it) === key));
+  await until(() => drops(ali).length === 1, 'Devredilecek eşya yerde yok');
+  H.cmd('minecraft:tp Ali -4.5 -60 0.5');
+  // Fırlatılan eşya hareket ederken ilk konumunda beklemek yerine yere inmesini bekle.
+  const drop = drops(ali)[0];
+  await H.sleep(1500);
+  H.cmd('minecraft:tp Veli ' + drop.uuid);
+  await until(() => one(veli, key) && !drops(veli).length, 'Veli aynı kimlikli spawnerı almadı');
+  check('Devirde Ali ikinci eşyayı korudu, yerde kopya yok', one(ali, kept) && !drops(veli).length);
+  H.cmd('minecraft:tp Veli 0.5 -60 0.5');
+  await H.sleep(700);
+  await place(veli, key, 0);
+  ali.quit();
+  veli.quit();
+  await H.sleep(500);
+  await H.stopServer();
+
+  ali = await login();
+  veli = await H.joinBot('Veli');
+  H.cmd('minecraft:tp Veli 3.5 -60 -2.5');
+  await H.sleep(800);
+  await blockIdentity(key, 'Veli');
+  const from = ali.chatLog.length;
+  // Komuttan önce bakış yönünü sunucuda hedef bloğa sabitle.
+  await H.cmdWait('minecraft:tp Ali 0.5 -60 0.5 -90 20', /Teleported Ali/);
+  await H.sleep(300);
+  ali.chat('/sansspawner info');
+  check('Eski sahip bilgi komutunda Veli ve aynı kimliği görüyor',
+    await H.waitChat(ali, /Veli yerleştirdi/, 5000, from) && await H.waitChat(ali, new RegExp(key), 5000, from));
+
+  await ali.equip(ali.inventory.items().find(it => it.name === 'diamond_pickaxe'), 'hand');
+  const start = ali.chatLog.length;
+  const attempt = ali.dig(ali.blockAt(target)).catch(() => {});
+  check('Eski sahibin geri alma isteği reddedildi', await H.waitChat(ali, /Bu spawner size ait değil/, 6000, start));
+  await attempt;
+  await H.sleep(500);
+  await blockIdentity(key, 'Veli');
+  check('Reddedilen kırmada eşya veya hareket oluşmadı',
+    one(ali, kept) && !rewards(veli).length && !drops(veli).length && history().length === 5);
+
+  H.cmd('minecraft:tp Ali -4.5 -60 0.5');
+  H.cmd('minecraft:give Veli minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]');
+  const pick = () => veli.inventory.items().find(it => it.name === 'diamond_pickaxe');
+  await until(pick, 'Yeni sahibin kazması yok');
+  await veli.equip(pick(), 'hand');
+  await veli.dig(veli.blockAt(target));
+  await H.sleep(600);
+  H.cmd('minecraft:tp Veli 3.5 -60 0.5');
+  await until(() => one(veli, key), 'Yeni sahip spawnerı geri alamadı');
+  check('Veli tek eşya aldı, blok ve yerde kopya yok',
+    one(ali, kept) && veli.blockAt(target).name === 'air' && !drops(veli).length);
+  ali.quit();
+  veli.quit();
+  await H.sleep(500);
+  await H.stopServer();
+  const moves = history().map(row => row.split(' | ')).filter(row => row[1] === key);
+  check('Aynı kimlikte tüm işlemler doğru oyuncuya yazıldı',
+    history().length === 6 && moves.map(row => row[2] + '/' + row[4]).join() ===
+    'WIN_BYPASS/Ali,PLACE/Ali,DROP_SILK/Ali,PLACE/Veli,DROP_SILK/Veli' &&
+    moves.every(row => row[3] === playerId(row[4]) && row.at(-1) === 'ZOMBIE'));
+  check('Devir ek işlem yaratmadı', rows('transactions').length === 2 &&
+    rows('transactions').every(row => row.endsWith('| SUCCESS_BYPASS')));
 }
 (async () => {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv,'world')) || fs.existsSync(dir)) throw new Error('Boş yerel sunucu gerekli');
-  if (noAudit) {
+  if (noAudit || transferTest) {
     const config = fs.readFileSync(path.resolve(__dirname, '../../src/main/resources/config.yml'), 'utf8');
-    const disabled = config.replace(/^(audit-log:\r?\n  enabled: )true$/m, '$1false');
-    if (config === disabled) throw new Error('Varsayılan günlük ayarı bulunamadı');
+    const updated = transferTest
+      ? config.replace(/^  owner-only: false$/m, '  owner-only: true')
+      : config.replace(/^(audit-log:\r?\n  enabled: )true$/m, '$1false');
+    if (config === updated) throw new Error('Varsayılan test ayarı bulunamadı');
     fs.mkdirSync(dir);
-    fs.writeFileSync(path.join(dir, 'config.yml'), disabled, { flag: 'wx' });
+    fs.writeFileSync(path.join(dir, 'config.yml'), updated, { flag: 'wx' });
   }
   let bot = await login();
   H.cmd('op Ali');
@@ -116,6 +200,10 @@ async function place(bot, key) {
     rewards(bot).map(id).sort().join() === [a,b].sort().join());
   H.cmd('minecraft:tp Ali 0.5 -60 0.5 0 0');
   await H.sleep(700);
+  if (transferTest) {
+    await transfer(bot, a, b);
+    process.exit(H.summary() ? 1 : 0);
+  }
   await place(bot, a);
   if (!noAudit) {
     await until(() => history().length >= 5, 'Kimlik kaydı eksik');
