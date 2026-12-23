@@ -61,6 +61,20 @@ async function access(allow) {
   if (!ok) throw new Error('Yetki değişimi doğrulanamadı');
 }
 
+async function rankBonus(enabled) {
+  const ok = await H.cmdWait('lp user Ali permission set sansspawner.bonus.5 ' + enabled,
+    new RegExp('Set sansspawner\\.bonus\\.5 to ' + enabled + ' for ali', 'i'), 10000);
+  if (!ok) throw new Error('Rütbe izni değiştirilemedi');
+}
+
+async function quote(bot, chance) {
+  const menu = await open(bot, pos);
+  await waitFor(() => menu.slots.slice(0, 45).some(slot =>
+    slot?.customLore?.some(line => H.text(line).includes('Bu denemede kazanma payı %' + chance + '.'))),
+    'Beklenen şans menüye yansımadı: %' + chance);
+  return menu;
+}
+
 const fields = ['attempts', 'successes', 'rate', 'spent', 'spent_raw'];
 const empty = '0|0|0|0|0.00';
 
@@ -102,7 +116,18 @@ async function counters(stage, paid = empty) {
   await counters('Yetki kaybı');
   H.check('İptal ve yetki reddinde kayıt ve ücret yok', !rows().length && await balance(ali) === 100000);
 
-  await open(ali, pos);
+  // Kullanım izni sürerken yalnızca rütbe bonusu kalkar. Eski teklifle ücret alınmamalı.
+  await rankBonus(true);
+  const boosted = await quote(ali, 70);
+  await rankBonus(false);
+  if (ali.currentWindow !== boosted) throw new Error('Bonuslu teklif açık kalmadı');
+  await choose(ali, 31, /Bedel ya da şans değişti/);
+  H.check('Bonus kaybında kayıt, ücret veya ödül yok, blok yerinde',
+    !rows().length && await balance(ali) === 100000 && items(ali) === 0 &&
+    ali.blockAt(pos).name === 'spawner');
+  await counters('Rütbe bonusu kaybı');
+
+  await quote(ali, 65);
   H.cmd('eco set Ali 100');
   if (await balance(ali) !== 100) throw new Error('Test bakiyesi ayarlanamadı');
   await choose(ali, 31);
