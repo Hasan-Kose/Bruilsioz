@@ -2,6 +2,7 @@ package com.grainlord.sansspawner.menu;
 
 import com.grainlord.sansspawner.Pixels;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
@@ -14,6 +15,30 @@ public final class LoreFrameTest {
 
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError(message);
+    }
+
+    private static void checkCenter(Component padded, int card, int text, String label) {
+        int left = Pixels.width(padded) - text;
+        int right = card - left - text;
+        check(left >= 0 && right >= 0 && Math.abs(left - right) <= 4,
+                label + " ortalanmadı, kenarlar " + left + " ve " + right + " px");
+    }
+
+    private static void checkAlignment(Component title) {
+        // Tek ve çift genişliklerde kartın gerçek sınırını bazen çizgi, bazen düz satır belirler.
+        for (int px = LoreFrame.MIN_WIDTH; px <= 300; px++) {
+            String suffix = px % 2 == 0 ? "" : "t";
+            String row = "i".repeat((px - Pixels.width(suffix)) / 2) + suffix;
+            var result = LoreFrame.build(title, List.of("<cizgi:#FFD84D:#5CC8FF>", row,
+                    "<orta>Bakiye", "<baslik:#FFD84D>ÖDÜL"), Component::text);
+            int card = Math.max(px, Pixels.width(result.lore().getFirst()));
+            check(Pixels.width(result.lore().get(1)) == px, "Düz satır değişti");
+            checkCenter(result.name(), card, Pixels.width(title), "Kalın ad");
+            checkCenter(result.lore().get(2), card, Pixels.width("Bakiye"), "Açıklama");
+            TextComponent header = (TextComponent) result.lore().get(3);
+            int lead = Pixels.width(header.content());
+            checkCenter(header, card, Pixels.width(header) - lead, "Bölüm başlığı");
+        }
     }
 
     public static void main(String[] args) {
@@ -39,6 +64,10 @@ public final class LoreFrameTest {
         var wide = LoreFrame.build(title, lines, s -> Component.text(s.equals("Bakiye") ? "9".repeat(90) : s));
         check(Pixels.width(wide.lore().getFirst()) == 540, "Uzun satıra göre çizgi genişlemedi");
         check(first.equals(LoreFrame.build(title, lines, Component::text)), "İlk kart yeniden üretilemedi");
+        checkAlignment(title);
+        var plain = LoreFrame.build(title, List.of("<orta>Bakiye"), Component::text);
+        check(plain.name().equals(title) && plain.lore().equals(List.of(Component.text("Bakiye"))),
+                "Çizgisiz kartın hizası değişti");
         System.out.println("LoreFrameTest OK");
     }
 }

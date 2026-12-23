@@ -99,11 +99,14 @@ final class LoreFrame {
                 wb = Math.max(wb, widths[i] + (l.kind() == Kind.HEAD ? 16 : 0));
             }
         }
+        // En yakın tam boşluğa yuvarlanan çizgi, en uzun metinden daha geniş olabilir.
+        int ruleSpaces = Math.round(wb / 4f);
+        wb = Math.max(wb, ruleSpaces * 4);
         List<Component> out = new ArrayList<>(lines.size());
         for (int i = 0; i < lines.size(); i++) {
             Line l = lines.get(i);
             out.add(switch (l.kind()) {
-                case RULE -> rule(Math.round(wb / 4f), l.a(), l.b());
+                case RULE -> rule(ruleSpaces, l.a(), l.b());
                 case HEAD -> head(l, wb, widths[i]);
                 case CENTER -> center(l.text(), wb, widths[i]);
                 case PLAIN -> l.text();
@@ -112,16 +115,19 @@ final class LoreFrame {
         return new Result(center(name, wb, nameWidth), out);
     }
 
-    /** Satırın önüne, kart ortasına gelecek kadar boşluk koyar (boşluk 4 px; ±2 px sapar). */
+    /** İki kenar toplam 8 px büyür. En yakın boşluğu seç, eşitlikte kısa olanı koru. */
+    private static String padding(int freePixels) {
+        return " ".repeat((freePixels + 3) / 8);
+    }
+
     private static Component center(Component c, int wb, int width) {
-        int pad = (wb - width) / 2;
-        return pad < 4 ? c : Component.text(Pixels.spaces(pad)).append(c);
+        String pad = padding(wb - width);
+        return pad.isEmpty() ? c : Component.text(pad).append(c);
     }
 
     private static Component head(Line l, int wb, int w) {
         int side = Math.max(2, (wb - w) / 8);
-        int lead = (wb - (8 * side + w)) / 2;
-        return Component.text(Pixels.spaces(Math.max(0, lead)))
+        return Component.text(padding(wb - w - 8 * side))
                 .append(fade(side, GROUND, l.a(), false))
                 .append(l.text())
                 .append(fade(side, GROUND, l.a(), true));
