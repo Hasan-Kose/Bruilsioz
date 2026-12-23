@@ -4,7 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
 const pos = new H.Vec3(0, -60, 2);
-const audit = path.join(process.env.SRV, 'plugins/SansSpawner/logs/spawner-transactions.log');
+const dir = path.join(process.env.SRV, 'plugins/SansSpawner');
+const audit = path.join(dir, 'logs/spawner-transactions.log');
 const CONFIRM = 31;
 const records = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
 const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
@@ -34,6 +35,19 @@ async function open(bot) {
   const w = await win;
   bot.setControlState('sneak', false);
   if (w.inventoryStart !== 45 || !w.slots[CONFIRM]) throw new Error('Beklenmeyen menü');
+  return w;
+}
+
+// İlk renkli bölmeyi bekle. Sabit bir gecikme, animasyon bitince çıkışa yol açabilir.
+async function meter(bot, window, complete) {
+  const end = Date.now() + 4000;
+  while (Date.now() < end && bot.currentWindow === window) {
+    const count = window.slots.slice(19, 26).filter(it => /^(lime|red)_stained_glass_pane$/.test(it?.name)).length;
+    if (count === 7 && !complete) throw new Error('Gösterge tamamlanmadan çıkış yapılamadı');
+    if (complete ? count === 7 : count > 0) return count;
+    await H.sleep(10);
+  }
+  throw new Error(bot.username + ' göstergesi beklenen aşamaya ulaşmadı');
 }
 
 async function reconnect(bot) {
@@ -71,6 +85,11 @@ async function verify(label, bots, before, start, required) {
 }
 
 (async () => {
+  const props = fs.readFileSync(path.join(process.env.SRV, 'server.properties'), 'utf8');
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+      fs.existsSync(path.join(process.env.SRV, 'world')) || fs.existsSync(dir)) {
+    throw new Error('Temiz yerel sunucu gerekli');
+  }
   await H.startServer();
   let ali = await join('Ali'), veli = await join('Veli');
   for (const bot of [ali, veli]) {
@@ -84,6 +103,17 @@ async function verify(label, bots, before, start, required) {
   await open(ali);
   ali = await reconnect(ali);
   await verify('Onaysız çıkış', [ali], before, start, 0);
+
+  // Bir oyuncunun çıkışı diğer oyuncunun aynı bloktaki animasyonunu durdurmamalı.
+  const [first, other] = await Promise.all([open(ali), open(veli)]);
+  const filled = await meter(ali, first, false);
+  ali = await reconnect(ali);
+  H.check('Yarım göstergeden sonra eski menü açılmadı', !ali.currentWindow, filled + '/7');
+  await meter(veli, other, true);
+  await veli.clickWindow(40, 0, 0);
+  await H.sleep(300);
+  H.check('İkinci oyuncu tamamlanan menüden vazgeçti', !veli.currentWindow);
+  await verify('Animasyon sırasında çıkış', [ali, veli], before, start, 0);
 
   await Promise.all([open(ali), open(veli)]);
   const from = [ali.chatLog.length, veli.chatLog.length];
