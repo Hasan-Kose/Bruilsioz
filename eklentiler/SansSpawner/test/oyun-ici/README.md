@@ -7,6 +7,12 @@ desteklenmeyen tür, çift tık onayı, uzaklaşma, iki oyuncunun aynı anda ona
 envanter dolu ve OP bypass. Şans config'te %100 / %0 yapılarak sonuç kesinleştirilir;
 test bitince config eski hâline döner.
 
+`node identity.js` boş bir yerel Paper sunucusunda aynı konumdan iki yetkili
+kazanımı yapar. Bot yetkisini bıraktıktan sonra birini yerleştirir. Gerçek sunucu
+yeniden başlatması, bilgi komutu, İpeksi Dokunuş ve tekrar yerleştirme boyunca
+iki UUID'nin ayrı kaldığını ve kimlik günlüğünün ekonomi kayıtlarına karışmadığını
+denetler. Varsayılan yapılandırma ve aşağıdaki `SRV` ile `JAVA` değişkenleri gerekir.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,

@@ -226,6 +226,10 @@ public final class SansSpawnerCommand implements BasicCommand {
         } else {
             String owner = cs.getPersistentDataContainer().get(Keys.OWNER, PersistentDataType.STRING);
             m().line(p, "info.player-placed", Placeholder.unparsed("owner", ownerName(owner)));
+            UUID id = SpawnerService.identity(cs.getPersistentDataContainer().get(Keys.SPAWNER_ID, PersistentDataType.STRING));
+            if (id != null) {
+                m().line(p, "info.identity", Placeholder.unparsed("id", id.toString()));
+            }
         }
         m().line(p, "info.type", Placeholder.parsed("mob", mob), Placeholder.unparsed("type", typeName));
         SpawnerEntry entry = type == null ? null : plugin.settings().spawners.get(type);

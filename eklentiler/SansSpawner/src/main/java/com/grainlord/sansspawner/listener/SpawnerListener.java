@@ -38,11 +38,14 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 public final class SpawnerListener implements Listener {
 
     private final SansSpawnerPlugin plugin;
-    private final Map<BlockBreakEvent, EntityType> pendingSilk = new IdentityHashMap<>();
+    private record SilkDrop(EntityType type, UUID id, boolean silkTouch) {}
+
+    private final Map<BlockBreakEvent, SilkDrop> pendingSilk = new IdentityHashMap<>();
     private final Set<BlockBreakEvent> noDropBreaks = Collections.newSetFromMap(new IdentityHashMap<>());
 
     public SpawnerListener(SansSpawnerPlugin plugin) {
@@ -216,22 +219,17 @@ public final class SpawnerListener implements Listener {
                 return;
             }
         }
-        // Silk Spawner tek başına kullanıldığında eşyayı ExcellentEnchants verir.
-        if (!silkTouch) {
-            return;
-        }
         EntityType type = cs.getSpawnedType();
         if (type == null) {
             return;
         }
-        e.setDropItems(false);
-        e.setExpToDrop(0);
-        // İki büyü aynı kazmadaysa önce ExcellentEnchants'ın sonucunu bekle.
-        if (silkSpawner) {
-            pendingSilk.put(e, type);
-            return;
+        UUID id = SpawnerService.identity(cs.getPersistentDataContainer().get(Keys.SPAWNER_ID, PersistentDataType.STRING));
+        if (silkTouch) {
+            e.setDropItems(false);
+            e.setExpToDrop(0);
         }
-        dropSpawner(e, type);
+        // Kimliksiz eski bloklara yalnızca eşya çıktığında kalıcı kimlik verilir.
+        pendingSilk.put(e, new SilkDrop(type, id == null ? UUID.randomUUID() : id, silkTouch));
     }
 
     private static boolean hasSilkSpawner(Player p) {
@@ -243,13 +241,29 @@ public final class SpawnerListener implements Listener {
     // Yalnızca o kırma olayı sürerken aynı blokta oluşan spawner eşyasını engelle.
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onSpawnerDrop(ItemSpawnEvent e) {
-        if (noDropBreaks.isEmpty() || e.getEntity().getItemStack().getType() != Material.SPAWNER) {
+        if ((noDropBreaks.isEmpty() && pendingSilk.isEmpty()) || e.getEntity().getItemStack().getType() != Material.SPAWNER) {
             return;
         }
         Block block = e.getLocation().getBlock();
         for (BlockBreakEvent breaking : noDropBreaks) {
             if (breaking.getBlock().equals(block)) {
                 e.setCancelled(true);
+                return;
+            }
+        }
+        // Silk Spawner doğrudan eşya çıkardıysa aynı kırma için ikinci eşya üretme.
+        for (var entry : pendingSilk.entrySet()) {
+            BlockBreakEvent breaking = entry.getKey();
+            if (!breaking.isCancelled() && breaking.getBlock().equals(block) && hasSilkSpawner(breaking.getPlayer())) {
+                SilkDrop drop = entry.getValue();
+                ItemStack stack = e.getEntity().getItemStack();
+                if (stack.getAmount() != 1) {
+                    return;
+                }
+                pendingSilk.remove(breaking);
+                service().identify(stack, drop.id());
+                e.getEntity().setItemStack(stack);
+                service().recordIdentity(drop.id(), "DROP_EE", breaking.getPlayer(), BlockKey.of(block), drop.type());
                 return;
             }
         }
@@ -263,16 +277,20 @@ public final class SpawnerListener implements Listener {
         }
         // İptal edilmiş olayları da temizle. Silk Spawner tetiklendiğinde ExcellentEnchants
         // kendi eşyasını düşürür ve HIGH sırasında dropItems değerini tekrar true yapar.
-        EntityType type = pendingSilk.remove(e);
-        if (type != null && !e.isCancelled() && !e.isDropItems()) {
-            dropSpawner(e, type);
+        SilkDrop drop = pendingSilk.remove(e);
+        if (drop != null && drop.silkTouch() && !e.isCancelled() && !e.isDropItems()) {
+            dropSpawner(e, drop);
         }
     }
 
-    private void dropSpawner(BlockBreakEvent e, EntityType type) {
+    private void dropSpawner(BlockBreakEvent e, SilkDrop drop) {
+        EntityType type = drop.type();
         Player p = e.getPlayer();
         Block block = e.getBlock();
-        block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), service().createItem(type, 1));
+        ItemStack reward = service().createItem(type, 1);
+        service().identify(reward, drop.id());
+        block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), reward);
+        service().recordIdentity(drop.id(), "DROP_SILK", p, BlockKey.of(block), type);
         plugin.messages().send(p, "silk-pickup", Placeholder.parsed("mob", service().displayName(type)));
     }
 
@@ -303,7 +321,15 @@ public final class SpawnerListener implements Listener {
         }
         // Vanilla, OP olmayan oyunculara eşyadaki blok verisini uygulamaz; türü kendimiz yazıyoruz.
         EntityType type = SpawnerService.itemType(e.getItemInHand());
+        UUID id = SpawnerService.identity(e.getItemInHand().getPersistentDataContainer()
+                .get(Keys.SPAWNER_ID, PersistentDataType.STRING));
+        if (id != null) {
+            cs.getPersistentDataContainer().set(Keys.SPAWNER_ID, PersistentDataType.STRING, id.toString());
+        }
         SpawnerService.markPlayerPlaced(cs, e.getPlayer().getUniqueId(), type);
+        if (id != null) {
+            service().recordIdentity(id, "PLACE", e.getPlayer(), BlockKey.of(block), cs.getSpawnedType());
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -55,6 +55,18 @@ Oyuncunun koyduğu her spawner `player_placed = 1` ve `owner = <UUID>` alır. E�
 `sansspawner:mob` anahtarında da tutulur, çünkü vanilla OP olmayan oyunculara eşyadaki blok
 verisini uygulamaz.
 
+**Spawner kimliği** Her kazanımda spawner'a benzersiz bir UUID verilir. Kimliği eşya
+açıklamasında veya bloğa bakıp `/sansspawner info` yazarak görebilirsiniz.
+`sansspawner:spawner_id` eşya ile blok arasında taşınır. Sahibi değişse de
+kimlik korunur. Farklı kimlikteki spawner'lar aynı yuvada birikmez.
+Kimliksiz eski bir oyuncu spawner'ı ilk kez eşya olarak geri alındığında kimlik kazanır.
+`/sansspawner unmark` bloğu doğal hâline döndürürken kimliği de kaldırır.
+
+`audit-log.enabled` açıkken `plugins/SansSpawner/logs/spawner-identities.log`
+dosyasına zaman, spawner kimliği, işlem, oyuncu UUID'si ve adı, konum ve tür yazılır.
+`WIN` ve `WIN_BYPASS` kazanımı, `PLACE` yerleştirmeyi, `DROP_SILK` ve `DROP_EE`
+kırılan bloktan eşya çıkmasını gösterir. Günlük kapalıyken kimlik eşyada ve blokta kalır.
+
 **Şans:** `temel + İpeksi Dokunuş bonusu + rütbe bonusu`, en fazla `max-total-chance` (%85).
 Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (toplanmaz).
 `sansspawner.bypass` ödemesiz ve %100'dür.

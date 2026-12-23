@@ -14,6 +14,9 @@ public final class Keys {
     /** Eşya: spawner'ın mob türü (EntityType anahtarı, ör. minecraft:zombie). */
     public static final NamespacedKey ITEM_MOB = new NamespacedKey("sansspawner", "mob");
 
+    /** Aynı spawner eşyası ve yerleştirildiği blok arasında taşınan UUID. */
+    public static final NamespacedKey SPAWNER_ID = new NamespacedKey("sansspawner", "spawner_id");
+
     private Keys() {
     }
 }

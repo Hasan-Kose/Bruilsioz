@@ -194,6 +194,7 @@ menu:
   rank-none: "<white>Rütbeniz ek şans vermiyor."
 
 info:
+  identity: "<!italic><dark_gray>▸ <gray>ᴋɪᴍʟɪᴋ <dark_gray>› <#5CC8FF><id>"
   header: "<#33EEBB>❖ şᴀɴs ʙɪʟɢɪsɪ"
   not-spawner: "<gray>Önünüzde (6 blok) bir spawner yok. <dark_gray>(<#FF5C5C>✘</#FF5C5C>)</dark_gray>"
   natural: "<dark_gray>▸ <gray>ᴋöᴋᴇɴ <dark_gray>› <white>Bu spawner <#5CFF8A>doğal</#5CFF8A><white>."

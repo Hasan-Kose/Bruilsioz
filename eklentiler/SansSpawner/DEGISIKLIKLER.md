@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Kalıcı spawner kimliği · 23 Aralık 2026
+
+Kazanılan spawner'ın kimliği eşya açıklamasında ve `/sansspawner info` çıktısında
+görünür. Yerleştirme, yeniden başlatma ve İpeksi Dokunuş veya ExcellentEnchants
+ile geri alma sırasında aynı kimlik korunur. Hareketler ekonomi günlüğünden ayrı
+olarak `spawner-identities.log` dosyasına kaydedilir.
+
 ### Şans göstergesi · 23 Aralık 2026
 
 Onay menüsündeki gösterge, yedinci yuvayı doldurduğu anda animasyon
@@ -146,7 +153,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`8f8b82ed03616cf80e2fa20ae50abda82b7a98e1354c3c4bb96b6b3600910e32`.
+`719ed8e4949773fbf0119ada9dfa9e95c2f0de1c56677efe183866d48d2c027a`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

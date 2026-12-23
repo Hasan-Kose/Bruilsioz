@@ -239,12 +239,18 @@ async function testOwners(ali, veli) {
   }
   H.cmd('setblock 3 -61 0 minecraft:stone');
   await H.sleep(300);
-  await ali.equip(ali.inventory.items().find(i => i.name === 'spawner'), 'hand');
+  const reward = ali.inventory.items().find(i => i.name === 'spawner');
+  const identity = H.text(reward.customLore).match(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/)?.[0];
+  const movements = fs.readFileSync(path.join(path.dirname(audit), 'spawner-identities.log'), 'utf8').trim().split(/\r?\n/);
+  H.check('Yalnızca kazanan ödülün kimliği kaydedildi', identity && movements.length === 1 &&
+    movements[0].includes(' | ' + identity + ' | WIN | '));
+  await ali.equip(reward, 'hand');
   await ali.placeBlock(ali.blockAt(new H.Vec3(3, -61, 0)), new H.Vec3(0, 1, 0));
   await H.sleep(600);
   const owner = rows()[n - 1].split(' | ')[1];
   H.check('İşlemdeki oyuncu Ali', H.lines.some(line => line.includes('UUID of player Ali is ' + owner)));
   const placed = data => data && data.includes('sansspawner:player_placed') &&
+    data.includes('sansspawner:spawner_id') && data.includes(identity) &&
     data.includes('sansspawner:owner') && data.includes(owner) && data.includes('minecraft:zombie');
   H.check('Yerleştirilen blokta tür ve sahip doğru', placed(await blockData()));
   const saved = rows();

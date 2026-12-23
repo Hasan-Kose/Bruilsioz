@@ -386,7 +386,11 @@ public final class SpawnerService {
             }
 
             if (win) {
-                boolean dropped = give(p, createItem(q.entry().type(), 1));
+                UUID id = UUID.randomUUID();
+                ItemStack reward = createItem(q.entry().type(), 1);
+                identify(reward, id);
+                boolean dropped = give(p, reward);
+                recordIdentity(id, q.bypass() ? "WIN_BYPASS" : "WIN", p, key, q.entry().type());
                 successEffects(p, center);
                 m().send(p, "success", resolvers(p, q));
                 if (dropped) {
@@ -481,6 +485,39 @@ public final class SpawnerService {
         return "<lang:" + type.translationKey() + "> Spawnerı";
     }
 
+    /** Kimlik için görünür yazıya veya oyuncunun UUID’sine güvenilmez. */
+    public static UUID identity(String raw) {
+        if (raw == null || raw.length() != 36) {
+            return null;
+        }
+        try {
+            UUID id = UUID.fromString(raw);
+            return id.toString().equalsIgnoreCase(raw) ? id : null;
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    /** ExcellentEnchants tarafından oluşturulan eşyanın da türünü ve mevcut açıklamasını korur. */
+    public void identify(ItemStack item, UUID id) {
+        item.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(Keys.SPAWNER_ID, PersistentDataType.STRING, id.toString());
+            List<Component> previous = meta.lore();
+            List<Component> lore = previous == null ? new ArrayList<>() : new ArrayList<>(previous);
+            if (lore.size() < 256) {
+                lore.add(m().get("info.identity", Placeholder.unparsed("id", id.toString())));
+                meta.lore(lore);
+            }
+        });
+    }
+
+    public void recordIdentity(UUID id, String action, Player player, BlockKey key, EntityType type) {
+        if (s().auditLog) {
+            plugin.audit().writeIdentity(id + " | " + action + " | " + player.getUniqueId()
+                    + " | " + player.getName() + " | " + key + " | " + type);
+        }
+    }
+
     /** Mob türü korunmuş spawner eşyası. */
     public ItemStack createItem(EntityType type, int amount) {
         ItemStack item = ItemStack.of(Material.SPAWNER, amount);
@@ -552,6 +589,7 @@ public final class SpawnerService {
         PersistentDataContainer pdc = cs.getPersistentDataContainer();
         pdc.remove(Keys.PLAYER_PLACED);
         pdc.remove(Keys.OWNER);
+        pdc.remove(Keys.SPAWNER_ID);
         cs.update(true, false);
     }
 

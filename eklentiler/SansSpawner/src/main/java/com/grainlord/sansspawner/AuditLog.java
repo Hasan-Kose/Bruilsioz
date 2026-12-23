@@ -38,12 +38,21 @@ public final class AuditLog {
 
     public void write(String line) {
         // Vault hata metni birden fazla satır içerse de her deneme tek kayıt olmalı.
+        append(file, line);
+    }
+
+    /** Kimlik hareketleri ekonomi raporundaki işlem sayısına karışmaz. */
+    public void writeIdentity(String line) {
+        append(file.resolveSibling("spawner-identities.log"), line);
+    }
+
+    private void append(Path target, String line) {
         String stamped = LocalDateTime.now().format(TIME) + " | "
                 + LINE_BREAK.matcher(line).replaceAll(" ") + System.lineSeparator();
         writer.execute(() -> {
             try {
-                Files.createDirectories(file.getParent());
-                try (BufferedWriter w = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+                Files.createDirectories(target.getParent());
+                try (BufferedWriter w = Files.newBufferedWriter(target, StandardCharsets.UTF_8,
                         StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
                     w.write(stamped);
                 }
