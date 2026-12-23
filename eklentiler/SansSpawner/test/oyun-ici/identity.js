@@ -4,6 +4,7 @@ const path = require('path');
 const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
+const noAudit = process.env.NO_AUDIT === '1';
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split(/\r?\n/).filter(Boolean) : [];
@@ -35,6 +36,7 @@ async function login() {
   return bot;
 }
 async function win(bot, n) {
+  const previous = rewards(bot).map(id);
   H.cmd('minecraft:setblock 0 -60 2 minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
   await until(() => bot.blockAt(source)?.name === 'spawner', 'Doğal blok yok');
   bot.setQuickBarSlot(8);
@@ -45,8 +47,13 @@ async function win(bot, n) {
   await until(() => bot.currentWindow?.inventoryStart === 45, 'Menü açılmadı');
   bot.setControlState('sneak', false);
   await bot.clickWindow(31, 0, 0);
-  await until(() => rewards(bot).length === n && history().length === n &&
+  await until(() => rewards(bot).length === n && (noAudit || history().length === n) &&
     bot.blockAt(source)?.name === 'air', 'Ödül veya kayıt eksik');
+  if (noAudit) {
+    const item = rewards(bot).find(it => !previous.includes(id(it)));
+    check(n + '. ödülün günlükten bağımsız kimliği', item?.count === 1 && uuid.test(id(item)));
+    return id(item);
+  }
   const current = history()[n - 1].split(' | ');
   const item = rewards(bot).find(it => id(it) === current[1]);
   check(n + '. ödülün eşya kimliği, türü ve kaydı', uuid.test(current[1]) &&
@@ -69,6 +76,13 @@ async function place(bot, key) {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv,'world')) || fs.existsSync(dir)) throw new Error('Boş yerel sunucu gerekli');
+  if (noAudit) {
+    const config = fs.readFileSync(path.resolve(__dirname, '../../src/main/resources/config.yml'), 'utf8');
+    const disabled = config.replace(/^(audit-log:\r?\n  enabled: )true$/m, '$1false');
+    if (config === disabled) throw new Error('Varsayılan günlük ayarı bulunamadı');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, 'config.yml'), disabled, { flag: 'wx' });
+  }
   let bot = await login();
   H.cmd('op Ali');
   H.cmd('minecraft:setblock 3 -61 0 minecraft:stone');
@@ -103,13 +117,20 @@ async function place(bot, key) {
   H.cmd('minecraft:tp Ali 0.5 -60 0.5 0 0');
   await H.sleep(700);
   await place(bot, a);
-  await until(() => history().length >= 5, 'Kimlik kaydı eksik');
-  check('Tek kimlikte dört hareket', history().filter(r => r.split(' | ')[1] === a)
-    .map(r => r.split(' | ')[2]).join() === 'WIN_BYPASS,PLACE,DROP_SILK,PLACE');
-  check('Ekonomi günlüğünde yalnızca iki kazanım', rows('transactions').length === 2 &&
-    rows('transactions').every(r => r.endsWith('| SUCCESS_BYPASS')));
+  if (!noAudit) {
+    await until(() => history().length >= 5, 'Kimlik kaydı eksik');
+    check('Tek kimlikte dört hareket', history().filter(r => r.split(' | ')[1] === a)
+      .map(r => r.split(' | ')[2]).join() === 'WIN_BYPASS,PLACE,DROP_SILK,PLACE');
+    check('Ekonomi günlüğünde yalnızca iki kazanım', rows('transactions').length === 2 &&
+      rows('transactions').every(r => r.endsWith('| SUCCESS_BYPASS')));
+  }
   bot.quit();
   await H.sleep(500);
   await H.stopServer();
+  // Kapanışta asenkron yazıcı kuyruğu boşaltıldıktan sonra kontrol et.
+  if (noAudit) {
+    check('Kimlik günlüğü oluşturulmadı', !fs.existsSync(path.join(dir, 'logs/spawner-identities.log')));
+    check('İşlem günlüğü oluşturulmadı', !fs.existsSync(path.join(dir, 'logs/spawner-transactions.log')));
+  }
   process.exit(H.summary() ? 1 : 0);
 })().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });

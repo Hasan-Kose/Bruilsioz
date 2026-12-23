@@ -13,6 +13,12 @@ yeniden başlatması, bilgi komutu, İpeksi Dokunuş ve tekrar yerleştirme boyu
 iki UUID'nin ayrı kaldığını ve kimlik günlüğünün ekonomi kayıtlarına karışmadığını
 denetler. Varsayılan yapılandırma ve aşağıdaki `SRV` ile `JAVA` değişkenleri gerekir.
 
+`NO_AUDIT=1 node identity.js` için ayrı bir boş sunucu kullanın. Betik kaynak
+dizindeki varsayılan `config.yml` dosyasını test sunucusuna kopyalarken yalnızca
+`audit-log.enabled` ayarını kapatır. UUID'leri doğrudan eşya açıklamasından okur
+ve yeniden başlatma ile geri alma sonrasında bloktaki kimlikle karşılaştırır.
+Sunucu kapandığında kimlik ve işlem günlüklerinin oluşmadığını da doğrular.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,
