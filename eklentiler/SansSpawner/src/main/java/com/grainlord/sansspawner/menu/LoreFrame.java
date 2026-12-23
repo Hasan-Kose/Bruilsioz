@@ -7,6 +7,7 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -31,6 +32,16 @@ final class LoreFrame {
     private static final TextColor GROUND = TextColor.color(0x100010);
     /** En dar kart genişliği (px): menüdeki kartların çizgileri aynı boyda dursun. */
     static final int MIN_WIDTH = 216;
+
+    // Önbellekte oyuncu metni yok, yalnızca renkli boşluklardan oluşan değişmez çizgiler var.
+    private static final int MAX_STRIPS = 128;
+    private static final int MAX_SPACES = 128;
+    private static final LinkedHashMap<Strip, Component> STRIPS = new LinkedHashMap<>();
+
+    private enum Style { RULE, LEFT, RIGHT }
+
+    private record Strip(int spaces, TextColor from, TextColor to, Style style) {
+    }
 
     private enum Kind { RULE, HEAD, CENTER, PLAIN }
 
@@ -78,35 +89,36 @@ final class LoreFrame {
             return new Result(name, out);
         }
 
-        int wb = Math.max(MIN_WIDTH, Pixels.width(name));
-        for (Line l : lines) {
-            switch (l.kind()) {
-                case PLAIN, CENTER -> wb = Math.max(wb, Pixels.width(l.text()));
-                case HEAD -> wb = Math.max(wb, Pixels.width(l.text()) + 16);
-                default -> {
-                }
+        int nameWidth = Pixels.width(name);
+        int wb = Math.max(MIN_WIDTH, nameWidth);
+        int[] widths = new int[lines.size()];
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
+            if (l.kind() != Kind.RULE) {
+                widths[i] = Pixels.width(l.text());
+                wb = Math.max(wb, widths[i] + (l.kind() == Kind.HEAD ? 16 : 0));
             }
         }
-        List<Component> out = new ArrayList<>();
-        for (Line l : lines) {
+        List<Component> out = new ArrayList<>(lines.size());
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
             out.add(switch (l.kind()) {
                 case RULE -> rule(Math.round(wb / 4f), l.a(), l.b());
-                case HEAD -> head(l, wb);
-                case CENTER -> center(l.text(), wb);
+                case HEAD -> head(l, wb, widths[i]);
+                case CENTER -> center(l.text(), wb, widths[i]);
                 case PLAIN -> l.text();
             });
         }
-        return new Result(center(name, wb), out);
+        return new Result(center(name, wb, nameWidth), out);
     }
 
     /** Satırın önüne, kart ortasına gelecek kadar boşluk koyar (boşluk 4 px; ±2 px sapar). */
-    static Component center(Component c, int wb) {
-        int pad = (wb - Pixels.width(c)) / 2;
+    private static Component center(Component c, int wb, int width) {
+        int pad = (wb - width) / 2;
         return pad < 4 ? c : Component.text(Pixels.spaces(pad)).append(c);
     }
 
-    private static Component head(Line l, int wb) {
-        int w = Pixels.width(l.text());
+    private static Component head(Line l, int wb, int w) {
         int side = Math.max(2, (wb - w) / 8);
         int lead = (wb - (8 * side + w)) / 2;
         return Component.text(Pixels.spaces(Math.max(0, lead)))
@@ -117,32 +129,39 @@ final class LoreFrame {
 
     /** n boşluk genişliğinde, a'dan b'ye akan üstü çizili çizgi (her 2 boşluk bir renk adımı). */
     static Component rule(int n, TextColor a, TextColor b) {
-        int steps = Math.max((n + 1) / 2, 1);
-        TextComponent.Builder out = Component.text();
-        for (int i = 0, k = 0; i < n; i += 2, k++) {
-            float t = steps == 1 ? 0 : (float) k / (steps - 1);
-            out.append(Component.text(" ".repeat(Math.min(2, n - i)), mix(a, b, t))
-                    .decoration(TextDecoration.STRIKETHROUGH, true));
-        }
-        return out.build();
+        return strip(new Strip(n, a, b, Style.RULE));
     }
 
-    /** Zeminden temaya açılan çizgi; reverse=true başlıktan uzaklaştıkça söner. */
     private static Component fade(int n, TextColor ground, TextColor theme, boolean reverse) {
+        return strip(new Strip(n, ground, theme, reverse ? Style.RIGHT : Style.LEFT));
+    }
+
+    private static synchronized Component strip(Strip key) {
+        int n = key.spaces();
+        Component cached = STRIPS.get(key);
+        if (cached != null) {
+            return cached;
+        }
         int steps = Math.max((n + 1) / 2, 1);
-        List<TextColor> cols = new ArrayList<>();
-        for (int k = 0; k < steps; k++) {
-            cols.add(mix(ground, theme, 0.3f + 0.7f * (steps == 1 ? 1 : (float) k / (steps - 1))));
-        }
-        if (reverse) {
-            java.util.Collections.reverse(cols);
-        }
         TextComponent.Builder out = Component.text();
-        for (int i = 0, k = 0; i < n; i += 2, k++) {
-            out.append(Component.text(" ".repeat(Math.min(2, n - i)), cols.get(Math.min(k, cols.size() - 1)))
+        for (int i = 0; i < n; i += 2) {
+            int k = key.style() == Style.RIGHT ? steps - 1 - i / 2 : i / 2;
+            float t = steps == 1 ? 0 : (float) k / (steps - 1);
+            if (key.style() != Style.RULE) {
+                t = steps == 1 ? 1 : 0.3f + 0.7f * t;
+            }
+            TextColor color = mix(key.from(), key.to(), t);
+            out.append(Component.text(" ".repeat(Math.min(2, n - i)), color)
                     .decoration(TextDecoration.STRIKETHROUGH, true));
         }
-        return out.build();
+        Component result = out.build();
+        if (n <= MAX_SPACES) {
+            if (STRIPS.size() >= MAX_STRIPS) {
+                STRIPS.pollFirstEntry();
+            }
+            STRIPS.put(key, result);
+        }
+        return result;
     }
 
     private static TextColor mix(TextColor a, TextColor b, float t) {

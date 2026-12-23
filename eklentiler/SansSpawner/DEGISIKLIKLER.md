@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Menü çizgileri ve piksel ölçümü · 23 Aralık 2026
+
+Kartı boyutlandırırken ve yazıyı ortalarken her satırın piksel genişliği
+bir kez hesaplanır. Aynı uzunluk, renk ve yöndeki çizgiler yeniden
+kullanılır. En fazla 128 çizgi saklanır. Oyuncuya özel metinler ve
+128 boşluktan uzun çizgiler bu önbelleğe alınmaz.
+
 ### Menü metinlerinin hazırlanması · 23 Aralık 2026
 
 Onay menüsü, sabit başlık ve açıklama satırlarını her açılışta yeniden
@@ -133,7 +140,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`bbc64cafce210e1995e1c30c1ebbb44d4349c9f23ab781dd93d4092b371b91fd`.
+`a78619cc06673b13df7c7238914d0bd96a04ef4419225590a4de5f58ab86e0d5`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 
