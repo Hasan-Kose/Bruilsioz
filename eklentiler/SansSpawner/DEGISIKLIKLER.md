@@ -2,6 +2,12 @@
 
 ## 1.1.0
 
+### Şans göstergesi · 23 Aralık 2026
+
+Onay menüsündeki gösterge, yedinci yuvayı doldurduğu anda animasyon
+görevini durdurur. Görevi kapatmak için iki oyun adımı sonra yapılan
+sekizinci çağrı kaldırıldı. Yuvaların dolma sırası ve hızı değişmedi.
+
 ### Menü çizgileri ve piksel ölçümü · 23 Aralık 2026
 
 Kartı boyutlandırırken ve yazıyı ortalarken her satırın piksel genişliği
@@ -140,7 +146,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`a78619cc06673b13df7c7238914d0bd96a04ef4419225590a4de5f58ab86e0d5`.
+`8f8b82ed03616cf80e2fa20ae50abda82b7a98e1354c3c4bb96b6b3600910e32`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

@@ -139,12 +139,15 @@ public final class ConfirmMenu implements InventoryHolder {
 
             @Override
             public void run() {
-                if (i >= METER_SIZE || inv.getViewers().isEmpty()) {
+                if (inv.getViewers().isEmpty()) {
                     menu.stopAnimation();
                     return;
                 }
                 inv.setItem(METER_FIRST + i, i < g ? win : lose);
                 i++;
+                if (i == METER_SIZE) {
+                    menu.stopAnimation();
+                }
             }
         }, 2L, 2L);
     }

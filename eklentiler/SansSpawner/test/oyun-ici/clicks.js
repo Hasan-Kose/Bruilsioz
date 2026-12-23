@@ -67,8 +67,19 @@ async function spawn() {
     await H.sleep(200);
   }
   if (ali.blockAt(pos).name !== 'spawner') await spawn();
-  await open(ali);
-  await H.sleep(1100);
+  const meterSlots = [];
+  const trackMeter = ({ windowId, slot }) => {
+    if (windowId === ali.currentWindow?.id && slot >= 19 && slot <= 25) meterSlots.push(slot);
+  };
+  ali._client.on('set_slot', trackMeter);
+  try {
+    await open(ali);
+    await H.sleep(1100);
+  } finally {
+    ali._client.off('set_slot', trackMeter);
+  }
+  H.check('Gösterge her yuvayı sırayla bir kez güncelledi',
+    meterSlots.join(',') === '19,20,21,22,23,24,25', meterSlots.join(','));
   const w = ali.currentWindow;
   const lore = i => w.slots[i].customLore.map(H.text).join(' ');
   H.check('Bilgi, onay ve vazgeç yuvaları', w.slots[4].name === 'spawner' &&
