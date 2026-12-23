@@ -159,7 +159,8 @@ public final class ConfirmMenu implements InventoryHolder {
     /** Ad ve açıklama messages.yml'deki {@code <key>-name} ve {@code <key>-lore} anahtarlarından gelir. */
     private static ItemStack item(Material mat, boolean glint, Messages m, String key, TagResolver r) {
         ItemStack it = ItemStack.of(mat);
-        LoreFrame.Result framed = LoreFrame.build(m.get(key + "-name", r), m.rawList(key + "-lore"), raw -> m.parse(raw, r));
+        LoreFrame.Result framed = LoreFrame.build(m.menuText(m.raw(key + "-name"), r),
+                m.rawList(key + "-lore"), raw -> m.menuText(raw, r));
         it.editMeta(meta -> {
             meta.displayName(plain(framed.name()));
             List<Component> lore = new ArrayList<>();

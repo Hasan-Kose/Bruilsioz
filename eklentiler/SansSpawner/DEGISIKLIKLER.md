@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Menü metinlerinin hazırlanması · 23 Aralık 2026
+
+Onay menüsü, sabit başlık ve açıklama satırlarını her açılışta yeniden
+ayrıştırmak yerine ilk açılışta hazırlanan metinleri kullanır. Bakiye,
+bedel, şans ve diğer yer tutucular her açılışta güncel değerlerle
+çözülür. Mesajlar yeniden yüklendiğinde eski metinler temizlenir.
+
 ### Uzaktan onay ve bölge yükleme · 23 Aralık 2026
 
 Oyuncu menü açıkken uzaklaşırsa eski onay, ücret alınmadan reddediliyordu.
@@ -126,7 +133,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`8bf3c83dd0b3e6291e37bec6adc4b58b98b5f49318501f946a6ce784c5e12e36`.
+`bbc64cafce210e1995e1c30c1ebbb44d4349c9f23ab781dd93d4092b371b91fd`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

@@ -1,0 +1,109 @@
+// Yerel ve boş bir Paper dünyasında, varsayılan bedel ve şanslarla çalışır.
+const fs = require('fs');
+const path = require('path');
+const H = require('./harness');
+const srv = process.env.SRV;
+const dir = path.join(srv, 'plugins/SansSpawner');
+const audit = path.join(dir, 'logs/spawner-transactions.log');
+const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+const pos = new H.Vec3(0, -60, 2);
+const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
+
+async function waitFor(read, error) {
+  const end = Date.now() + 15000;
+  for (;;) {
+    const value = read();
+    if (value) return value;
+    if (Date.now() >= end) throw new Error(error);
+    await H.sleep(100);
+  }
+}
+
+async function balance(bot) {
+  const line = await H.cmdWait('balance ' + bot.username, /Balance of (Ali|Veli): \$[\d,.]+/, 15000);
+  if (!line?.includes('Balance of ' + bot.username + ':')) throw new Error('Bakiye okunamadı');
+  return Number(line.split('$').pop().replace(/,/g, ''));
+}
+
+async function spawn(bots, at) {
+  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
+  await waitFor(() => bots.every(b => b.blockAt(at)?.name === 'spawner'), 'Spawner görünmüyor');
+}
+
+async function open(bot, at) {
+  bot.setQuickBarSlot(8);
+  bot.setControlState('sneak', true);
+  try {
+    await H.sleep(350);
+    await bot.lookAt(at.offset(0.5, 0.5, 0.5), true);
+    await bot.activateBlock(bot.blockAt(at));
+    return await waitFor(() => {
+      const w = bot.currentWindow;
+      return w?.inventoryStart === 45 && w.slots[31] && w;
+    }, 'Onay menüsü açılmadı');
+  } finally {
+    bot.setControlState('sneak', false);
+  }
+}
+
+const file = path.join(dir, 'messages.yml');
+async function reload(text) {
+  fs.writeFileSync(file, text);
+  if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Mesajlar yüklenemedi');
+}
+
+async function inspect(bot, amount, label) {
+  H.cmd('eco set ' + bot.username + ' ' + amount);
+  if (await balance(bot) !== amount) throw new Error('Test bakiyesi ayarlanamadı');
+  const w = await open(bot, pos);
+  await waitFor(() => /^(lime|red)_stained_glass_pane$/.test(w.slots[25]?.name), 'Gösterge tamamlanmadı');
+  const money = amount.toLocaleString('tr-TR');
+  const lore = H.text(w.slots[16].customLore);
+  H.check(bot.username + ' güncel bakiye', lore.includes('Hesabınızda ' + money + ' '), lore);
+  H.check(bot.username + ' onay durumu', w.slots[31].name === (amount >= 5000 ? 'lime_concrete' : 'gray_concrete'));
+  if (label) {
+    H.check(bot.username + ' özel başlık', H.text(w.slots[4].customName).trim() === label + ' ' + money + ' ⛃');
+    H.check(bot.username + ' özel satır', H.text(w.slots[4].customLore).includes(label + ' ' + money + ' ⛃'));
+  }
+  const snapshot = JSON.stringify(w.slots.slice(0, 45).map(it => it && [it.name, it.count, it.components]),
+    (_, value) => typeof value === 'bigint' ? String(value) : value);
+  await bot.clickWindow(40, 0, 0);
+  await waitFor(() => !bot.currentWindow, 'Menü kapanmadı');
+  return snapshot;
+}
+
+(async () => {
+  const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+      fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
+  await H.startServer();
+  const original = fs.readFileSync(file, 'utf8');
+  const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
+  const bots = [ali, veli];
+  try {
+    for (const bot of bots) {
+      H.cmd('deop ' + bot.username);
+      H.cmd('minecraft:gamemode survival ' + bot.username);
+      H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
+    }
+    await spawn(bots, pos);
+    const a = await inspect(ali, 12345);
+    const b = await inspect(veli, 321);
+    const custom = original.replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
+      .replace('Bu doğal spawner\'ı şansla alabilirsiniz.', 'Deneme <balance>');
+    await reload(custom);
+    await inspect(ali, 321, 'Deneme');
+    await inspect(veli, 12345, 'Deneme');
+    await reload(original);
+    H.check('Bakiye değişince düşük bakiye menüsü aynı', await inspect(ali, 321) === b);
+    H.check('Geri yüklenen normal menü aynı', await inspect(veli, 12345) === a);
+    H.check('İşlem, ödül ve ücret yok', !rows().length && bots.every(bot => items(bot) === 0) &&
+      await balance(ali) === 321 && await balance(veli) === 12345);
+  } finally {
+    fs.writeFileSync(file, original);
+    for (const bot of bots) bot.quit();
+  }
+  await H.sleep(500);
+  await H.stopServer();
+  process.exit(H.summary() ? 1 : 0);
+})().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });

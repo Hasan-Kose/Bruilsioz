@@ -12,12 +12,20 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /** messages.yml (MiniMessage). Eksik anahtarlar jar içindeki varsayılandan okunur. */
 public final class Messages {
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
+
+    // Sadece sabit biçim etiketleri güvenli. Yer tutucular ve bilinmeyen etiketler her açılışta çözülür.
+    private static final Pattern DYNAMIC_TAG = Pattern.compile(
+            "<(?!/?(?:#[a-fA-F0-9]{6}|gray|dark_gray|white|b|gradient(?::#[a-fA-F0-9]{6}){0,2})>)");
+    private final Map<String, Component> staticMenuText = new HashMap<>();
 
     private final YamlConfiguration yaml;
     private final Component prefix;
@@ -86,6 +94,20 @@ public final class Messages {
     /** Tek bir ham satırı bu dosyanın yer tutucularıyla (ve &lt;indent&gt; ile) çözer. */
     public Component parse(String raw, TagResolver... resolvers) {
         return MM.deserialize(raw, TagResolver.resolver(TagResolver.resolver(resolvers), indent));
+    }
+
+    /** Yalnızca menü dosyasındaki ham metinler için. Yeniden yüklemede Messages yenilenir. */
+    public Component menuText(String raw, TagResolver resolver) {
+        Component cached = staticMenuText.get(raw);
+        if (cached != null) {
+            return cached;
+        }
+        if (DYNAMIC_TAG.matcher(raw).find()) {
+            return parse(raw, resolver);
+        }
+        Component text = MM.deserialize(raw);
+        staticMenuText.put(raw, text);
+        return text;
     }
 
     public List<Component> list(String key, TagResolver... resolvers) {

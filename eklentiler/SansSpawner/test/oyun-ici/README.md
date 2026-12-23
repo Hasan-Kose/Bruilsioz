@@ -15,6 +15,13 @@ Normal çıkış için `node reconnect.js`, bağlantıyı aniden kesmek için
 `ABRUPT=1 node reconnect.js` kullanın. Her iki çalıştırmada da aşağıdaki `SRV`
 ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın.
 
+`node menu-text.js` boş bir yerel sunucuda varsayılan ayarlarla çalışır.
+İki botun bakiyelerini değiştirir, onay durumunu ve her oyuncunun kendi
+bakiyesini gördüğünü doğrular. Geçici `messages.yml` dosyasında bir başlığa
+ve bir açıklama satırına `<balance>` ekler. Yeniden yüklemeden sonra iki
+oyuncunun değerlerini ve özgün metinlere dönünce 45 yuvanın içeriğini
+karşılaştırır. Test yalnızca vazgeçme düğmesini kullanır.
+
 `unloaded.js` açık menüyle uzaklaşıldığında boşaltılan bölgenin onay
 sırasında yeniden yüklenmediğini doğrular. Aynı oyun adımında yüklenip
 boşalan bölgeleri de yakalamak için yalnızca yerel test sunucusunda
