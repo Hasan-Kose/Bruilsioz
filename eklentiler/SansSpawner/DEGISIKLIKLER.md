@@ -17,8 +17,12 @@ arka planda kaydeder. Ani kapanışta son başarılı kayıttan sonraki değişi
 kaybolabilir. Eklenti yalnızca yeni bir yerleştirme sırasında
 aynı kimliği önceki yüklü blokta doğrularsa çakışma uyarısı verir.
 
+Bu test paketi `385df92` kaynaklarından yeniden derlendi. JAR içindeki
+`META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
+tam kimliğini gösterir. Eklenti sınıfları ve varsayılan ayarlar değişmedi.
+
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`03fa9bd6ac047dfe482912a2688a5e92273c407121ceaf611d9f0ce5cd076986`.
+`8a8496c461384d7b51097d18820cf9a116d69079c45e42f014c5c86e60bd6ee7`.
 
 ## 1.1.0
 
