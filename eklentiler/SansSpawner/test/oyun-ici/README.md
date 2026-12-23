@@ -38,6 +38,13 @@ iki blok korunmalı, üçüncü konumda aynı kimlik için tek uyarı çıkmalı
 Ayrı bir geçici dünyada `NO_AUDIT=1 CRASH_TEST=1 node identity-conflict.js`
 ile konum dosyasının ve uyarının oluşmadığını doğrulayın.
 
+`INTERRUPTED_WRITE_TEST=1 node identity-conflict.js` için işlem günlüğü açık,
+boş ve geçici bir yerel sunucu kullanın. Test ilk konumun kaydını saklar,
+aynı kimliği başka bir konuma taşıdıktan sonra yukarıdaki ani kapanışı uygular.
+Paper kapalıyken eski kaydı ve son kaydın yarısını iki geçici dosya olarak
+bırakır. Yeniden açılışta son sağlam kayıt korunmalı, çakışma uyarısı yalnızca
+iki etkin konumu göstermeli ve sonraki yerleştirme ana kaydı güncellemelidir.
+
 `TRANSFER_TEST=1 node identity.js` için günlük açık, ayrı bir boş sunucu kullanın.
 Betik yalnızca geçici yapılandırmada `player-placed.owner-only` ayarını açar.
 Ali, kazandığı iki spawner'dan birini yerleştirip geri alır ve yere bırakarak

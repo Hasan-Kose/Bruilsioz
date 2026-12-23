@@ -5,7 +5,9 @@ const { randomUUID } = require('crypto');
 const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
-const crash = process.env.CRASH_TEST === '1';
+const interrupted = process.env.INTERRUPTED_WRITE_TEST === '1';
+const snapshot = path.join(dir, 'recent-placements.bin');
+const crash = interrupted || process.env.CRASH_TEST === '1';
 const restart = crash || process.env.RESTART_TEST === '1';
 const noAudit = process.env.NO_AUDIT === '1';
 const warnings = () => H.lines.filter(line => line.includes('Spawner kimliği çakışması'));
@@ -42,6 +44,7 @@ async function place(bot, p, key) {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Boş yerel sunucu gerekli');
+  if (interrupted && noAudit) throw new Error('Yarım kayıt testi için günlük açık olmalı');
   if (noAudit) {
     const config = fs.readFileSync(path.resolve(__dirname, '../../src/main/resources/config.yml'), 'utf8');
     const disabled = config.replace(/^(audit-log:\r?\n  enabled: )true$/m, '$1false');
@@ -57,6 +60,13 @@ async function place(bot, p, key) {
   for (const p of [A, B, C]) H.cmd('minecraft:setblock ' + coords(p.offset(0, -1, 0)) + ' minecraft:stone');
   await H.sleep(1200);
   await place(bot, A, first);
+  let older, committed;
+  if (interrupted) {
+    const end = Date.now() + 30000;
+    while (!fs.existsSync(snapshot) && Date.now() < end) await H.sleep(200);
+    check('İlk konum arka planda kaydedildi', fs.existsSync(snapshot));
+    older = fs.readFileSync(snapshot);
+  }
   H.cmd('minecraft:setblock ' + coords(A) + ' air');
   await H.sleep(400);
   await place(bot, A, other);
@@ -76,12 +86,23 @@ async function place(bot, p, key) {
     } else {
       await H.stopServer();
     }
+    if (interrupted) {
+      // Eski sürümde ilk kimlik A konumunda, son başarılı kayıtta B konumunda.
+      committed = fs.readFileSync(snapshot);
+      check('İki farklı kayıt oluştu', !committed.equals(older));
+      fs.writeFileSync(path.join(dir, 'recent-placements-101.tmp'), older, { flag: 'wx' });
+      fs.writeFileSync(path.join(dir, 'recent-placements-102.tmp'),
+        committed.subarray(0, Math.floor(committed.length / 2)), { flag: 'wx' });
+    }
     await H.startServer();
     bot = await H.joinBot('Ali');
     H.cmd('minecraft:tp Ali 0.5 -60 0.5');
     await H.sleep(1200);
     await verify(A, other);
     await verify(B, first);
+    if (interrupted) {
+      check('Geçici dosyalar son sağlam kaydı değiştirmedi', committed.equals(fs.readFileSync(snapshot)));
+    }
     check('Yeniden açılış tek başına uyarı üretmedi', !warnings().length);
   }
   await place(bot, C, first);
@@ -93,6 +114,9 @@ async function place(bot, p, key) {
   await H.stopServer();
   check('Konum dosyası sadece günlük açıkken oluştu',
     fs.existsSync(path.join(dir, 'recent-placements.bin')) === !noAudit);
+  if (interrupted) {
+    check('Yeni yerleştirme kapanışta kaydedildi', !committed.equals(fs.readFileSync(snapshot)));
+  }
   const audit = path.join(dir, 'logs/spawner-identities.log');
   if (noAudit) {
     check('Günlük kapalıyken kimlik kaydı ve uyarı yok', !fs.existsSync(audit) && !warnings().length);
