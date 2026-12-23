@@ -28,6 +28,14 @@ blokta ilk spawner kimliği ve Veli'nin oyuncu kimliği bulunmalıdır. Ali'nin
 Betik her hareketin doğru oyuncuya yazıldığını ve ek işlem oluşmadığını da sınar.
 Bu seçenek `NO_AUDIT=1` ile birlikte kullanılamaz.
 
+`TRANSFER_DISCONNECT=1 node identity.js` aynı devir testini iki ani bağlantı
+kesintisiyle çalıştırır. İlkinde spawner yerdeyken Ali'nin bağlantısı kesilir.
+Ali yeniden girdikten sonra Veli'nin o eşyayı aldığını bildiren paket gelir gelmez
+Veli'nin bağlantısı kesilir. Botlar tekrar bağlandığında her birinde beklenen
+kimliğe sahip tek spawner bulunmalı, yerde kopya kalmamalı ve devir ek bir
+işlem oluşturmamalıdır. Bu seçenek devir testini kendiliğinden açar ve
+`NO_AUDIT=1` ile birlikte kullanılamaz.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,

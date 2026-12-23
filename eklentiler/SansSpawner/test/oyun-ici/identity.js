@@ -5,7 +5,8 @@ const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
 const noAudit = process.env.NO_AUDIT === '1';
-const transferTest = process.env.TRANSFER_TEST === '1';
+const disconnect = process.env.TRANSFER_DISCONNECT === '1';
+const transferTest = disconnect || process.env.TRANSFER_TEST === '1';
 if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
@@ -83,6 +84,10 @@ async function place(bot, key, remaining = 1) {
   await until(() => rewards(bot).length === remaining && bot.blockAt(target)?.name === 'spawner', 'Yerleştirilemedi');
   await blockIdentity(key, bot.username);
 }
+async function confirmLogout(bot, from) {
+  check(bot.username + ' bağlantısının koptuğunu sunucu doğruladı',
+    await H.waitLine(new RegExp(bot.username + ' left the game'), 5000, from));
+}
 async function transfer(ali, key, kept) {
   const drops = bot => Object.values(bot.entities).filter(e => e.name === 'item' && e.position.distanceTo(target) < 10);
   const one = (bot, expected) => rewards(bot).length === 1 && rewards(bot)[0].count === 1 && id(rewards(bot)[0]) === expected;
@@ -97,7 +102,39 @@ async function transfer(ali, key, kept) {
   // Fırlatılan eşya hareket ederken ilk konumunda beklemek yerine yere inmesini bekle.
   const drop = drops(ali)[0];
   await H.sleep(1500);
-  H.cmd('minecraft:tp Veli ' + drop.uuid);
+  if (disconnect) {
+    const from = H.lines.length;
+    ali._client.socket.destroy();
+    await confirmLogout(ali, from);
+    const ground = drops(veli);
+    const stack = ground[0]?.getDroppedItem();
+    check('Gönderen yokken yerde yalnızca devredilen spawner var',
+      ground.length === 1 && ground[0].uuid === drop.uuid && stack?.name === 'spawner' &&
+      stack.count === 1 && id(stack) === key && !rewards(veli).length);
+    ali = await H.joinBot('Ali');
+    await until(() => one(ali, kept), 'Gönderenin diğer eşyası korunmadı');
+    check('Gönderen yeniden girince eşya yerde kaldı', drops(veli).length === 1 &&
+      drops(veli)[0].uuid === drop.uuid && history().length === 4);
+
+    // Envanter güncellemesini beklemeden, tam bu eşyanın alınma paketinde kes.
+    let collected = false;
+    const onCollect = (player, item) => {
+      if (player.id !== veli.entity.id || item.uuid !== drop.uuid) return;
+      collected = true;
+      veli._client.socket.destroy();
+    };
+    const start = H.lines.length;
+    veli.on('playerCollect', onCollect);
+    H.cmd('minecraft:tp Veli ' + drop.uuid);
+    await until(() => collected, 'Veli için teslim paketi gelmedi');
+    veli.removeListener('playerCollect', onCollect);
+    await confirmLogout(veli, start);
+    await until(() => !drops(ali).length, 'Alıcı çıkınca yerde eşya kaldı');
+    check('Alıcı çevrimdışıyken gönderene kopya dönmedi', one(ali, kept) && history().length === 4);
+    veli = await H.joinBot('Veli');
+  } else {
+    H.cmd('minecraft:tp Veli ' + drop.uuid);
+  }
   await until(() => one(veli, key) && !drops(veli).length, 'Veli aynı kimlikli spawnerı almadı');
   check('Devirde Ali ikinci eşyayı korudu, yerde kopya yok', one(ali, kept) && !drops(veli).length);
   H.cmd('minecraft:tp Veli 0.5 -60 0.5');
