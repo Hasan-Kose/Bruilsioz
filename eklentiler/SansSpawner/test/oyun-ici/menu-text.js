@@ -60,7 +60,16 @@ async function inspect(bot, amount, label) {
   const money = amount.toLocaleString('tr-TR');
   const lore = H.text(w.slots[16].customLore);
   H.check(bot.username + ' güncel bakiye', lore.includes('Hesabınızda ' + money + ' '), lore);
-  H.check(bot.username + ' onay durumu', w.slots[31].name === (amount >= 5000 ? 'lime_concrete' : 'gray_concrete'));
+  const affordable = amount >= 5000;
+  const difference = Math.abs(amount - 5000).toLocaleString('tr-TR');
+  const expected = affordable ? 'Denemeden sonra ' + difference + ' ⛃ kalır.' : 'Deneme için ' + difference + ' ⛃ akçe eksik.';
+  H.check(bot.username + ' kalan veya eksik akçe', lore.includes(expected), expected);
+  H.check(bot.username + ' onay durumu', w.slots[31].name === (affordable ? 'lime_concrete' : 'gray_concrete'));
+  const glint = w.slots[31].components.some(c => c.type === 'enchantment_glint_override' && c.data === true);
+  H.check(bot.username + ' onay parıltısı', glint === affordable);
+  const cancel = w.slots[40];
+  H.check(bot.username + ' vazgeç kartının adı ve açıklaması', cancel?.name === 'barrier' &&
+    !!H.text(cancel.customName).trim() && (label ? !cancel.customLore?.length : !!H.text(cancel.customLore).trim()));
   if (label) {
     H.check(bot.username + ' özel başlık', H.text(w.slots[4].customName).trim() === label + ' ' + money + ' ⛃');
     H.check(bot.username + ' özel satır', H.text(w.slots[4].customLore).includes(label + ' ' + money + ' ⛃'));
@@ -69,6 +78,7 @@ async function inspect(bot, amount, label) {
     (_, value) => typeof value === 'bigint' ? String(value) : value);
   await bot.clickWindow(40, 0, 0);
   await waitFor(() => !bot.currentWindow, 'Menü kapanmadı');
+  H.check(bot.username + ' vazgeçince bakiye korundu', await balance(bot) === amount);
   return snapshot;
 }
 
@@ -89,7 +99,11 @@ async function inspect(bot, amount, label) {
     await spawn(bots, pos);
     const a = await inspect(ali, 12345);
     const b = await inspect(veli, 321);
+    // Aynı oyuncuda bir akçe eksikten tam bedele geçişte eski kilit ve metin kalmamalı.
+    await inspect(ali, 4999);
+    await inspect(ali, 5000);
     const custom = original.replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
+      .replace(/^  cancel-lore:\r?\n(?:    - .*\r?\n)+/m, '  cancel-lore: []\n')
       .replace('Bu doğal spawner\'ı şansla alabilirsiniz.', 'Deneme <balance>');
     await reload(custom);
     await inspect(ali, 321, 'Deneme');

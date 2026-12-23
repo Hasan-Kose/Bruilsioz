@@ -20,7 +20,11 @@ ve `JAVA` değişkenlerini ayarlayın ve ayrı, temiz test sunucuları kullanın
 bakiyesini gördüğünü doğrular. Geçici `messages.yml` dosyasında bir başlığa
 ve bir açıklama satırına `<balance>` ekler. Yeniden yüklemeden sonra iki
 oyuncunun değerlerini ve özgün metinlere dönünce 45 yuvanın içeriğini
-karşılaştırır. Test yalnızca vazgeçme düğmesini kullanır.
+karşılaştırır. Aynı oyuncunun bakiyesini 4.999 akçeden 5.000 akçeye
+çıkararak eksik ve kalan tutarları kontrol eder. Her iptalden sonra
+bakiyeyi yeniden okur. Ayrıca onay düğmesinin yalnızca yeterli bakiye varsa
+parladığını ve vazgeçme kartının açıklaması boş bırakıldığında adının
+görünmeye devam ettiğini doğrular. Test yalnızca vazgeçme düğmesini kullanır.
 
 `unloaded.js` açık menüyle uzaklaşıldığında boşaltılan bölgenin onay
 sırasında yeniden yüklenmediğini doğrular. Aynı oyun adımında yüklenip
