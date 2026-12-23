@@ -75,6 +75,26 @@ her iki kırma da `DROP_EE` üretmelidir. Testler büyü ve spawner şansların�
 yapılandırma dosyalarında değiştirmez. İki seçenek de `TRANSFER_DISCONNECT=1`
 ile çalıştırılabilir. Her çalıştırmada ayrı bir geçici dünya kullanın.
 
+`WG_TRANSFER=1` devir testini WorldGuard bölgesinde çalıştırır. WorldGuard,
+WorldEdit ve ExcellentEnchants yüklü, işlem günlüğü açık ve boş bir yerel
+Paper sunucusu kullanın. Hazırlık betiği bölge dosyasını yeniden oluşturur.
+Yalnızca bu test için ayrılmış geçici sunucuda, `SRV` ve `JAVA` ayarlandıktan
+sonra `test/oyun-ici` dizininden çalıştırın.
+
+```bash
+prep="$PWD/wg-hazirlik.sh"
+(cd "${SRV:?}" && WG_TRANSFER=1 bash "$prep") &&
+  WG_TRANSFER=1 EE_TOOL=1 TRANSFER_DISCONNECT=1 node identity.js
+```
+
+`devir` bölgesinde Ali üye olarak kalır, ancak eski sahip olduğu için
+spawner’ı geri alamaz. Veli yeni sahip olsa da üyeliği kaldırıldığında ve
+üyeliği geri verilip `block-break` yasaklandığında spawner’ı kıramamalıdır.
+Her iki rette de blok kimliği, sahiplik, eşyalar ve işlem sayısı korunmalıdır.
+Kırma izni geri geldiğinde Veli aynı kimlikli tek eşya almalıdır.
+Ayrı geçici sunucularda `EE_TOOL=stress` veya yalnızca İpeksi Dokunuş
+için `EE_TOOL=0` ile de çalıştırabilirsiniz.
+
 `reconnect.js` boş bir test dünyasında varsayılan Zombi Spawnerı ayarlarıyla çalışır.
 Onaylamadan çıkışı, iki oyuncunun eş zamanlı onayını ve onay tıklamasının hemen
 ardından bağlantının kesilmesini sınar. Botlar yeniden girince işlem kaydı, bakiye,

@@ -11,7 +11,8 @@ if (!['0', '1', 'stress'].includes(eeMode)) throw new Error('Geçersiz EE_TOOL')
 const enchanted = eeMode !== '0';
 // Normal seviye I. Yalnızca sınır testinde komutla seviye IV verilir.
 const silkLevel = eeMode === 'stress' ? 4 : 1;
-const transferTest = enchanted || disconnect || process.env.TRANSFER_TEST === '1';
+const region = process.env.WG_TRANSFER === '1';
+const transferTest = region || enchanted || disconnect || process.env.TRANSFER_TEST === '1';
 if (transferTest && noAudit) throw new Error('Devir testi için günlük açık olmalı');
 const rows = name => {
   const file = path.join(dir, 'logs', 'spawner-' + name + '.log');
@@ -110,6 +111,16 @@ async function verifyPick(bot) {
     held.match(/"excellentenchants:silk_spawner":\s*(\d+)/)?.[1] === String(silkLevel) &&
     /"minecraft:silk_touch":\s*1\b/.test(held) && /"minecraft:efficiency":\s*4\b/.test(held));
 }
+async function membership(name, add) {
+  const action = add ? 'addmember' : 'removemember';
+  const result = add ? /updated with new members/ : /updated with members removed/;
+  check(name + (add ? ' bölgeye eklendi' : ' bölgeden çıkarıldı'),
+    await H.cmdWait('rg ' + action + ' -w world devir ' + name, result, 15000));
+}
+async function setBreak(flag) {
+  const line = await H.cmdWait('rg flag -w world devir block-break ' + flag, /Region flag block-break set/, 15000);
+  check('Bölgede kırma kuralı ' + flag, line?.includes(flag.toUpperCase()));
+}
 async function transfer(ali, key, kept) {
   const drops = bot => Object.values(bot.entities).filter(e => e.name === 'item' && e.position.distanceTo(target) < 10);
   const one = (bot, expected) => rewards(bot).length === 1 && rewards(bot)[0].count === 1 && id(rewards(bot)[0]) === expected;
@@ -161,6 +172,7 @@ async function transfer(ali, key, kept) {
   check('Devirde Ali ikinci eşyayı korudu, yerde kopya yok', one(ali, kept) && !drops(veli).length);
   H.cmd('minecraft:tp Veli 0.5 -60 0.5');
   await H.sleep(700);
+  if (region) await membership('Veli', true);
   await place(veli, key, 0);
   ali.quit();
   veli.quit();
@@ -193,6 +205,27 @@ async function transfer(ali, key, kept) {
 
   H.cmd('minecraft:tp Ali -4.5 -60 0.5');
   await equipPick(veli);
+  if (region) {
+    // Sahiplik tek başına WorldGuard korumasını aşmamalı.
+    const denied = async reason => {
+      const mark = veli.chatLog.length;
+      const attempt = veli.dig(veli.blockAt(target)).catch(() => {});
+      check(reason + ' WorldGuard kırmayı reddetti',
+        await H.waitChat(veli, /can't break/i, 6000, mark));
+      await attempt;
+      await H.sleep(500);
+      await blockIdentity(key, 'Veli');
+      check(reason + ' eşya ve işlem sayısı değişmedi',
+        one(ali, kept) && !rewards(veli).length && !drops(veli).length &&
+        history().length === 5 && rows('transactions').length === 2);
+    };
+    await membership('Veli', false);
+    await denied('Üyelik kaldırılınca');
+    await membership('Veli', true);
+    await setBreak('deny');
+    await denied('Üyenin kırma izni kapatılınca');
+    await setBreak('allow');
+  }
   await veli.dig(veli.blockAt(target));
   await H.sleep(600);
   H.cmd('minecraft:tp Veli 3.5 -60 0.5');
@@ -238,6 +271,7 @@ async function transfer(ali, key, kept) {
   check('Aynı tür ve konumda iki ayrı kimlik', a !== b);
   H.cmd('deop Ali');
   await H.sleep(500);
+  if (region) await membership('Ali', true);
   await place(bot, a);
   bot.quit();
   await H.sleep(500);
