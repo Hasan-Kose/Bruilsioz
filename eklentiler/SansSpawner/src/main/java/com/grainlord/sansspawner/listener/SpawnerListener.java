@@ -6,9 +6,11 @@ import com.grainlord.sansspawner.SansSpawnerPlugin;
 import com.grainlord.sansspawner.Settings;
 import com.grainlord.sansspawner.SpawnerService;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.ExplosionResult;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.EntityType;
@@ -35,12 +37,17 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 public final class SpawnerListener implements Listener {
+
+    // Yalnızca son yerleştirmeler. Dünya veya chunk nesnesi saklama.
+    private static final int MAX_RECENT_PLACEMENTS = 4096;
+    private final LinkedHashMap<UUID, BlockKey> recentPlacements = new LinkedHashMap<>();
 
     private final SansSpawnerPlugin plugin;
     private record SilkDrop(EntityType type, UUID id, boolean silkTouch) {}
@@ -327,8 +334,35 @@ public final class SpawnerListener implements Listener {
             cs.getPersistentDataContainer().set(Keys.SPAWNER_ID, PersistentDataType.STRING, id.toString());
         }
         SpawnerService.markPlayerPlaced(cs, e.getPlayer().getUniqueId(), type);
-        if (id != null) {
-            service().recordIdentity(id, "PLACE", e.getPlayer(), BlockKey.of(block), cs.getSpawnedType());
+        if (id != null && s().auditLog) {
+            BlockKey here = BlockKey.of(block);
+            service().recordIdentity(id, "PLACE", e.getPlayer(), here, cs.getSpawnedType());
+            checkPlacement(id, here);
+        }
+    }
+
+    private void checkPlacement(UUID id, BlockKey here) {
+        BlockKey previous = recentPlacements.putLast(id, here);
+        if (recentPlacements.size() > MAX_RECENT_PLACEMENTS) {
+            recentPlacements.pollFirstEntry();
+        }
+        if (previous == null || previous.equals(here)) {
+            return;
+        }
+
+        // Geçmiş kaydı tek başına kanıt değildir. Eski konumu yüklemeden doğrula.
+        World world = Bukkit.getWorld(previous.world());
+        if (world == null || !world.isChunkLoaded(previous.x() >> 4, previous.z() >> 4)) {
+            return;
+        }
+        CreatureSpawner old = SpawnerService.spawnerState(world.getBlockAt(previous.x(), previous.y(), previous.z()));
+        if (old == null || SpawnerService.isNatural(old)) {
+            return;
+        }
+        var data = old.getPersistentDataContainer();
+        if (data.has(Keys.SPAWNER_ID, PersistentDataType.STRING)
+                && id.equals(SpawnerService.identity(data.get(Keys.SPAWNER_ID, PersistentDataType.STRING)))) {
+            plugin.getLogger().warning("Spawner kimliği çakışması: " + id + " | " + previous + " | " + here);
         }
     }
 

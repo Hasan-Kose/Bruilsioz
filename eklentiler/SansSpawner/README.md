@@ -67,6 +67,16 @@ dosyasına zaman, spawner kimliği, işlem, oyuncu UUID'si ve adı, konum ve tü
 `WIN` ve `WIN_BYPASS` kazanımı, `PLACE` yerleştirmeyi, `DROP_SILK` ve `DROP_EE`
 kırılan bloktan eşya çıkmasını gösterir. Günlük kapalıyken kimlik eşyada ve blokta kalır.
 
+**Kimlik çakışması** Günlük açıkken aynı UUID başka bir konuma yerleştirilirse
+eklenti önceki konumdaki spawner'ın kalıcı kimliğine bakar. İki blok aynı UUID'yi
+taşıyorsa sunucu günlüğüne `Spawner kimliği çakışması` uyarısıyla UUID ve iki konum
+yazılır. Eklenti eşyayı silmez, sahipliği değiştirmez ve yerleştirmeyi engellemez.
+Uyarı tek başına oyuncunun kural ihlali yaptığını göstermez.
+
+Bu kontrol son 4.096 farklı kimliğin yalnızca en son yerleştirildiği konumu bellekte
+tutar. Sunucu yeniden başladığında liste boşalır. Önceki bölge yüklü değilse
+kontrol atlanır. Eklenti bu amaçla bölge yüklemez, envanterleri veya dünyayı taramaz.
+
 **Şans:** `temel + İpeksi Dokunuş bonusu + rütbe bonusu`, en fazla `max-total-chance` (%85).
 Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (toplanmaz).
 `sansspawner.bypass` ödemesiz ve %100'dür.

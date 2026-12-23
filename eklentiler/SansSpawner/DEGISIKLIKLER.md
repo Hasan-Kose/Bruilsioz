@@ -2,6 +2,13 @@
 
 ## 1.1.0
 
+### Aynı kimliğe sahip spawner'lar · 23 Aralık 2026
+
+İşlem günlüğü açıkken yeni yerleştirmede aynı kimlik önceki yüklü blokta da
+doğrulanırsa sunucu günlüğüne iki konumu içeren bir uyarı yazılır. Kontrol
+son 4.096 farklı kimlikle sınırlıdır ve yeniden başlatıldığında sıfırlanır.
+Kimlik ve ekonomi günlüklerinin biçimi korunur.
+
 ### Kalıcı spawner kimliği · 23 Aralık 2026
 
 Kazanılan spawner'ın kimliği eşya açıklamasında ve `/sansspawner info` çıktısında
@@ -153,7 +160,7 @@ görünmeye devam eder. Sunucudan ayrıldığında çubuğu ve zamanlanmış
 görevi kaldırılır. Tekrar girdiğinde eski kişisel duyurusu gösterilmez.
 
 Güncel test paketi `dist/SansSpawner-1.1.0.jar` için SHA-256 değeri
-`719ed8e4949773fbf0119ada9dfa9e95c2f0de1c56677efe183866d48d2c027a`.
+`b3f7974477459edcdb3d4503b971faff2638725c627cd6b50c3e55269baf21e7`.
 
 ### Çalışma dalındaki düzeltmeler · 21 Aralık 2026
 

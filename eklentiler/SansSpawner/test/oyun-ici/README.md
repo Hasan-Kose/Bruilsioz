@@ -19,6 +19,13 @@ dizindeki varsayılan `config.yml` dosyasını test sunucusuna kopyalarken yaln�
 ve yeniden başlatma ile geri alma sonrasında bloktaki kimlikle karşılaştırır.
 Sunucu kapandığında kimlik ve işlem günlüklerinin oluşmadığını da doğrular.
 
+`node identity-conflict.js` boş bir yerel sunucuda iki yapay UUID kullanır.
+Eski konumda farklı kimlik varken uyarı çıkmamalıdır. Aynı UUID'yi taşıyan
+iki blok birlikte dururken tek uyarı, doğru UUID ve iki konum beklenir.
+Bot blokların değişmediğini ve ek işlem oluşmadığını denetler. Ayrı bir
+boş sunucuda `NO_AUDIT=1 node identity-conflict.js` ile günlük kapalıyken
+kimlik kaydı ve uyarı oluşmadığını sınayın.
+
 `TRANSFER_TEST=1 node identity.js` için günlük açık, ayrı bir boş sunucu kullanın.
 Betik yalnızca geçici yapılandırmada `player-placed.owner-only` ayarını açar.
 Ali, kazandığı iki spawner'dan birini yerleştirip geri alır ve yere bırakarak
