@@ -65,6 +65,16 @@ public final class LoreFrameTest {
         check(Pixels.width(wide.lore().getFirst()) == 540, "Uzun satıra göre çizgi genişlemedi");
         check(first.equals(LoreFrame.build(title, lines, Component::text)), "İlk kart yeniden üretilemedi");
         checkAlignment(title);
+        // Çeviri istemciye bırakılır. Ardından gelen ek, yaratığın kendi genişliğini silmemeli.
+        Component mob = Component.translatable("entity.minecraft.zombie_villager");
+        Component suffix = Component.text(" Spawnerı").decorate(TextDecoration.BOLD);
+        check(Pixels.width(mob) > 0 && Pixels.width(mob.append(suffix)) == Pixels.width(mob) + Pixels.width(suffix),
+                "Çevrilebilir ad ile kalın ek birlikte ölçülmedi");
+        Component boldMob = mob.decorate(TextDecoration.BOLD);
+        Component plainSuffix = Component.text(" Spawnerı").decoration(TextDecoration.BOLD, false);
+        check(Pixels.width(boldMob) > Pixels.width(mob)
+                        && Pixels.width(boldMob.append(plainSuffix)) == Pixels.width(boldMob) + Pixels.width(" Spawnerı"),
+                "Kalın çevrilebilir ad veya normal ek yanlış ölçüldü");
         var plain = LoreFrame.build(title, List.of("<orta>Bakiye"), Component::text);
         check(plain.name().equals(title) && plain.lore().equals(List.of(Component.text("Bakiye"))),
                 "Çizgisiz kartın hizası değişti");

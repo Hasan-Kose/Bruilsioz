@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
+const { simplify } = require('prismarine-nbt');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
 const audit = path.join(dir, 'logs/spawner-transactions.log');
@@ -25,8 +26,8 @@ async function balance(bot) {
   return Number(line.split('$').pop().replace(/,/g, ''));
 }
 
-async function spawn(bots, at) {
-  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
+async function spawn(bots, at, mob = 'zombie') {
+  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:' + mob + '"}}}');
   await waitFor(() => bots.every(b => b.blockAt(at)?.name === 'spawner'), 'Spawner görünmüyor');
 }
 
@@ -56,6 +57,39 @@ function customMessages(original) {
 async function reload(text) {
   fs.writeFileSync(file, text);
   if (!await H.cmdWait('sansspawner reload', /yenilendi/, 15000)) throw new Error('Mesajlar yüklenemedi');
+}
+
+// Aynı şablon farklı türlerde yeniden ölçülmeli. Çeviri anahtarını istemci çözer.
+async function inspectNames(bot, original) {
+  const cave = pos.offset(-1, 0, 0), villager = pos.offset(1, 0, 0);
+  await spawn([bot], cave, 'cave_spider');
+  await spawn([bot], villager, 'zombie_villager');
+  await reload(original.replace(/^  info-name:.*$/m, '  info-name: "<white><mob>"')
+    .replace("Bu doğal spawner'ı şansla alabilirsiniz.", 'Kazanabileceğiniz eşya <mob>'));
+  const before = await balance(bot);
+  async function read(at, name, key) {
+    const w = await open(bot, at);
+    const card = w.slots[4];
+    const lines = card.customLore.map(line => H.text(line));
+    H.check(name + ' bilgi kartı', H.text(card.customName).trim() === name &&
+      lines[1].trim() === 'Kazanabileceğiniz eşya ' + name);
+    if (key) {
+      const translated = part => part.translate === key || part.extra?.some(translated);
+      H.check('Çeviri anahtarı hem başlıkta hem açıklamada korundu',
+        translated(simplify(card.customName)) && translated(simplify(card.customLore[1])));
+    }
+    H.check(name + ' aynı uzunlukta üst ve alt çizgi', /^ +$/.test(lines[0]) && lines[0] === lines.at(-1));
+    await bot.clickWindow(40, 0, 0);
+    await waitFor(() => !bot.currentWindow, 'Menü kapanmadı');
+    return lines[0].length;
+  }
+  const short = await read(pos, 'Zombi Spawnerı');
+  const long = await read(cave, 'Mağara Örümceği Spawnerı');
+  const key = 'entity.minecraft.zombie_villager';
+  await read(villager, key + ' Spawnerı', key);
+  const again = await read(pos, 'Zombi Spawnerı');
+  H.check('Çerçeve uzun adla genişleyip kısa adla eski boyuna döndü', long > short && again === short);
+  H.check('Tür değişimlerinde bakiye korundu', await balance(bot) === before);
 }
 
 async function inspect(bot, amount, label) {
@@ -123,6 +157,7 @@ async function inspect(bot, amount, label) {
     await reload(customMessages(original));
     await inspect(ali, 321, 'Deneme');
     await inspect(veli, 12345, 'Deneme');
+    await inspectNames(ali, original);
     await reload(original);
     H.check('Bakiye değişince düşük bakiye menüsü aynı', await inspect(ali, 321) === b);
     H.check('Geri yüklenen normal menü aynı', await inspect(veli, 12345) === a);

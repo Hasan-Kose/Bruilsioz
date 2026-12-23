@@ -1,5 +1,7 @@
 package com.grainlord.sansspawner;
 
+import java.util.List;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -50,15 +52,13 @@ public final class Pixels {
         net.kyori.adventure.text.format.TextDecoration.State st = c.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD);
         boolean bold = st == net.kyori.adventure.text.format.TextDecoration.State.NOT_SET ? parentBold
                 : st == net.kyori.adventure.text.format.TextDecoration.State.TRUE;
-        int w = 0;
-        if (c instanceof net.kyori.adventure.text.TextComponent t) {
-            String s = t.content();
-            w += width(s);
-            if (bold) {
-                w += (int) s.codePoints().filter(cp -> cp != ' ').count();
-            }
-        } else if (c.children().isEmpty()) {
-            w += width(PlainTextComponentSerializer.plainText().serialize(c));
+        // Çeviri ile ekleri ayrı ölç. Düz metin serileştiricisi çocukları da okur.
+        String own = c instanceof net.kyori.adventure.text.TextComponent t
+                ? t.content()
+                : PlainTextComponentSerializer.plainText().serialize(c.children(List.of()));
+        int w = width(own);
+        if (bold) {
+            w += (int) own.codePoints().filter(cp -> cp != ' ').count();
         }
         for (Component child : c.children()) {
             w += width(child, bold);
