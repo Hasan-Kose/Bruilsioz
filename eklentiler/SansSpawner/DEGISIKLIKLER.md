@@ -22,12 +22,17 @@ ayırıcı çizginin gerçek genişliğini de hesaba katıyor. Boşlukları en y
 konuma yuvarlayarak metnin sola kaymasını önledik. Eklentinin piksel hesabında
 hedef merkezden sapma en fazla 2 pikseldir. Özel yazı tiplerinde görünüm değişebilir.
 
-Test paketi `60d7a4a` kaynaklarından derlendi. JAR içindeki
+Özel menü kartlarında çeviri etiketinden sonra gelen “Spawnerı” eki artık
+yaratık adının ölçümünü engellemiyor. Çerçeve, sunucunun çözümlediği ad ile
+eki ayrı ayrı hesaba katıyor. İstemcinin dili farklıysa metnin genişliği
+değişebilir. Oyuncunun kendi dilinde görebilmesi için çeviri etiketi korunuyor.
+
+Test paketi `1f87ecc` kaynaklarından derlendi. JAR içindeki
 `META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
 tam kimliğini gösterir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`8bc38efd65a1fdaf60f907450f82f124f60e76e6409092cab1d3f1d8a34f7e71`.
+`8b9bbfc41bceb3a85dac509092520c10c260b80e531b2f1409fb4bdc782a425c`.
 
 ## 1.1.0
 
