@@ -26,6 +26,11 @@ Bot blokların değişmediğini ve ek işlem oluşmadığını denetler. Ayrı b
 boş sunucuda `NO_AUDIT=1 node identity-conflict.js` ile günlük kapalıyken
 kimlik kaydı ve uyarı oluşmadığını sınayın.
 
+`RESTART_TEST=1 node identity-conflict.js` son yerleştirmeden önce Paper’ı
+kapatıp yeniden açar. Açılışta uyarı çıkmamalı, sonraki çakışma tek uyarı
+üretmelidir. Ayrı bir boş sunucuda `NO_AUDIT=1 RESTART_TEST=1 node identity-conflict.js`
+ile uyarı, kimlik günlüğü ve konum dosyası oluşmadığını doğrulayın.
+
 `TRANSFER_TEST=1 node identity.js` için günlük açık, ayrı bir boş sunucu kullanın.
 Betik yalnızca geçici yapılandırmada `player-placed.owner-only` ayarını açar.
 Ali, kazandığı iki spawner'dan birini yerleştirip geri alır ve yere bırakarak

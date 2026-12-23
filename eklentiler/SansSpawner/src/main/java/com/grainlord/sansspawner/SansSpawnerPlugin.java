@@ -14,11 +14,13 @@ public final class SansSpawnerPlugin extends JavaPlugin {
     private volatile Messages messages;
     private SpawnerService service;
     private AuditLog audit;
+    private RecentPlacements placements;
     private Stats stats;
     private WinAnnouncer bossBars;
 
     @Override
     public void onEnable() {
+        placements = new RecentPlacements(getDataFolder().toPath(), getLogger());
         saveDefaultConfig();
         reload();
         service = new SpawnerService(this);
@@ -26,7 +28,7 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         stats = new Stats(getDataFolder(), getLogger());
         bossBars = new WinAnnouncer(this);
 
-        getServer().getPluginManager().registerEvents(new SpawnerListener(this), this);
+        getServer().getPluginManager().registerEvents(new SpawnerListener(this, placements), this);
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
         getServer().getPluginManager().registerEvents(bossBars, this);
 
@@ -57,6 +59,9 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         if (stats != null) {
             stats.close();
         }
+        if (settings != null && settings.auditLog) {
+            placements.save();
+        }
         if (audit != null) {
             audit.close();
         }
@@ -76,6 +81,9 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         }
         Settings previous = settings;
         settings = new Settings(getConfig(), spawners, getLogger());
+        if (settings.auditLog) {
+            placements.load();
+        }
         updater.update("messages.yml");
         messages = new Messages(this, settings);
         if (service != null) {

@@ -5,6 +5,7 @@ const { randomUUID } = require('crypto');
 const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
+const restart = process.env.RESTART_TEST === '1';
 const noAudit = process.env.NO_AUDIT === '1';
 const warnings = () => H.lines.filter(line => line.includes('Spawner kimliği çakışması'));
 const A = new H.Vec3(3, -60, 0);
@@ -49,7 +50,7 @@ async function place(bot, p, key) {
   }
   const first = randomUUID(), other = randomUUID();
   await H.startServer();
-  const bot = await H.joinBot('Ali');
+  let bot = await H.joinBot('Ali');
   H.cmd('minecraft:gamemode survival Ali');
   H.cmd('minecraft:tp Ali 0.5 -60 0.5');
   for (const p of [A, B, C]) H.cmd('minecraft:setblock ' + coords(p.offset(0, -1, 0)) + ' minecraft:stone');
@@ -60,6 +61,18 @@ async function place(bot, p, key) {
   await place(bot, A, other);
   await place(bot, B, first);
   check('Eski konum başka kimliğe aitken uyarı yok', warnings().length === 0);
+  if (restart) {
+    bot.quit();
+    await H.sleep(500);
+    await H.stopServer();
+    await H.startServer();
+    bot = await H.joinBot('Ali');
+    H.cmd('minecraft:tp Ali 0.5 -60 0.5');
+    await H.sleep(1200);
+    await verify(A, other);
+    await verify(B, first);
+    check('Yeniden açılış tek başına uyarı üretmedi', !warnings().length);
+  }
   await place(bot, C, first);
   await verify(A, other);
   await verify(B, first);
@@ -67,6 +80,8 @@ async function place(bot, p, key) {
   bot.quit();
   await H.sleep(500);
   await H.stopServer();
+  check('Konum dosyası sadece günlük açıkken oluştu',
+    fs.existsSync(path.join(dir, 'recent-placements.bin')) === !noAudit);
   const audit = path.join(dir, 'logs/spawner-identities.log');
   if (noAudit) {
     check('Günlük kapalıyken kimlik kaydı ve uyarı yok', !fs.existsSync(audit) && !warnings().length);

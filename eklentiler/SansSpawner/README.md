@@ -73,9 +73,15 @@ taşıyorsa sunucu günlüğüne `Spawner kimliği çakışması` uyarısıyla U
 yazılır. Eklenti eşyayı silmez, sahipliği değiştirmez ve yerleştirmeyi engellemez.
 Uyarı tek başına oyuncunun kural ihlali yaptığını göstermez.
 
-Bu kontrol son 4.096 farklı kimliğin yalnızca en son yerleştirildiği konumu bellekte
-tutar. Sunucu yeniden başladığında liste boşalır. Önceki bölge yüklü değilse
-kontrol atlanır. Eklenti bu amaçla bölge yüklemez, envanterleri veya dünyayı taramaz.
+İşlem günlüğü açıkken eklenti son 4.096 farklı spawner kimliğini ve her birinin
+son konumunu izler. Normal kapanışta değişiklikleri `plugins/SansSpawner/recent-placements.bin`
+dosyasına kaydeder ve bir sonraki açılışta geri yükler. Dosyada yalnızca spawner
+kimliği, dünya UUID’si ve blok koordinatları bulunur. Oyuncu bilgisi tutulmaz.
+
+Ani kapanışta son kayıttan sonraki değişiklikler kaybolabilir. Dosya bozuksa
+eklenti uyarı verir, dosyayı korur ve takibi bellekte sürdürür. Önceki bölge
+yüklü değilse kontrol atlanır. Eklenti bu amaçla bölge yüklemez, envanterleri
+veya dünyayı taramaz.
 
 **Şans:** `temel + İpeksi Dokunuş bonusu + rütbe bonusu`, en fazla `max-total-chance` (%85).
 Rütbe bonusu `sansspawner.bonus.<değer>` yetkilerinin **en yükseği**dir (toplanmaz).

@@ -6,8 +6,12 @@ Kalıcı kimlik, devir takibi ve kimlik çakışması uyarılarını içeren tes
 artık 1.2.0 sürümünü gösterir. Oyun kuralları ve yapılandırma dosyalarının
 sürümleri değişmedi.
 
+İşlem günlüğü açıkken son 4.096 kimliğin konumu artık normal yeniden
+başlatmalarda korunur. Eklenti yalnızca yeni bir yerleştirme sırasında
+aynı kimliği önceki yüklü blokta doğrularsa çakışma uyarısı verir.
+
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`b8359da3f4e46612a001dcab9725d4f53a54ccca7d378f7d1c3638045e67e35a`.
+`370d36d159dbf02d74beb75110bb92096921f3e11db6faf849cbb4f79501e97c`.
 
 ## 1.1.0
 

@@ -2,6 +2,7 @@ package com.grainlord.sansspawner.listener;
 
 import com.grainlord.sansspawner.BlockKey;
 import com.grainlord.sansspawner.Keys;
+import com.grainlord.sansspawner.RecentPlacements;
 import com.grainlord.sansspawner.SansSpawnerPlugin;
 import com.grainlord.sansspawner.Settings;
 import com.grainlord.sansspawner.SpawnerService;
@@ -37,7 +38,6 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -45,17 +45,15 @@ import java.util.UUID;
 
 public final class SpawnerListener implements Listener {
 
-    // Yalnızca son yerleştirmeler. Dünya veya chunk nesnesi saklama.
-    private static final int MAX_RECENT_PLACEMENTS = 4096;
-    private final LinkedHashMap<UUID, BlockKey> recentPlacements = new LinkedHashMap<>();
-
+    private final RecentPlacements recentPlacements;
     private final SansSpawnerPlugin plugin;
     private record SilkDrop(EntityType type, UUID id, boolean silkTouch) {}
 
     private final Map<BlockBreakEvent, SilkDrop> pendingSilk = new IdentityHashMap<>();
     private final Set<BlockBreakEvent> noDropBreaks = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    public SpawnerListener(SansSpawnerPlugin plugin) {
+    public SpawnerListener(SansSpawnerPlugin plugin, RecentPlacements recentPlacements) {
+        this.recentPlacements = recentPlacements;
         this.plugin = plugin;
     }
 
@@ -342,10 +340,7 @@ public final class SpawnerListener implements Listener {
     }
 
     private void checkPlacement(UUID id, BlockKey here) {
-        BlockKey previous = recentPlacements.putLast(id, here);
-        if (recentPlacements.size() > MAX_RECENT_PLACEMENTS) {
-            recentPlacements.pollFirstEntry();
-        }
+        BlockKey previous = recentPlacements.remember(id, here);
         if (previous == null || previous.equals(here)) {
             return;
         }
