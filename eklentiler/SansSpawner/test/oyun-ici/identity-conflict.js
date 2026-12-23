@@ -5,7 +5,8 @@ const { randomUUID } = require('crypto');
 const H = require('./harness');
 const srv = process.env.SRV;
 const dir = path.join(srv, 'plugins/SansSpawner');
-const restart = process.env.RESTART_TEST === '1';
+const crash = process.env.CRASH_TEST === '1';
+const restart = crash || process.env.RESTART_TEST === '1';
 const noAudit = process.env.NO_AUDIT === '1';
 const warnings = () => H.lines.filter(line => line.includes('Spawner kimliği çakışması'));
 const A = new H.Vec3(3, -60, 0);
@@ -64,7 +65,17 @@ async function place(bot, p, key) {
   if (restart) {
     bot.quit();
     await H.sleep(500);
-    await H.stopServer();
+    if (crash) {
+      check('Geçici dünya diske kaydedildi',
+        !!await H.cmdWait('minecraft:save-all flush', /Saved the game/, 30000));
+      // 200 ticklik kayıt aralığına pay bırak. Kapatma kancaları çalışmaz.
+      await H.sleep(13000);
+      await H.crashServer();
+      check('Ani kapanışta konum dosyası günlük ayarıyla uyumlu',
+        fs.existsSync(path.join(dir, 'recent-placements.bin')) === !noAudit);
+    } else {
+      await H.stopServer();
+    }
     await H.startServer();
     bot = await H.joinBot('Ali');
     H.cmd('minecraft:tp Ali 0.5 -60 0.5');

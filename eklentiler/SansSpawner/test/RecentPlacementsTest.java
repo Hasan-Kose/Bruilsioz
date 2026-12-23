@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -45,6 +46,34 @@ public final class RecentPlacementsTest {
             check(restored.remember(new UUID(0, 1), moved) == null, "En eski kayıt çıkarılmadı");
             restored.load();
             check(moved.equals(restored.remember(new UUID(0, 1), moved)), "Reload güncel kaydı ezdi");
+
+            // Hedef geçici olarak yazılamazsa sonraki kayıt yeni yerleştirme beklememeli.
+            Files.delete(file);
+            Files.createDirectory(file);
+            try {
+                restored.checkpoint();
+                check(Files.isDirectory(file), "Geçersiz hedef değiştirildi");
+            } finally {
+                Files.delete(file);
+            }
+            restored.save();
+            check(moved.equals(open(dir).remember(new UUID(0, 1), moved)), "Yazma hatası sonrası kayıt kayboldu");
+            try (var files = Files.list(dir)) {
+                check(files.count() == 1, "Geçici kayıt dosyası kaldı");
+            }
+
+            // Arka plan yazımı ile kapanış yarışsa da eski kopya son konumu ezmemeli.
+            try (var worker = Executors.newSingleThreadExecutor()) {
+                for (int i = 0; i < 12; i++) {
+                    restored.remember(first, moved);
+                    var pending = worker.submit(restored::checkpoint);
+                    BlockKey latest = new BlockKey(WORLD, i, -60, 17);
+                    restored.remember(first, latest);
+                    restored.save();
+                    pending.get();
+                    check(latest.equals(open(dir).remember(first, moved)), "Kapanışta eski konum yazıldı");
+                }
+            }
 
             byte[] changed = valid.clone();
             changed[changed.length / 2] ^= 1;

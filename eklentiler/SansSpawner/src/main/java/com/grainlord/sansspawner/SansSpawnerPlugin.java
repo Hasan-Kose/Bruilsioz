@@ -25,6 +25,9 @@ public final class SansSpawnerPlugin extends JavaPlugin {
         reload();
         service = new SpawnerService(this);
         audit = new AuditLog(getDataFolder().toPath(), getLogger());
+        getServer().getScheduler().runTaskTimerAsynchronously(this, () -> {
+            if (settings.auditLog) placements.checkpoint();
+        }, 200L, 200L);
         stats = new Stats(getDataFolder(), getLogger());
         bossBars = new WinAnnouncer(this);
 

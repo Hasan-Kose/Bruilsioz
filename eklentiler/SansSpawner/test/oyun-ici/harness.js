@@ -72,6 +72,17 @@ async function waitLine(re, ms = 5000, from = lines.length) {
   return null;
 }
 
+// Yalnızca bu testin başlattığı yerel Paper alt sürecini sonlandırır.
+async function crashServer() {
+  const child = proc;
+  if (!child || child.exitCode !== null || child.signalCode !== null) throw new Error('Paper çalışmıyor');
+  const exited = require('node:events').once(child, 'exit');
+  if (!child.kill('SIGKILL')) throw new Error('Paper durdurulamadı');
+  const [, signal] = await exited;
+  proc = null;
+  if (signal !== 'SIGKILL') throw new Error('Beklenmeyen kapanış');
+}
+
 async function stopServer() {
   if (!proc) return;
   cmd('stop');
@@ -120,4 +131,4 @@ function itemName(it) {
   try { return it.customName ? String(it.customName) : it.displayName; } catch { return it.name; }
 }
 
-module.exports = { text, startServer, stopServer, cmd, cmdWait, waitLine, joinBot, waitChat, check, summary, sleep, Vec3, lines, itemName };
+module.exports = { text, startServer, stopServer, crashServer, cmd, cmdWait, waitLine, joinBot, waitChat, check, summary, sleep, Vec3, lines, itemName };

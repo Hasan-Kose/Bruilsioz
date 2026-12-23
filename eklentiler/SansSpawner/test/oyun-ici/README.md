@@ -31,6 +31,13 @@ kapatıp yeniden açar. Açılışta uyarı çıkmamalı, sonraki çakışma tek
 üretmelidir. Ayrı bir boş sunucuda `NO_AUDIT=1 RESTART_TEST=1 node identity-conflict.js`
 ile uyarı, kimlik günlüğü ve konum dosyası oluşmadığını doğrulayın.
 
+`CRASH_TEST=1 node identity-conflict.js` yalnızca boş ve geçici bir yerel
+sunucuda çalıştırılmalıdır. Test dünyayı diske kaydeder, 13 saniye bekler ve
+kendi Paper alt sürecini normal kapanış yapmadan sonlandırır. Yeniden açılışta
+iki blok korunmalı, üçüncü konumda aynı kimlik için tek uyarı çıkmalıdır.
+Ayrı bir geçici dünyada `NO_AUDIT=1 CRASH_TEST=1 node identity-conflict.js`
+ile konum dosyasının ve uyarının oluşmadığını doğrulayın.
+
 `TRANSFER_TEST=1 node identity.js` için günlük açık, ayrı bir boş sunucu kullanın.
 Betik yalnızca geçici yapılandırmada `player-placed.owner-only` ayarını açar.
 Ali, kazandığı iki spawner'dan birini yerleştirip geri alır ve yere bırakarak

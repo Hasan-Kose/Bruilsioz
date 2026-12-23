@@ -7,11 +7,13 @@ artık 1.2.0 sürümünü gösterir. Oyun kuralları ve yapılandırma dosyalar�
 sürümleri değişmedi.
 
 İşlem günlüğü açıkken son 4.096 kimliğin konumu artık normal yeniden
-başlatmalarda korunur. Eklenti yalnızca yeni bir yerleştirme sırasında
+başlatmalarda korunur. Eklenti değişen konumları ayrıca 200 tick arayla
+arka planda kaydeder. Ani kapanışta son başarılı kayıttan sonraki değişiklikler
+kaybolabilir. Eklenti yalnızca yeni bir yerleştirme sırasında
 aynı kimliği önceki yüklü blokta doğrularsa çakışma uyarısı verir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`370d36d159dbf02d74beb75110bb92096921f3e11db6faf849cbb4f79501e97c`.
+`49753aac02dae83e46386e94e71f283fcd1b663bbc7dec5afc6e902deb7b0e94`.
 
 ## 1.1.0
 

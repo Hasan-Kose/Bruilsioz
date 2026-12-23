@@ -74,8 +74,10 @@ yazılır. Eklenti eşyayı silmez, sahipliği değiştirmez ve yerleştirmeyi e
 Uyarı tek başına oyuncunun kural ihlali yaptığını göstermez.
 
 İşlem günlüğü açıkken eklenti son 4.096 farklı spawner kimliğini ve her birinin
-son konumunu izler. Normal kapanışta değişiklikleri `plugins/SansSpawner/recent-placements.bin`
-dosyasına kaydeder ve bir sonraki açılışta geri yükler. Dosyada yalnızca spawner
+son konumunu izler. Her 200 tick’te (20 TPS’de 10 saniyede bir) değişiklik varsa
+`plugins/SansSpawner/recent-placements.bin` dosyasını arka planda günceller.
+Normal kapanışta son değişiklikleri de kaydeder. Bir sonraki açılışta son başarılı
+kaydı geri yükler. Dosyada yalnızca spawner
 kimliği, dünya UUID’si ve blok koordinatları bulunur. Oyuncu bilgisi tutulmaz.
 
 Ani kapanışta son kayıttan sonraki değişiklikler kaybolabilir. Dosya bozuksa
