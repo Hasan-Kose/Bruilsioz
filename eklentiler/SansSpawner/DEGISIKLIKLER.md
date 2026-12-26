@@ -27,6 +27,17 @@ yaratık adının ölçümünü engellemiyor. Çerçeve, sunucunun çözümledi�
 eki ayrı ayrı hesaba katıyor. İstemcinin dili farklıysa metnin genişliği
 değişebilir. Oyuncunun kendi dilinde görebilmesi için çeviri etiketi korunuyor.
 
+### Vault ödeme reddi · 26 Aralık 2026
+
+Vault bir ödemeyi reddettiğinde gerekçedeki satır sonları artık sohbette
+boşluk olarak gösterilir. Gerekçe noktalama işaretiyle bitiyorsa şablonun
+eklediği fazladan nokta kaldırılır. Özel mesaj şablonlarının satır düzeni
+ve işlem günlüğündeki gerekçe korunur. Yapılandırma güncellemesi gerekmez.
+
+`dist/SansSpawner-1.2.0.jar` dosyasının kaynak commit’i `dd1601e`.
+Test paketinin SHA-256 değeri
+`86baf3dab68ef4c8ba5f0443438b12eec6c6b4845c0c712e6d0cd6fdc8b2d73e`.
+
 ### Menü ve mesaj renkleri · 26 Aralık 2026
 
 Olumsuz durumlar ve sağ tıklama ipuçları artık `#F35F67`, uyarılar
@@ -39,7 +50,7 @@ için özel metinlerinizi koruyarak ilgili renk etiketlerini paketteki
 varsayılanlarla karşılaştırın. Fiyatlar ve şans oranları değişmedi.
 
 `dist/SansSpawner-1.2.0.jar` içindeki kaynaklar `e52f8e7` sürümünden
-alındı. Java sınıfları önceki paketle aynı. Yeni paketin SHA-256 değeri
+alındı. Java sınıfları önceki paketle aynı. O paketin SHA-256 değeri
 `26fdf063ea249283294d1c0bdeac114d363c8210e863c98394a7193a8d2fa733`.
 
 ### Menü hizalaması · 26 Aralık 2026
