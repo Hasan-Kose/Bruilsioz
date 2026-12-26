@@ -225,8 +225,23 @@ async function chunkSeries(ali, veli) {
       'İki konum veya envanter yüklenmedi');
     H.check('İlk konumdaki yeni spawner korundu', joined.every(b => b.blockAt(pos).name === 'spawner') &&
       await isReplacement());
-    H.check('İkinci konumdaki tüketilen blok geri gelmedi',
-      joined.every(b => b.blockAt(other).name === 'air'), joined[1].blockAt(other).name);
+    if (series === 'retry') {
+      // Önce geri sarmayı kanıtla. Bloğun yokluğu sahte bir başarı sayılmasın.
+      const second = joined[1];
+      if (second.blockAt(other).name !== 'spawner') throw new Error('İkinci blok geri dönmedi');
+      for (const b of [second, joined[0]]) {
+        const start = b.chatLog.length;
+        await open(b, other);
+        await b.clickWindow(31, 0, 0);
+        await waitFor(() => !b.currentWindow && b.chatLog.slice(start).some(line =>
+          line.includes('Spawner kaydı doğrulanamadı. Ücret alınmadı.')), 'Tekrar onayı engellenmedi');
+        H.check(b.username + ' tekrarında blok ve işlem sayısı korundu',
+          b.blockAt(other).name === 'spawner' && rows().length === 2);
+      }
+    } else {
+      H.check('İkinci konumdaki tüketilen blok geri gelmedi',
+        joined.every(b => b.blockAt(other).name === 'air'), joined[1].blockAt(other).name);
+    }
     for (const b of joined) {
       const name = b.username;
       const win = wins.find(row => row[2] === name);
@@ -248,8 +263,8 @@ async function chunkSeries(ali, veli) {
 }
 
 (async () => {
-  if (series !== undefined && (vaultFault || checkpoint !== undefined || !['between', 'after'].includes(series))) {
-    throw new Error('CHUNK_CRASH_SAVE için Vault hata seçenekleri olmadan between veya after gerekli');
+  if (series !== undefined && (vaultFault || checkpoint !== undefined || !['between', 'after', 'retry'].includes(series))) {
+    throw new Error('CHUNK_CRASH_SAVE için Vault hata seçenekleri olmadan between, after veya retry gerekli');
   }
   if (checkpoint !== undefined && (!lost || !['before', 'logout', 'after', 'replace'].includes(checkpoint))) {
     throw new Error('VAULT_CRASH_SAVE için VAULT_LOST=1 ve before, logout, after veya replace gerekli');

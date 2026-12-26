@@ -16,6 +16,7 @@ no-permission: "<gray>Bunu yapmaya yetkiniz yok. <dark_gray>(<#F35F67>✘</#F35F
 creative-denied: "<gray>Yaratıcı modda spawner şansı denenemez. <dark_gray>(<#F35F67>✘</#F35F67>)</dark_gray>"
 unsupported-type: "<white><type></white> <gray>türü şansla alınamaz. <dark_gray>(<#F35F67>✘</#F35F67>)</dark_gray>"
 cooldown: "<gray>Spawner dinleniyor, <#FFD84D><time></#FFD84D> <gray>bekleyin. <dark_gray>(<#FFD84D>⌛</#FFD84D>)</dark_gray>"
+consumption-conflict: "<gray>Spawner kaydı doğrulanamadı. Ücret alınmadı. Lütfen yetkiliye bildirin. <dark_gray>(<#FFAA00>⚠</#FFAA00>)</dark_gray>"
 busy: "<gray>Spawner meşgul, biraz sonra deneyin. <dark_gray>(<#FFAA00>⚠</#FFAA00>)</dark_gray>"
 gone: "<gray>Spawner artık yerinde değil ya da değişmiş. <dark_gray>(<#F35F67>✘</#F35F67>)</dark_gray>"
 too-far: "<gray>Spawner'a çok uzaksınız. <dark_gray>(<#F35F67>✘</#F35F67>)</dark_gray>"

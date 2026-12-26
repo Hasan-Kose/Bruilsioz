@@ -48,6 +48,7 @@ public final class SpawnerService {
     private static final String PERM_BONUS_PREFIX = "sansspawner.bonus.";
 
     private final SansSpawnerPlugin plugin;
+    private final ConsumptionGuard consumption;
     /** İşlem süresince kilitli spawner koordinatları (aynı blokta çift işlem / dupe önlemi). */
     private final Set<BlockKey> locks = new HashSet<>();
     /** CLICK_TWICE modunda bekleyen onaylar. */
@@ -61,6 +62,7 @@ public final class SpawnerService {
 
     public SpawnerService(SansSpawnerPlugin plugin) {
         this.plugin = plugin;
+        consumption = new ConsumptionGuard(plugin.getDataFolder().toPath(), plugin.getLogger());
     }
 
     private Settings s() {
@@ -371,8 +373,20 @@ public final class SpawnerService {
             return;
         }
         try {
-            // 1) Ödeme — başarısızsa çık, spawner'a dokunma
-            if (!q.bypass() && q.cost() > 0 && !charge(p, key, q)) {
+            boolean paid = !q.bypass() && q.cost() > 0;
+            Economy provider = paid ? checkBalance(p, key, q) : null;
+            if (paid && provider == null) return;
+
+            ConsumptionGuard.Ticket ticket;
+            try {
+                ticket = consumption.reserve(block, key);
+            } catch (java.io.IOException | SecurityException ex) {
+                plugin.getLogger().warning("Spawner işlemi durduruldu: " + key + " (" + ex + ")");
+                m().send(p, "consumption-conflict");
+                return;
+            }
+            if (paid && !charge(p, key, q, provider)) {
+                consumption.cancel(ticket);
                 return;
             }
 
@@ -382,11 +396,14 @@ public final class SpawnerService {
 
             if (win || q.failMode() == FailMode.DESTROY) {
                 block.setType(Material.AIR);
+                consumption.consumed(ticket, block, key);
                 invalidateConfirmations(key);
+            } else {
+                consumption.cancel(ticket);
             }
 
             if (win) {
-                UUID id = UUID.randomUUID();
+                UUID id = ticket.token();
                 ItemStack reward = createItem(q.entry().type(), 1);
                 identify(reward, id);
                 boolean dropped = give(p, reward);
@@ -424,11 +441,11 @@ public final class SpawnerService {
         }
     }
 
-    private boolean charge(Player p, BlockKey key, Quote q) {
+    private Economy checkBalance(Player p, BlockKey key, Quote q) {
         Economy eco = economy();
         if (eco == null) {
             m().send(p, "economy-missing");
-            return false;
+            return null;
         }
         boolean enough;
         double missing;
@@ -438,16 +455,19 @@ public final class SpawnerService {
         } catch (RuntimeException ex) {
             log(p, key, q, -1, "ECONOMY_ERROR(balance: " + ex.getClass().getSimpleName() + ")");
             m().send(p, "balance-unavailable");
-            return false;
+            return null;
         }
         if (!enough) {
             m().send(p, "no-money",
                     Placeholder.unparsed("cost", Format.money(q.cost(), s())),
                     Placeholder.unparsed("missing", Format.money(Math.max(missing, 0), s())));
             log(p, key, q, -1, "NO_MONEY");
-            return false;
+            return null;
         }
+        return eco;
+    }
 
+    private boolean charge(Player p, BlockKey key, Quote q, Economy eco) {
         // Sağlayıcı parayı çektikten sonra da hata verebilir. İkinci çekim veya iade yapma.
         EconomyResponse response;
         try {
