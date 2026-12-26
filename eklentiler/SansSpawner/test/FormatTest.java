@@ -11,8 +11,8 @@ import java.util.concurrent.Future;
 
 /**
  * Eklenti kökünde JDK 25 ile çalıştırma
- * javac -encoding UTF-8 -cp dist/SansSpawner-1.2.0.jar -d build/format-test test/FormatTest.java
- * java -cp build/format-test:dist/SansSpawner-1.2.0.jar com.grainlord.sansspawner.FormatTest
+ * javac -encoding UTF-8 -cp dist/SansSpawner-1.2.1.jar -d build/format-test test/FormatTest.java
+ * java -cp build/format-test:dist/SansSpawner-1.2.1.jar com.grainlord.sansspawner.FormatTest
  */
 public final class FormatTest {
     private static final double[] EDGES = {0.0, -0.0, 0.05, 0.125, 0.375, 0.9999, 62.5, 99.95,

@@ -1,5 +1,16 @@
 # Şans Spawner · Değişiklikler
 
+## 1.2.1 · Vault ödeme reddi · 26 Aralık 2026
+
+Vault bir ödemeyi reddettiğinde gerekçedeki satır sonları artık sohbette
+boşluk olarak gösterilir. Gerekçe noktalama işaretiyle bitiyorsa şablonun
+eklediği fazladan nokta kaldırılır. Özel mesaj şablonlarının satır düzeni
+ve işlem günlüğündeki gerekçe korunur. Yapılandırma güncellemesi gerekmez.
+
+`dist/SansSpawner-1.2.1.jar` dosyasının Java kaynak commit’i `dd1601e`.
+Test paketinin SHA-256 değeri
+`51e0002c4071bcbe4129be61fffd134d34680c2f180ee16c3a20ae420cddadc5`.
+
 ## 1.2.0 · 23 Aralık 2026
 
 Kalıcı kimlik, devir takibi ve kimlik çakışması uyarılarını içeren test paketi
@@ -26,17 +37,6 @@ hedef merkezden sapma en fazla 2 pikseldir. Özel yazı tiplerinde görünüm de
 yaratık adının ölçümünü engellemiyor. Çerçeve, sunucunun çözümlediği ad ile
 eki ayrı ayrı hesaba katıyor. İstemcinin dili farklıysa metnin genişliği
 değişebilir. Oyuncunun kendi dilinde görebilmesi için çeviri etiketi korunuyor.
-
-### Vault ödeme reddi · 26 Aralık 2026
-
-Vault bir ödemeyi reddettiğinde gerekçedeki satır sonları artık sohbette
-boşluk olarak gösterilir. Gerekçe noktalama işaretiyle bitiyorsa şablonun
-eklediği fazladan nokta kaldırılır. Özel mesaj şablonlarının satır düzeni
-ve işlem günlüğündeki gerekçe korunur. Yapılandırma güncellemesi gerekmez.
-
-`dist/SansSpawner-1.2.0.jar` dosyasının kaynak commit’i `dd1601e`.
-Test paketinin SHA-256 değeri
-`86baf3dab68ef4c8ba5f0443438b12eec6c6b4845c0c712e6d0cd6fdc8b2d73e`.
 
 ### Menü ve mesaj renkleri · 26 Aralık 2026
 

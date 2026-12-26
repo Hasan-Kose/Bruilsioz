@@ -5,13 +5,13 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 
 - Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
 - Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
-- Hazır jar: `dist/SansSpawner-1.2.0.jar` → `plugins/` klasörüne kopyalayın
+- Hazır jar: `dist/SansSpawner-1.2.1.jar` → `plugins/` klasörüne kopyalayın
 - Ayarlar ve spawner türlerini düzenleme: [AYARLAR.md](AYARLAR.md)
 - Sürüm notları: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 
 ## Kurulum
 
-1. `dist/SansSpawner-1.2.0.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
+1. `dist/SansSpawner-1.2.1.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
 2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml`, `spawners.yml` ve `messages.yml` oluşur.
    Eski sürümden geçişte `config.yml`'deki `spawners:` bölümü kendiliğinden `spawners.yml`'e taşınır.
 3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
@@ -229,7 +229,7 @@ Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir 
 
 ```bash
 gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3 + WorldGuard 7.0.19
-# çıktı: build/libs/SansSpawner-1.2.0.jar
+# çıktı: build/libs/SansSpawner-1.2.1.jar
 ```
 
 Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).
