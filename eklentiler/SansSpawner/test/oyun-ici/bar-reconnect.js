@@ -49,6 +49,55 @@ function hasBar(bot, player) {
   return bot.bossBars.some(b => H.text(b.title).includes(player + ' › Blaze Spawnerı'));
 }
 
+// RESTART_TEST=1 ile özel önizleme ve genel duyuru sürerken Paper'ı durdur.
+async function restartWithBars(ali, veli) {
+  const identityLog = path.join(dir, 'logs/spawner-identities.log');
+  const identities = () => fs.existsSync(identityLog) ? fs.readFileSync(identityLog, 'utf8') : '';
+  const transaction = fs.readFileSync(audit, 'utf8');
+  const [entry, ...extra] = transaction.trim().split(/\r?\n/);
+  const won = entry.endsWith(' | SUCCESS');
+  const uuid = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/;
+  const rewards = bot => bot.inventory.items().filter(it => it.name === 'spawner');
+  if (won) await waitFor(() => identities() && rewards(ali).length, 'Ödül veya kimlik kaydı eksik');
+  const identity = identities();
+  const key = identity.split(' | ')[1];
+  function correctReward(bot) {
+    const items = rewards(bot);
+    return won ? items.length === 1 && items[0].count === 1 &&
+      H.text(items[0].customLore).match(uuid)?.[0] === key : items.length === 0;
+  }
+  H.check('Durdurmadan önce tek ücretli Blaze denemesi', !extra.length &&
+    entry.includes(' | Ali | world 0 -60 2 | BLAZE | cost=25000.00 | ') &&
+    (won || entry.endsWith(' | FAIL_DESTROY')), entry.split(' | ').at(-1));
+  H.check('Sonuç ile kimlik kaydı tutarlı', won ? identity.trim().split(/\r?\n/).length === 1 &&
+    uuid.test(key) && identity.trim().endsWith(
+      ' | WIN | ' + entry.split(' | ')[1] + ' | Ali | world 0 -60 2 | BLAZE') : !identity);
+  H.check('Durdurmadan önce ödül doğru', correctReward(ali) && !rewards(veli).length);
+  if (!hasBar(ali, 'Ali') || !hasBar(veli, 'Veli') || veli.bossBars.length !== 2) {
+    throw new Error('Durdurma öncesi duyuru süresi doldu');
+  }
+  await H.stopServer();
+  await H.startServer();
+  const owner = await H.joinBot('Ali'), viewer = await H.joinBot('Veli');
+  await waitFor(() => owner.blockAt(pos), 'Blok yüklenmedi');
+  await H.sleep(500);
+  H.check('Eski duyuru ve önizleme geri gelmedi', !owner.bossBars.length && !viewer.bossBars.length);
+  H.check('Tüketilen blok geri gelmedi', owner.blockAt(pos)?.name === 'air');
+  H.check('Tek ücret korundu', await balance(owner) === 75000 && await balance(viewer) === 100000);
+  H.check('Ödül ve kimliği korundu', correctReward(owner) && !rewards(viewer).length);
+  if (won) {
+    const data = await H.cmdWait('data get entity Ali Inventory', /has the following entity data/);
+    H.check('Kalıcı eşya kimliği ve türü korundu',
+      data?.match(/"sansspawner:spawner_id":\s*"([^"]+)"/)?.[1] === key &&
+      data.match(/"sansspawner:mob":\s*"([^"]+)"/)?.[1] === 'minecraft:blaze');
+  }
+  H.check('İşlem ve kimlik günlükleri değişmedi', fs.readFileSync(audit, 'utf8') === transaction &&
+    identities() === identity);
+  owner.quit();
+  viewer.quit();
+  await H.stopServer();
+}
+
 (async () => {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
@@ -76,6 +125,10 @@ function hasBar(bot, player) {
   const before = original.health;
   H.check('Özel animasyon yalnızca izleyicide', ali.bossBars.length === 1 &&
     veli.bossBars.length === 2 && hasBar(veli, 'Ali') && before < 1 && before > 0);
+  if (process.env.RESTART_TEST === '1') {
+    await restartWithBars(ali, veli);
+    process.exit(H.summary() ? 1 : 0);
+  }
   const from = H.lines.length;
   if (process.env.ABRUPT === '1') veli._client.socket.destroy();
   else veli.quit();
