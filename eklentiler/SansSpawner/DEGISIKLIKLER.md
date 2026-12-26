@@ -27,6 +27,21 @@ yaratık adının ölçümünü engellemiyor. Çerçeve, sunucunun çözümledi�
 eki ayrı ayrı hesaba katıyor. İstemcinin dili farklıysa metnin genişliği
 değişebilir. Oyuncunun kendi dilinde görebilmesi için çeviri etiketi korunuyor.
 
+### Menü ve mesaj renkleri · 26 Aralık 2026
+
+Olumsuz durumlar ve sağ tıklama ipuçları artık `#F35F67`, uyarılar
+`#FFAA00` renginde. Vazgeç kartının oku turkuaz (`#33EEBB`).
+Onay süresi dolunca yenilenen teklif ile spawner dinlenirken verilen
+uyarının seslerini `config.yml` yorumlarında ayırdık.
+
+Mevcut `messages.yml` v4 dosyaları korunur. Yeni renkleri kullanmak
+için özel metinlerinizi koruyarak ilgili renk etiketlerini paketteki
+varsayılanlarla karşılaştırın. Fiyatlar ve şans oranları değişmedi.
+
+`dist/SansSpawner-1.2.0.jar` içindeki kaynaklar `e52f8e7` sürümünden
+alındı. Java sınıfları önceki paketle aynı. Yeni paketin SHA-256 değeri
+`26fdf063ea249283294d1c0bdeac114d363c8210e863c98394a7193a8d2fa733`.
+
 ### Menü hizalaması · 26 Aralık 2026
 
 Kalın küçük başlıklarda, Türkçe metinlerde ve durum simgelerinde karakter
@@ -54,7 +69,7 @@ Test paketi `d5a10bc` kaynaklarındaki `messages.yml` ile güncellendi.
 `META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
 tam kimliğini gösterir.
 
-`dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
+Önceki `dist/SansSpawner-1.2.0.jar` paketinin SHA-256 değeri
 `aaaff0c4588bc90102f068ca95138cd3253e1c2bb8093410288bd181175cb8bf`.
 
 ## 1.1.0

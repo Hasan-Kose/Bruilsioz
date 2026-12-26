@@ -49,7 +49,8 @@ async function open(bot, at) {
 
 const file = path.join(dir, 'messages.yml');
 function customMessages(original) {
-  return original.replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
+  return original.replaceAll('<#FFAA00>⚠</#FFAA00>', '<#52B7EF>⚠</#52B7EF>')
+    .replace(/^  info-name:.*$/m, '  info-name: "<gray>Deneme <balance>"')
     .replace(/^  cancel-lore:\r?\n(?:    - .*\r?\n)+/m, '  cancel-lore: []\n')
     .replace('Bu doğal spawner\'ı şansla alabilirsiniz.', 'Deneme <balance>');
 }
@@ -127,6 +128,25 @@ async function inspectTogether(ali, veli) {
   await waitFor(() => !veli.heldItem, 'Kazma kaldırılmadı');
 }
 
+// İstemciye gönderilen metinde renk üst bileşenden miras alınabilir.
+function hasSymbol(item, symbol, color) {
+  const matches = [];
+  function visit(part, inherited) {
+    const current = part.color ?? inherited;
+    const text = typeof part === 'string' ? part : part.text;
+    if (text?.includes(symbol)) matches.push(current);
+    for (const child of part.extra ?? []) visit(child, current);
+  }
+  for (const line of item.customLore) visit(simplify(line));
+  // Adventure, #FFAA00 rengini adlandırılmış Minecraft rengi olarak da gönderir.
+  const actual = matches[0] === 'gold' ? '#FFAA00' : matches[0]?.toUpperCase();
+  if (matches.length !== 1 || actual !== color) {
+    console.log('Beklenen', symbol, color, 'alınan', matches);
+    return false;
+  }
+  return true;
+}
+
 async function inspect(bot, amount, label) {
   H.cmd('eco set ' + bot.username + ' ' + amount);
   if (await balance(bot) !== amount) throw new Error('Test bakiyesi ayarlanamadı');
@@ -136,6 +156,12 @@ async function inspect(bot, amount, label) {
   const lore = H.text(w.slots[16].customLore);
   H.check(bot.username + ' güncel bakiye', lore.includes('Hesabınızda ' + money + ' '), lore);
   const affordable = amount >= 5000;
+  const warning = label ? '#52B7EF' : '#FFAA00';
+  H.check(bot.username + ' risk kartında uyarı rengi ' + warning, hasSymbol(w.slots[15], '⚠', warning));
+  H.check(bot.username + ' bakiyeye uygun durum rengi', affordable
+    ? hasSymbol(w.slots[16], '✔', '#5CFF8A') : hasSymbol(w.slots[16], '✘', '#F35F67'));
+  H.check(bot.username + ' onay kartında uyarı veya ret rengi', affordable
+    ? hasSymbol(w.slots[31], '⚠', warning) : hasSymbol(w.slots[31], '✘', '#F35F67'));
   const difference = Math.abs(amount - 5000).toLocaleString('tr-TR');
   const expected = affordable ? 'Denemeden sonra ' + difference + ' ⛃ kalır.' : 'Deneme için ' + difference + ' ⛃ akçe eksik.';
   H.check(bot.username + ' kalan veya eksik akçe', lore.includes(expected), expected);
@@ -159,7 +185,8 @@ async function inspect(bot, amount, label) {
 
 (async () => {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
-  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^server-port=25599$/m.test(props) ||
+      !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
   const customStart = process.env.CUSTOM_START === '1';
   let original;
