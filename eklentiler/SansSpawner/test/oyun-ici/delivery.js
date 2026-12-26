@@ -5,8 +5,11 @@ const H = require('./harness');
 // INVENTORY_CHANGE=fill veya free ile son yuvayı menü açıkken değiştir.
 const change = process.env.INVENTORY_CHANGE || 'none';
 if (!['none', 'fill', 'free'].includes(change)) throw new Error('Geçersiz INVENTORY_CHANGE');
+// RESTART_DROP=1 ile kazanım duyurusu sürerken ödül yerdeyken yeniden başlat.
+const restartDrop = process.env.RESTART_DROP === '1';
 const testHoppers = process.env.HOPPER_TEST === '1';
 const testOwnersOnly = process.env.OWNER_TEST === '1';
+if (restartDrop && (testOwnersOnly || change === 'free')) throw new Error('Yeniden başlatma için yerde ödül gerekli');
 if (testOwnersOnly && (testHoppers || change !== 'none')) throw new Error('Sahiplik testi tek başına çalıştırılmalı');
 if (testHoppers && change === 'free') throw new Error('Huni testi için envanter dolu olmalı');
 const pos = new H.Vec3(0, -60, 2);
@@ -64,6 +67,41 @@ async function checkHoppers(ali, drop) {
     H.check(label + ' taşı aldı, sahipli spawner yerde kaldı', protectedDrop);
     if (!protectedDrop) throw new Error(label + ' üzerinde tek ödül bekleniyordu');
   }
+}
+
+async function restartWithDrop(ali, veli, drop, n) {
+  const identityLog = path.join(path.dirname(audit), 'spawner-identities.log');
+  const history = fs.readFileSync(identityLog, 'utf8');
+  const transactions = fs.readFileSync(audit, 'utf8');
+  const key = history.split(' | ')[1];
+  const sameReward = entity => {
+    const item = entity?.getDroppedItem();
+    return entity?.uuid === drop.uuid && item?.name === 'spawner' && item.count === 1 &&
+      H.text(item.customLore).includes(key);
+  };
+  if (!key || !sameReward(drop)) throw new Error('Yerdeki ödül kimlik kaydıyla eşleşmiyor');
+  const active = bot => bot.bossBars.some(bar => H.text(bar.title).includes('Ali › Zombi Spawnerı') &&
+    bar.health > 0 && bar.health < 1);
+  if (!active(ali) || !active(veli)) throw new Error('İki oyuncuda da etkin kazanım duyurusu bekleniyordu');
+  await H.stopServer();
+  await H.startServer();
+
+  // Sahibi çevrim dışıyken önce diğer oyuncu denesin. Taş, eşya toplayabildiğini doğrular.
+  veli = await join('Veli', 0.5);
+  H.cmd('minecraft:tp Veli ' + drop.uuid);
+  H.cmd('minecraft:execute at Veli run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stone",count:1}}');
+  await H.sleep(1800);
+  const ground = drops(veli);
+  H.check('Sahibi yokken Veli yalnızca kontrol taşını aldı', count(veli) === 0 &&
+    veli.inventory.items().some(i => i.name === 'stone' && i.count === 1) &&
+    ground.length === 1 && sameReward(ground[0]) && ground[0].position.distanceTo(veli.entity.position) < 0.8);
+  ali = await join('Ali', 0.5);
+  H.check('Duyuru yeniden başlamadı', !ali.bossBars.length && !veli.bossBars.length);
+  H.check('Dolu envanterde kopya yok, tek ödül yerde', ali.inventory.emptySlotCount() === 0 &&
+    count(ali) === 0 && drops(ali).length === 1 && sameReward(drops(ali)[0]));
+  H.check('Ödül yerdeyken ücret ve günlükler korundu', await balance() === 100000 - 5000 * n &&
+    fs.readFileSync(audit, 'utf8') === transactions && fs.readFileSync(identityLog, 'utf8') === history);
+  return { ali, veli };
 }
 
 async function attempt(bot) {
@@ -183,7 +221,7 @@ async function testOwners(ali, veli) {
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(audit)) throw new Error('Temiz yerel sunucu gerekli');
   await H.startServer();
   let ali = await join('Ali', 0.5);
-  const veli = await join('Veli', 5.5);
+  let veli = await join('Veli', 5.5);
   H.cmd('deop Ali'); H.cmd('deop Veli');
   H.cmd('gamemode survival Ali'); H.cmd('gamemode survival Veli');
   if (testOwnersOnly) return testOwners(ali, veli);
@@ -222,6 +260,7 @@ async function testOwners(ali, veli) {
       throw new Error('Yerde tek bir spawner bekleniyordu');
     }
     H.check('Tek eşya yerde, envanterde kopya yok', count(ali) === 0);
+    if (restartDrop) ({ ali, veli } = await restartWithDrop(ali, veli, drop, n));
     if (testHoppers) await checkHoppers(ali, drop);
     H.cmd('minecraft:tp Ali 5.5 -60 0.5');
     H.cmd('minecraft:tp Veli ' + drop.uuid);
