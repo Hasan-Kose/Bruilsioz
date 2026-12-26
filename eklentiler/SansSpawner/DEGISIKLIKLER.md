@@ -36,13 +36,26 @@ vanilla 1.21.4 yazı tipi tablosuna göre en büyük merkez sapması 7 pikselden
 ve farklı istemci sürümlerinde sonuç değişebilir. Aynı ölçüm, iki satırlı
 sohbet mesajlarının önek girintisini de belirler.
 
-Test paketinde `Pixels.class` dosyası `8b8fb43` kaynaklarından yeniden
-derlendi. Diğer sınıflar ve yapılandırmalar korundu. JAR içindeki
+### Teslim ve başarısızlık bilgileri · 26 Aralık 2026
+
+Bilgi kartı artık envanter doluysa ödülün yere bırakılacağını belirtiyor.
+İki farklı renkte gösterilebilen Başarısızlık kartına adıyla yönlendiriyor.
+Kaybedildiğinde spawner’ın yok olacağı veya bekleme süresinin ardından
+yeniden denenebileceği ilgili kartta açıklanıyor. Rütbe bonusunun otomatik
+eklendiğini belirten satır da sadeleştirildi.
+
+Yeni kurulumlar bu metinleri JAR’dan alır. Mevcut 4. sürüm `messages.yml`
+dosyaları korunur. Bu kurulumlarda yeni metinleri kullanmak için `menu`
+altındaki `info-lore`, `rank-lore`, `risk-destroy-lore` ve `risk-cooldown-lore`
+listelerini kendi düzenlemelerinizi koruyarak karşılaştırın.
+
+Test paketi `d5a10bc` kaynaklarındaki `messages.yml` ile güncellendi.
+Önceki paketin Java sınıfları korundu. JAR içindeki
 `META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
 tam kimliğini gösterir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`ceb2dfa9cc90a899fbfb72313d8d1ba9cb359e0d649668f51b812999cb738651`.
+`aaaff0c4588bc90102f068ca95138cd3253e1c2bb8093410288bd181175cb8bf`.
 
 ## 1.1.0
 
