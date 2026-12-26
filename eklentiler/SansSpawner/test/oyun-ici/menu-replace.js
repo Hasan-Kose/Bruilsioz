@@ -4,6 +4,7 @@ const path = require('path');
 const H = require('./harness');
 const srv = process.env.SRV;
 const lost = process.env.VAULT_LOST === '1';
+const checkpoint = process.env.VAULT_CRASH_SAVE;
 const reject = process.env.VAULT_REJECT === '1';
 const vaultFault = lost ? 'lost' : (reject ? 'reject' : null);
 const dir = path.join(srv, 'plugins/SansSpawner');
@@ -107,6 +108,12 @@ async function paymentAndDisconnect(ali, veli, window) {
   }
 }
 
+async function saveWorld() {
+  if (!await H.cmdWait('minecraft:save-all flush', /Saved the game/, 30000)) {
+    throw new Error('Geçici dünya kaydedilemedi');
+  }
+}
+
 // PlaceholderAPI olmadan da diskteki sayaçların yeniden yüklendiğini doğrula.
 async function checkStats(won) {
   for (const name of ['Ali', 'Veli', '']) {
@@ -139,6 +146,8 @@ async function checkRestart(history, id, won) {
     await waitFor(() => [ali, veli].every(bot => hasStone(bot) && bot.blockAt(pos)),
       'Yeniden başlatma sonrası dünya veya envanter yüklenmedi');
     H.check('İki bakiye de tek çekimle uyumlu', await balance(ali) === 95000 && await balance(veli) === 95000);
+    if (checkpoint) console.log('Açılışta blok=' + veli.blockAt(pos).name +
+      ' Veli spawner=' + items(veli) + ' beklenen=' + Number(won));
     H.check('Eski blok ve menüler geri gelmedi', [ali, veli].every(bot =>
       bot.blockAt(pos).name === 'air' && !bot.currentWindow));
     const reward = veli.inventory.items().find(i => i.name === 'spawner');
@@ -157,6 +166,9 @@ async function checkRestart(history, id, won) {
 }
 
 (async () => {
+  if (checkpoint !== undefined && (!lost || !['before', 'logout', 'after'].includes(checkpoint))) {
+    throw new Error('VAULT_CRASH_SAVE için VAULT_LOST=1 ve before, logout veya after gerekli');
+  }
   if (lost && reject) throw new Error('Tek bir Vault hata senaryosu seçin');
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^server-port=25599$/m.test(props) ||
@@ -183,6 +195,7 @@ async function checkRestart(history, id, won) {
     await waitFor(() => hasStone(ali) && (!lost || hasStone(veli)), 'Kontrol taşı gelmedi');
   }
   await spawn(bots, pos);
+  if (checkpoint) await saveWorld();
   const old = await open(ali, pos);
   const veliWindow = await open(veli, pos);
   H.check('İki menü açıldı, ücret yok', !rows().length && await balance(ali) === 100000 &&
@@ -190,9 +203,22 @@ async function checkRestart(history, id, won) {
   if (vaultFault) {
     await paymentAndDisconnect(ali, veli, veliWindow);
     const rewards = veli.inventory.items().filter(i => i.name === 'spawner');
-    veli.quit();
-    await H.stopServer();
-    // Günlük yazıcısı kapandıktan sonra geç gelen kayıtları da say.
+    if (checkpoint) {
+      // Çıkışta Paper oyuncuyu dünyadan ayrı kaydedebilir.
+      if (checkpoint === 'logout') {
+        const mark = H.lines.length;
+        veli.quit();
+        if (!await H.waitLine(/Veli left the game/, 10000, mark)) throw new Error('Veli çıkmadı');
+      } else if (checkpoint === 'after') {
+        await saveWorld();
+      }
+      await H.crashServer();
+      console.log('Geçici Paper süreci kesildi, senaryo: ' + checkpoint);
+    } else {
+      veli.quit();
+      await H.stopServer();
+    }
+    // Süreç bittikten sonra günlükteki tüm kayıtları say.
     const history = path.join(dir, 'logs/spawner-identities.log');
     const ids = fs.existsSync(history) ? fs.readFileSync(history, 'utf8').split(/\r?\n/).filter(Boolean) : [];
     const log = rows();

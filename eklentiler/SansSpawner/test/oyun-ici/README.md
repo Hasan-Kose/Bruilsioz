@@ -216,6 +216,32 @@ bir doğrulanmış deneme ve 5.000 akçe görünmelidir. Veli kazandıysa eşya 
 kimlikle geri gelmelidir. İkinci kapanışta işlem günlüğü, kimlik günlüğü ve
 `stats.yml` ilk kapanıştaki içerikle karşılaştırılır.
 
+**Kayıp yanıttan sonra ani kapanış.** Her deneme için ayrı, boş bir yerel Paper
+dizini hazırlayın ve VaultFaults'ı yukarıdaki gibi kurun. WorldGuard ve
+ExcellentEnchants birlikte açık olsun. Betik spawner ve kontrol taşları hazırken
+`save-all flush` ile ilk kaydı alır. Ali yeniden bağlandıktan sonra yalnızca
+kendi başlattığı Paper sürecini normal kapanış yapmadan sonlandırır.
+
+| Komut | Süreç kesilmeden önce |
+| --- | --- |
+| `VAULT_LOST=1 VAULT_CRASH_SAVE=before node menu-replace.js` | Veli çevrimiçi kalır. İkinci kayıt istenmez. |
+| `VAULT_LOST=1 VAULT_CRASH_SAVE=logout node menu-replace.js` | Veli çıkar. Betik çıkış kaydını bekler, dünyayı tekrar kaydetmez. |
+| `VAULT_LOST=1 VAULT_CRASH_SAVE=after node menu-replace.js` | Veli çevrimiçiyken ikinci `save-all flush` tamamlanır. |
+
+Üçünde de normal kapanıştaki kontroller geçerlidir. Yeniden açılışta blok hava
+olmalı, Veli yalnızca kazanmışsa aynı kimlikli tek ödülü taşımalıdır. Betik
+blok türünü ve gerçek/beklenen eşya sayısını yazdırır. Dünya kaydı geride
+kaldığında eski blok geri gelebilir. Ödül kaybını ve hem blok hem ödülün
+kalmasını ayırt etmek için bu çıktıyı işlem ve kimlik günlükleriyle karşılaştırın.
+Tutarsızlık halinde test hata koduyla biter. Zar sonucu sabitlenmez.
+
+1.2.1 ile Paper 26.2 build 129 üzerinde gözlenen açık sorun: Veli kazandığında
+`before` denemesinde blok döndü ve ödül kayboldu. `logout` denemesinde blok
+döndüğü halde aynı kimlikli ödül envanterde kaldı. `after` denemesinde blok
+ve envanter günlükle tutarlıydı. Hiçbirinde yeniden ücret çekilmedi. Aynı
+konuma yeni bir spawner konabileceği için koordinat tek başına eski bloğu
+tanımlamaz.
+
 `node no-drop-confirm.js` için her seferinde temiz bir yerel Paper sunucusu
 kullanın. WorldGuard, FAWE ve ExcellentEnchants kurulu olmalı. Önce sunucu
 dizininde `wg-hazirlik.sh` ile `koruma` bölgesini oluşturun. Veli, Ali'nin teklif
