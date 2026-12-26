@@ -62,6 +62,21 @@ async function papi(key) {
   return line && line.split('INFO]: ').pop();
 }
 
+async function setAccess(allow) {
+  const reply = new RegExp('Set sansspawner\\.use to ' + allow + ' for ali', 'i');
+  if (!await H.cmdWait('lp user Ali permission set sansspawner.use ' + allow, reply, 10000)) {
+    throw new Error('LuckPerms yetki değişikliğini doğrulamadı');
+  }
+}
+
+async function startLab() {
+  const from = H.lines.length;
+  await H.startServer();
+  await waitFor(() => H.lines.slice(from).some(l => l.includes('Test provider active: true')),
+    'VaultFaults bu açılışta etkinleşmedi');
+  return from;
+}
+
 async function confirm(bot, fault) {
   const start = bot.chatLog.length;
   mode(fault);
@@ -76,11 +91,14 @@ async function confirm(bot, fault) {
 }
 
 (async () => {
-  if (records().length) throw new Error('Boş test sunucusu gerekli');
+  const props = fs.readFileSync(path.join(process.env.SRV, 'server.properties'), 'utf8');
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+      fs.existsSync(path.join(process.env.SRV, 'world')) || records().length) {
+    throw new Error('Boş, yerel test sunucusu gerekli');
+  }
   process.env.JAVA_TOOL_OPTIONS = (process.env.JAVA_TOOL_OPTIONS || '') + ' -Dsansspawner.vaultTest=true';
   mode('');
-  await H.startServer();
-  if (!H.lines.some(l => l.includes('Test provider active: true'))) throw new Error('VaultFaults etkin değil');
+  await startLab();
   const ali = await join('Ali');
   H.cmd('deop Ali'); H.cmd('gamemode survival Ali'); H.cmd('eco set Ali 100000');
   H.cmd('minecraft:give Ali minecraft:diamond_pickaxe[enchantments={"excellentenchants:silk_spawner":1,"minecraft:silk_touch":1,"minecraft:efficiency":4}]');
@@ -93,11 +111,11 @@ async function confirm(bot, fault) {
   await open(ali);
   const lore = ali.currentWindow.slots.slice(0, 45).filter(Boolean).flatMap(i => i.customLore || []).map(H.text).join(' ');
   H.check('Tek İpeksi Dokunuş bonusu', lore.includes('Bu denemede kazanma payı %75.'));
-  await H.cmdWait('lp user Ali permission set sansspawner.use false', /Set sansspawner.use/);
+  await setAccess(false);
   await H.sleep(700);
   H.check('Menüde yetki kalkınca onay reddedildi', /yetkiniz yok/.test(await confirm(ali, '')));
   H.check('Yetki kaybında işlem yok', await balance(ali) === 100000 && !records().length && ali.blockAt(pos).name === 'spawner');
-  await H.cmdWait('lp user Ali permission set sansspawner.use true', /Set sansspawner.use/);
+  await setAccess(true);
   await H.sleep(800);
 
   mode('read');
@@ -139,9 +157,42 @@ async function confirm(bot, fault) {
   H.check('Kayıp yanıt inceleme için kaydedildi', records().length === start + 2 &&
     records().at(-1).includes('roll=- | ECONOMY_ERROR(withdraw_unconfirmed:'));
   H.check('Doğrulanmayan çekimde zar atılmadı', await papi('attempts') === '1' && await papi('spent_raw') === '5000.00');
-  H.check('İşlenmemiş olay hatası yok', !H.lines.some(l => l.includes('Could not pass event') && l.includes('SansSpawner')));
+
+  // Sağlayıcı iki kez tahsil etti, ancak yalnızca ilk denemenin ödemesi doğrulandı.
+  const transactions = fs.readFileSync(audit, 'utf8');
+  const identityLog = path.join(path.dirname(audit), 'spawner-identities.log');
+  const identities = () => fs.existsSync(identityLog) ? fs.readFileSync(identityLog, 'utf8') : '';
+  const history = identities();
+  const key = history.split(' | ')[1];
+  const rewardMatches = bot => {
+    if (count === 0) return !history && items(bot) === 0;
+    const reward = bot.inventory.items().find(i => i.name === 'spawner');
+    return items(bot) === 1 && history.trim().split(/\r?\n/).length === 1 &&
+      history.includes(' | WIN | ') && key && H.text(reward.customLore).includes(key);
+  };
+  H.check('Kayıp yanıt öncesindeki ödül sayısı ve kimlik kaydı tutarlı', rewardMatches(ali));
   ali.quit();
   await H.sleep(500);
   await H.stopServer();
+  const reboot = await startLab();
+  const returned = await join('Ali');
+  await waitFor(() => returned.blockAt(pos) && returned.inventory.items().some(i => i.name === 'diamond_pickaxe'),
+    'Dünya veya envanter yüklenmedi');
+  H.check('Kayıp yanıttan sonra blok, ödül sayısı ve kimlik korundu',
+    returned.blockAt(pos).name === 'spawner' && rewardMatches(returned));
+  for (const prefix of ['', 'server_']) {
+    const scope = prefix ? 'Sunucu' : 'Oyuncu';
+    H.check(scope + ' sayacında yalnızca doğrulanan deneme var',
+      await papi(prefix + 'attempts') === '1' && await papi(prefix + 'successes') === String(count) &&
+      await papi(prefix + 'spent_raw') === '5000.00');
+  }
+  H.check('Yeniden başlatmada bakiye korundu ve çekim tekrarlanmadı',
+    await balance(returned) === 90000 && !H.lines.slice(reboot).some(l => l.includes('withdraw invoked')));
+  returned.quit();
+  await H.sleep(500);
+  await H.stopServer();
+  H.check('Kayıp yanıt dahil işlem ve kimlik günlükleri değişmedi',
+    fs.readFileSync(audit, 'utf8') === transactions && identities() === history);
+  H.check('İşlenmemiş olay hatası yok', !H.lines.some(l => l.includes('Could not pass event') && l.includes('SansSpawner')));
   process.exit(H.summary() ? 1 : 0);
 })().catch(async e => { console.error(e); await H.stopServer(); process.exit(2); });
