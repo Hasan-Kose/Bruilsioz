@@ -80,14 +80,42 @@ async function restartWithDrop(ali, veli, drop, n) {
       H.text(item.customLore).includes(key);
   };
   if (!key || !sameReward(drop)) throw new Error('Yerdeki ödül kimlik kaydıyla eşleşmiyor');
+  // RESTART_DROP=1 HOPPER_TEST=1: aynı huni ve üzerindeki iki eşya dünyayla kaydedilmeli.
+  const point = new H.Vec3(-2.5, -60, 0.5);
+  const onHopper = bot => drops(bot).filter(e => e.position.distanceTo(point) < 1);
+  const lockedPair = bot => {
+    const items = onHopper(bot);
+    return items.length === 2 && items.some(sameReward) &&
+      items.some(e => e.getDroppedItem()?.name === 'stone');
+  };
+  if (testHoppers) {
+    H.cmd('minecraft:setblock -4 -61 0 minecraft:redstone_block');
+    H.cmd('minecraft:setblock -3 -61 0 minecraft:hopper');
+    H.cmd('minecraft:tp ' + drop.uuid + ' -2.5 -60 0.5');
+    H.cmd('minecraft:summon minecraft:item -2.5 -60 0.5 {Motion:[0d,0d,0d],Item:{id:"minecraft:stone",count:1}}');
+    await H.sleep(900);
+    if (!lockedPair(ali)) throw new Error('Kilitli hunide ödül ve kontrol taşı bekleniyordu');
+  }
   const active = bot => bot.bossBars.some(bar => H.text(bar.title).includes('Ali › Zombi Spawnerı') &&
     bar.health > 0 && bar.health < 1);
   if (!active(ali) || !active(veli)) throw new Error('İki oyuncuda da etkin kazanım duyurusu bekleniyordu');
   await H.stopServer();
   await H.startServer();
 
-  // Sahibi çevrim dışıyken önce diğer oyuncu denesin. Taş, eşya toplayabildiğini doğrular.
   veli = await join('Veli', 0.5);
+  if (testHoppers) {
+    if (!lockedPair(veli)) throw new Error('Yeniden başlatmada kilitli hunideki eşyalar korunmadı');
+    H.cmd('minecraft:setblock -4 -61 0 minecraft:air');
+    await H.sleep(1800);
+    const contents = await H.cmdWait('minecraft:data get block -3 -61 0 Items', /has the following block data/);
+    const left = onHopper(veli);
+    H.check('Sahibi çevrim dışıyken kilidi açılan huni yalnızca kontrol taşını aldı',
+      contents?.includes('minecraft:stone') && !contents.includes('minecraft:spawner') &&
+      left.length === 1 && sameReward(left[0]));
+    // Oyuncunun kontrol taşını huni çekmesin.
+    H.cmd('minecraft:tp ' + drop.uuid + ' 0.5 -60 0.5');
+  }
+  // Taş, diğer oyuncunun eşya toplayabildiğini doğrular.
   H.cmd('minecraft:tp Veli ' + drop.uuid);
   H.cmd('minecraft:execute at Veli run summon minecraft:item ~ ~ ~ {Item:{id:"minecraft:stone",count:1}}');
   await H.sleep(1800);
