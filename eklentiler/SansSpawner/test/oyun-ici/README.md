@@ -194,6 +194,13 @@ Diğer botun eski menüsü ücret almadan reddedilmeli, yeni menü ve farklı ko
 menü çalışmalıdır. Son olarak bir botun bakiyesi yetersiz kaldığında diğer botun
 açık menüsünden işlem yapılabildiği doğrulanır. Fiyat ve şans değiştirilmez.
 
+`VAULT_REJECT=1 node menu-replace.js` ayrı bir senaryodur. Boş yerel sunucuda
+önce `bash vault-faults/build.sh` ile aşağıdaki test sağlayıcısını hazırlayın.
+İki botun da bakiyesi yeterliyken sağlayıcı Ali'nin ödemesini reddeder. Ali'nin
+bağlantısı kesilince Veli açık menüsünden bir kez işlem yapabilmelidir. Ali
+yeniden girdiğinde ücreti kesilmemiş, envanteri değişmemiş ve menüsü kapanmış
+olmalıdır. Bu senaryo LuckPerms ve PlaceholderAPI gerektirmez.
+
 `node no-drop-confirm.js` için her seferinde temiz bir yerel Paper sunucusu
 kullanın. WorldGuard, FAWE ve ExcellentEnchants kurulu olmalı. Önce sunucu
 dizininde `wg-hazirlik.sh` ile `koruma` bölgesini oluşturun. Veli, Ali'nin teklif

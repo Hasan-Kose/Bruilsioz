@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
 const srv = process.env.SRV;
+const vaultReject = process.env.VAULT_REJECT === '1';
 const dir = path.join(srv, 'plugins/SansSpawner');
 const audit = path.join(dir, 'logs/spawner-transactions.log');
 const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
@@ -60,11 +61,57 @@ async function pay(bot, at, label) {
     items(bot) === count + Number(log[0].endsWith(' | SUCCESS')));
 }
 
+// Yeniden girişte boş envanteri, henüz gelmemiş envanter paketiyle karıştırma.
+const hasStone = bot => bot.inventory.items().some(i => i.name === 'stone');
+
+// Vault'un açık reddi, yetersiz bakiyeden farklı olarak çekim çağrısına kadar ilerler.
+async function rejectAndDisconnect(ali, veli, window) {
+  const mode = path.join(srv, 'vault-mode.txt');
+  const from = veli.chatLog.length;
+  fs.writeFileSync(mode, 'reject');
+  try {
+    await ali.clickWindow(31, 0, 0);
+    await waitFor(() => !ali.currentWindow && ali.chatLog.some(s => s.includes('İşlem reddedildi.')),
+      'Ali açık ret mesajını almadı');
+  } finally {
+    fs.unlinkSync(mode);
+  }
+  const mark = H.lines.length;
+  ali._client.socket.destroy();
+  if (!await H.waitLine(/Ali left the game/, 10000, mark)) throw new Error('Ali çıkmadı');
+  await waitFor(() => rows().length, 'Ret kaydı yok');
+  H.check('Ali için zar atılmadan tek ret kaydedildi', rows().length === 1 &&
+    rows()[0].includes(' | Ali | ') && rows()[0].includes('roll=- | ECONOMY_ERROR('));
+  H.check('Veli aynı menüde ve blok yerinde', veli.currentWindow === window &&
+    veli.blockAt(pos).name === 'spawner' && await balance(veli) === 100000);
+  await pay(veli, pos, 'Vault reddi ve bağlantı kopması sonrası Veli');
+  const returned = await H.joinBot('Ali');
+  try {
+    await waitFor(() => hasStone(returned) && returned.blockAt(pos), 'Dünya veya envanter yüklenmedi');
+    H.check('Yeniden girişte Ali ücret ödemedi, ödül veya açık menü yok',
+      await balance(returned) === 100000 && !items(returned) && !returned.currentWindow);
+    H.check('İşlem tekrarlanmadı, blok geri gelmedi', rows().length === 2 &&
+      H.lines.filter(l => l.endsWith('withdraw invoked reject')).length === 1 &&
+      returned.blockAt(pos).name === 'air' && await balance(veli) === 95000);
+    H.check('Veli özel ödeme hatasını almadı', !veli.chatLog.slice(from).some(s =>
+      /Ödeme alınamadı|İşlem reddedildi/.test(s)));
+  } finally {
+    returned.quit();
+  }
+}
+
 (async () => {
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
-  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^level-name=world$/m.test(props) ||
+  if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^server-port=25599$/m.test(props) ||
+      !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
+  if (vaultReject) {
+    if (fs.existsSync(path.join(srv, 'vault-mode.txt'))) throw new Error('Temiz Vault test dizini gerekli');
+    process.env.JAVA_TOOL_OPTIONS = (process.env.JAVA_TOOL_OPTIONS || '') + ' -Dsansspawner.vaultTest=true';
+  }
   await H.startServer();
+  if (vaultReject) await waitFor(() => H.lines.some(l => l.includes('Test provider active: true')),
+    'VaultFaults etkinleşmedi');
   const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
   const bots = [ali, veli];
   for (const bot of bots) {
@@ -73,11 +120,21 @@ async function pay(bot, at, label) {
     H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
     H.cmd('eco set ' + bot.username + ' 100000');
   }
+  if (vaultReject) {
+    H.cmd('minecraft:give Ali minecraft:stone 1');
+    await waitFor(() => hasStone(ali), 'Kontrol taşı gelmedi');
+  }
   await spawn(bots, pos);
   const old = await open(ali, pos);
-  await open(veli, pos);
+  const veliWindow = await open(veli, pos);
   H.check('İki menü açıldı, ücret yok', !rows().length && await balance(ali) === 100000 &&
     await balance(veli) === 100000);
+  if (vaultReject) {
+    await rejectAndDisconnect(ali, veli, veliWindow);
+    veli.quit();
+    await H.stopServer();
+    process.exit(H.summary() ? 1 : 0);
+  }
   await pay(veli, pos, 'Veli ilk işlemde');
   await waitFor(() => bots.every(b => b.blockAt(pos).name === 'air'), 'Eski blok kaldırılmadı');
   await spawn(bots, pos);
