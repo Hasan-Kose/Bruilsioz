@@ -460,7 +460,7 @@ public final class SpawnerService {
         }
         if (!response.transactionSuccess()) {
             String error = response.errorMessage == null ? "bilinmeyen hata" : response.errorMessage;
-            m().send(p, "economy-error", Placeholder.unparsed("error", error));
+            m().sendEconomyError(p, error);
             log(p, key, q, -1, "ECONOMY_ERROR(" + error + ")");
             return false;
         }

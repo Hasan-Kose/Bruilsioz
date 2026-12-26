@@ -124,12 +124,21 @@ async function confirm(bot, fault) {
   H.check('Bakiye okunamayınca uyarı', !ali.currentWindow && /Bakiye okunamadı/.test(ali.chatLog.slice(from).join(' ')));
   if (ali.currentWindow) ali.closeWindow(ali.currentWindow);
   mode('');
-  for (const fault of ['has', 'throw', 'null']) {
+  for (const fault of ['has', 'throw', 'null', 'reject']) {
     await open(ali);
     const start = records().length;
     const msg = await confirm(ali, fault);
-    const warning = fault === 'has' ? /Bakiye okunamadı/ : /Ödeme sonucu doğrulanamadı/;
-    H.check(fault + ' hata bildirimi', warning.test(msg), msg);
+    if (fault === 'reject') {
+      const lines = msg.split(/\r?\n/);
+      H.check('Vault ret gerekçesi tek satırda, girinti ve noktalama doğru', lines.length === 2 &&
+        lines[0].endsWith('Ödeme alınamadı, hiçbir şey değişmedi. (✘)') &&
+        lines[1] === ' '.repeat(18) + 'ɴᴇᴅᴇɴ › İşlem reddedildi. Lütfen bekleyin.', msg);
+      H.check('Ret gerekçesinin tamamı tek kayıtta', records()[start]?.endsWith(
+        'ECONOMY_ERROR(İşlem reddedildi. Lütfen bekleyin.)'));
+    } else {
+      const warning = fault === 'has' ? /Bakiye okunamadı/ : /Ödeme sonucu doğrulanamadı/;
+      H.check(fault + ' hata bildirimi', warning.test(msg), msg);
+    }
     H.check(fault + ' işlem günlüğü', records().length === start + 1 && records()[start].includes('roll=- | ECONOMY_ERROR('));
     H.check(fault + ' blok, bakiye ve eşya korundu', await balance(ali) === 100000 && ali.blockAt(pos).name === 'spawner' && items(ali) === 0);
     H.check(fault + ' çekim çağrısı sayısı', calls(fault) === (fault === 'has' ? 0 : 1));

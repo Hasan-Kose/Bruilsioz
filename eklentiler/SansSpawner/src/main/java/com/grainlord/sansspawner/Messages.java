@@ -3,6 +3,7 @@ package com.grainlord.sansspawner;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -121,7 +122,25 @@ public final class Messages {
 
     /** Önekli sohbet mesajı. */
     public void send(Audience to, String key, TagResolver... resolvers) {
-        to.sendMessage(prefix.append(get(key, resolvers)));
+        sendPrefixed(to, key, get(key, resolvers));
+    }
+
+    /** Vault gerekçesi düz metindir. Satır düzenini yalnızca mesaj şablonu belirler. */
+    void sendEconomyError(Audience to, String error) {
+        String reason = error.replaceAll("(?U)\\s+", " ").strip();
+        if (reason.isEmpty()) {
+            reason = "bilinmeyen hata";
+        }
+        String template = raw("economy-error");
+        if (".!?…".indexOf(reason.charAt(reason.length() - 1)) >= 0) {
+            // Gerekçeyi koru, varsa renk kapanışlarından sonraki fazladan noktayı kaldır.
+            template = template.replaceAll("(<error>(?:</[^>]+>)*)\\.(?=\\s|<|$)", "$1");
+        }
+        sendPrefixed(to, "economy-error", parse(template, Placeholder.unparsed("error", reason)));
+    }
+
+    private void sendPrefixed(Audience to, String key, Component message) {
+        to.sendMessage(prefix.append(message));
         String event = MESSAGE_SOUNDS.get(key);
         if (event != null && to instanceof org.bukkit.entity.Player) {
             settings.sound(event).play(to);

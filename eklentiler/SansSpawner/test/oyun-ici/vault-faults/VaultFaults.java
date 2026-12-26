@@ -6,6 +6,7 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.milkbowl.vault.economy.Economy;
+import net.milkbowl.vault.economy.EconomyResponse;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -48,6 +49,10 @@ public final class VaultFaults extends JavaPlugin {
             getLogger().info("withdraw invoked " + mode);
             if (mode.equals("throw")) throw new IllegalStateException("LAB_WITHDRAW");
             if (mode.equals("null")) return null;
+            if (mode.equals("reject")) {
+                return new EconomyResponse(0, base.getBalance(p), EconomyResponse.ResponseType.FAILURE,
+                        "İşlem reddedildi.\r\nLütfen bekleyin.");
+            }
             Object result = method.invoke(base, args);
             paid = true;
             if (mode.equals("lost")) throw new IllegalStateException("LAB_LOST_RESPONSE");
