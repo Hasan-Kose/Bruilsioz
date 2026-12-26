@@ -201,6 +201,14 @@ bağlantısı kesilince Veli açık menüsünden bir kez işlem yapabilmelidir. 
 yeniden girdiğinde ücreti kesilmemiş, envanteri değişmemiş ve menüsü kapanmış
 olmalıdır. Bu senaryo LuckPerms ve PlaceholderAPI gerektirmez.
 
+`VAULT_LOST=1 node menu-replace.js` için aynı hazırlığı yeni bir geçici dünyada
+yapın. Bu kez Vault, Ali'den 5.000 akçe çektikten sonra yanıtı kaybeder. Ali
+uyarıyı alınca bağlantısı kesilir. Veli aynı menüden işlemini tamamlar. Ali
+tekrar girdiğinde bakiyesi 95.000 akçe olmalı, ikinci çekim veya ödül olmamalıdır.
+Her iki Vault senaryosunda da kapanıştan sonra yalnızca Veli kazanmışsa tek
+kimlik kaydı bulunmalı ve bu kimlik eşyanın açıklamasındaki kimlikle eşleşmelidir.
+`VAULT_LOST` ve `VAULT_REJECT` seçeneklerini birlikte kullanmayın.
+
 `node no-drop-confirm.js` için her seferinde temiz bir yerel Paper sunucusu
 kullanın. WorldGuard, FAWE ve ExcellentEnchants kurulu olmalı. Önce sunucu
 dizininde `wg-hazirlik.sh` ile `koruma` bölgesini oluşturun. Veli, Ali'nin teklif

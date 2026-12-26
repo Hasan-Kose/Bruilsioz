@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const H = require('./harness');
 const srv = process.env.SRV;
-const vaultReject = process.env.VAULT_REJECT === '1';
+const lost = process.env.VAULT_LOST === '1';
+const reject = process.env.VAULT_REJECT === '1';
+const vaultFault = lost ? 'lost' : (reject ? 'reject' : null);
 const dir = path.join(srv, 'plugins/SansSpawner');
 const audit = path.join(dir, 'logs/spawner-transactions.log');
 const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
@@ -64,53 +66,59 @@ async function pay(bot, at, label) {
 // Yeniden girişte boş envanteri, henüz gelmemiş envanter paketiyle karıştırma.
 const hasStone = bot => bot.inventory.items().some(i => i.name === 'stone');
 
-// Vault'un açık reddi, yetersiz bakiyeden farklı olarak çekim çağrısına kadar ilerler.
-async function rejectAndDisconnect(ali, veli, window) {
+// İki durumda da çekim çağrısı yapılır. Yalnızca kayıp yanıtta sağlayıcı ücreti keser.
+async function paymentAndDisconnect(ali, veli, window) {
   const mode = path.join(srv, 'vault-mode.txt');
   const from = veli.chatLog.length;
-  fs.writeFileSync(mode, 'reject');
+  const warning = lost ? 'Ödeme sonucu doğrulanamadı.' : 'İşlem reddedildi.';
+  const start = ali.chatLog.length;
+  fs.writeFileSync(mode, vaultFault, { flag: 'wx' });
   try {
     await ali.clickWindow(31, 0, 0);
-    await waitFor(() => !ali.currentWindow && ali.chatLog.some(s => s.includes('İşlem reddedildi.')),
-      'Ali açık ret mesajını almadı');
+    await waitFor(() => !ali.currentWindow && ali.chatLog.slice(start).some(s => s.includes(warning)),
+      'Ali beklenen ödeme uyarısını almadı');
   } finally {
     fs.unlinkSync(mode);
   }
   const mark = H.lines.length;
   ali._client.socket.destroy();
   if (!await H.waitLine(/Ali left the game/, 10000, mark)) throw new Error('Ali çıkmadı');
-  await waitFor(() => rows().length, 'Ret kaydı yok');
-  H.check('Ali için zar atılmadan tek ret kaydedildi', rows().length === 1 &&
-    rows()[0].includes(' | Ali | ') && rows()[0].includes('roll=- | ECONOMY_ERROR('));
+  await waitFor(() => rows().length, 'Ödeme hatası kaydedilmedi');
+  const reason = lost ? 'withdraw_unconfirmed: IllegalStateException' : 'İşlem reddedildi. Lütfen bekleyin.';
+  H.check('Ali için zar atılmadan tek hata kaydedildi', rows().length === 1 &&
+    rows()[0].includes(' | Ali | ') && rows()[0].endsWith('roll=- | ECONOMY_ERROR(' + reason + ')'));
   H.check('Veli aynı menüde ve blok yerinde', veli.currentWindow === window &&
     veli.blockAt(pos).name === 'spawner' && await balance(veli) === 100000);
-  await pay(veli, pos, 'Vault reddi ve bağlantı kopması sonrası Veli');
+  await pay(veli, pos, 'Vault hatası ve bağlantı kopması sonrası Veli');
   const returned = await H.joinBot('Ali');
   try {
     await waitFor(() => hasStone(returned) && returned.blockAt(pos), 'Dünya veya envanter yüklenmedi');
-    H.check('Yeniden girişte Ali ücret ödemedi, ödül veya açık menü yok',
-      await balance(returned) === 100000 && !items(returned) && !returned.currentWindow);
+    H.check(lost ? 'Yeniden girişte Ali tek ücret ödedi' : 'Yeniden girişte Ali ücret ödemedi',
+      await balance(returned) === (lost ? 95000 : 100000));
+    H.check('Ali ödül almadı ve menüsü kapalı', !items(returned) && !returned.currentWindow);
+    const calls = H.lines.filter(l => l.includes('[VaultFaults] withdraw invoked'));
+    H.check('Ali için yalnızca bir çekim çağrısı', calls.length === 1 && calls[0].endsWith('withdraw invoked ' + vaultFault));
     H.check('İşlem tekrarlanmadı, blok geri gelmedi', rows().length === 2 &&
-      H.lines.filter(l => l.endsWith('withdraw invoked reject')).length === 1 &&
       returned.blockAt(pos).name === 'air' && await balance(veli) === 95000);
     H.check('Veli özel ödeme hatasını almadı', !veli.chatLog.slice(from).some(s =>
-      /Ödeme alınamadı|İşlem reddedildi/.test(s)));
+      /Ödeme alınamadı|İşlem reddedildi|Ödeme sonucu doğrulanamadı|Tekrar denemeden önce/.test(s)));
   } finally {
     returned.quit();
   }
 }
 
 (async () => {
+  if (lost && reject) throw new Error('Tek bir Vault hata senaryosu seçin');
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
   if (!/^server-ip=127\.0\.0\.1$/m.test(props) || !/^server-port=25599$/m.test(props) ||
       !/^level-name=world$/m.test(props) ||
       fs.existsSync(path.join(srv, 'world')) || fs.existsSync(dir)) throw new Error('Temiz yerel sunucu gerekli');
-  if (vaultReject) {
+  if (vaultFault) {
     if (fs.existsSync(path.join(srv, 'vault-mode.txt'))) throw new Error('Temiz Vault test dizini gerekli');
     process.env.JAVA_TOOL_OPTIONS = (process.env.JAVA_TOOL_OPTIONS || '') + ' -Dsansspawner.vaultTest=true';
   }
   await H.startServer();
-  if (vaultReject) await waitFor(() => H.lines.some(l => l.includes('Test provider active: true')),
+  if (vaultFault) await waitFor(() => H.lines.some(l => l.includes('Test provider active: true')),
     'VaultFaults etkinleşmedi');
   const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
   const bots = [ali, veli];
@@ -120,7 +128,7 @@ async function rejectAndDisconnect(ali, veli, window) {
     H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
     H.cmd('eco set ' + bot.username + ' 100000');
   }
-  if (vaultReject) {
+  if (vaultFault) {
     H.cmd('minecraft:give Ali minecraft:stone 1');
     await waitFor(() => hasStone(ali), 'Kontrol taşı gelmedi');
   }
@@ -129,10 +137,23 @@ async function rejectAndDisconnect(ali, veli, window) {
   const veliWindow = await open(veli, pos);
   H.check('İki menü açıldı, ücret yok', !rows().length && await balance(ali) === 100000 &&
     await balance(veli) === 100000);
-  if (vaultReject) {
-    await rejectAndDisconnect(ali, veli, veliWindow);
+  if (vaultFault) {
+    await paymentAndDisconnect(ali, veli, veliWindow);
+    const rewards = veli.inventory.items().filter(i => i.name === 'spawner');
     veli.quit();
     await H.stopServer();
+    // Günlük yazıcısı kapandıktan sonra geç gelen kayıtları da say.
+    const history = path.join(dir, 'logs/spawner-identities.log');
+    const ids = fs.existsSync(history) ? fs.readFileSync(history, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+    const log = rows();
+    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/;
+    const id = H.text(rewards[0]?.customLore).match(uuid)?.[0];
+    const entry = ids[0]?.split(' | ');
+    H.check('Kapanışta yalnızca iki işlem var', log.length === 2);
+    H.check('Kimlik kaydı Veli’nin ödülüyle tutarlı', log[1]?.endsWith(' | SUCCESS')
+      ? rewards.length === 1 && rewards[0].count === 1 && id && ids.length === 1 &&
+        entry[1] === id && entry[2] === 'WIN' && entry[4] === 'Veli' && entry[6] === 'ZOMBIE'
+      : log[1]?.endsWith(' | FAIL_DESTROY') && !ids.length && !rewards.length);
     process.exit(H.summary() ? 1 : 0);
   }
   await pay(veli, pos, 'Veli ilk işlemde');
