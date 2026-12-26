@@ -46,6 +46,36 @@ async function setLastSlot(bot, view, full) {
   throw new Error('Son envanter yuvası güncellenmedi');
 }
 
+// HOPPER_TEST=1: RESTART_DROP ile sahibi dönmeden, aksi halde sahibi oyundayken.
+async function checkMovingCart(observer, drop) {
+  const point = new H.Vec3(0.5, -60, -2.5);
+  const coords = point.toArray().join(' ');
+  const key = fs.readFileSync(path.join(path.dirname(audit), 'spawner-identities.log'), 'utf8').split(' | ')[1];
+  const sameReward = entity => {
+    const stack = entity.getDroppedItem();
+    return entity.uuid === drop.uuid && entity.position.distanceTo(point) < 0.7 &&
+      stack?.name === 'spawner' && stack.count === 1 && key && H.text(stack.customLore).includes(key);
+  };
+  H.cmd('minecraft:fill -7 -61 -3 4 -61 -3 minecraft:redstone_block');
+  H.cmd('minecraft:fill -7 -60 -3 4 -60 -3 minecraft:powered_rail[shape=east_west]');
+  H.cmd('minecraft:tp ' + drop.uuid + ' ' + coords);
+  H.cmd('minecraft:summon minecraft:item ' + coords + ' {Motion:[0d,0d,0d],Item:{id:"minecraft:stone",count:1}}');
+  await H.sleep(600);
+  const before = drops(observer);
+  if (!before.some(sameReward) || !before.some(e => e.position.distanceTo(point) < 0.7 &&
+      e.getDroppedItem()?.name === 'stone')) throw new Error('Rayda ödül ve kontrol taşı bekleniyordu');
+
+  H.cmd('minecraft:summon minecraft:hopper_minecart -5.5 -60 -2.5 {Tags:["hareketli"],Motion:[0.3d,0d,0d]}');
+  await H.sleep(1800);
+  // Yalnızca ödülü geçip rayın öbür tarafına ulaşan vagonun içeriğini oku.
+  const cart = '@e[type=minecraft:hopper_minecart,tag=hareketli,x=2,y=-61,z=-4,dx=18,dy=3,dz=3,limit=1]';
+  const contents = await H.cmdWait('minecraft:data get entity ' + cart + ' Items', /has the following entity data/);
+  if (!contents?.includes('minecraft:stone')) throw new Error('Vagon rayı geçip kontrol taşını almadı');
+  const after = drops(observer);
+  H.check('Hareketli vagon yalnızca taşı aldı, aynı kimlikli tek ödül yerde',
+    !contents.includes('minecraft:spawner') && after.length === 1 && sameReward(after[0]));
+}
+
 // Taşı da aynı noktaya bırak. Taş alınmadıysa toplama işlemini sınamış olmayız.
 async function checkHoppers(ali, drop) {
   for (const cart of [false, true]) {
@@ -57,7 +87,7 @@ async function checkHoppers(ali, drop) {
     H.cmd('minecraft:tp ' + drop.uuid + ' ' + coords);
     H.cmd('minecraft:summon minecraft:item ' + coords + ' {Item:{id:"minecraft:stone",count:1}}');
     await H.sleep(1800);
-    const target = cart ? 'entity @e[type=minecraft:hopper_minecart,limit=1]' : 'block 2 -61 3';
+    const target = cart ? 'entity @e[type=minecraft:hopper_minecart,tag=!hareketli,limit=1]' : 'block 2 -61 3';
     const contents = await H.cmdWait('minecraft:data get ' + target + ' Items', /has the following (block|entity) data/);
     if (!contents?.includes('minecraft:stone')) throw new Error(label + ' kontrol taşını almadı');
     const reward = drops(ali).find(e => e.uuid === drop.uuid);
@@ -112,6 +142,7 @@ async function restartWithDrop(ali, veli, drop, n) {
     H.check('Sahibi çevrim dışıyken kilidi açılan huni yalnızca kontrol taşını aldı',
       contents?.includes('minecraft:stone') && !contents.includes('minecraft:spawner') &&
       left.length === 1 && sameReward(left[0]));
+    await checkMovingCart(veli, drop);
     // Oyuncunun kontrol taşını huni çekmesin.
     H.cmd('minecraft:tp ' + drop.uuid + ' 0.5 -60 0.5');
   }
@@ -289,6 +320,7 @@ async function testOwners(ali, veli) {
     }
     H.check('Tek eşya yerde, envanterde kopya yok', count(ali) === 0);
     if (restartDrop) ({ ali, veli } = await restartWithDrop(ali, veli, drop, n));
+    if (testHoppers && !restartDrop) await checkMovingCart(ali, drop);
     if (testHoppers) await checkHoppers(ali, drop);
     H.cmd('minecraft:tp Ali 5.5 -60 0.5');
     H.cmd('minecraft:tp Veli ' + drop.uuid);
