@@ -227,9 +227,15 @@ kendi başlattığı Paper sürecini normal kapanış yapmadan sonlandırır.
 | `VAULT_LOST=1 VAULT_CRASH_SAVE=before node menu-replace.js` | Veli çevrimiçi kalır. İkinci kayıt istenmez. |
 | `VAULT_LOST=1 VAULT_CRASH_SAVE=logout node menu-replace.js` | Veli çıkar. Betik çıkış kaydını bekler, dünyayı tekrar kaydetmez. |
 | `VAULT_LOST=1 VAULT_CRASH_SAVE=after node menu-replace.js` | Veli çevrimiçiyken ikinci `save-all flush` tamamlanır. |
+| `VAULT_LOST=1 VAULT_CRASH_SAVE=replace node menu-replace.js` | Aynı yere yeni bir zombi spawner konur ve ikinci `save-all flush` tamamlanır. |
 
-Üçünde de normal kapanıştaki kontroller geçerlidir. Yeniden açılışta blok hava
-olmalı, Veli yalnızca kazanmışsa aynı kimlikli tek ödülü taşımalıdır. Betik
+İlk üç senaryoda yeniden açılışta eski bloğun yeri boş olmalıdır.
+`replace` senaryosunda ise iki bot da yeni bloğu görmelidir. Betik yalnızca
+yeni bloğa `paperlab:replacement` etiketi ekler. Böylece aynı tür ve konumdaki
+eski blok geri gelirse test bunu yakalar. Veli yeni onay menüsünü ücret
+ödemeden açıp kapatabilmeli, blok türü ve etiket korunmalıdır.
+
+Her senaryoda Veli yalnızca kazanmışsa aynı kimlikli tek ödülü taşımalıdır. Betik
 blok türünü ve gerçek/beklenen eşya sayısını yazdırır. Dünya kaydı geride
 kaldığında eski blok geri gelebilir. Ödül kaybını ve hem blok hem ödülün
 kalmasını ayırt etmek için bu çıktıyı işlem ve kimlik günlükleriyle karşılaştırın.

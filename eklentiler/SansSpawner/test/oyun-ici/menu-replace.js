@@ -29,8 +29,9 @@ async function balance(bot) {
   return Number(line.split('$').pop().replace(/,/g, ''));
 }
 
-async function spawn(bots, at) {
-  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}}');
+async function spawn(bots, at, replacement = false) {
+  const tag = replacement ? ',PublicBukkitValues:{"paperlab:replacement":1b}' : '';
+  H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}' + tag + '}');
   await waitFor(() => bots.every(b => b.blockAt(at)?.name === 'spawner'), 'Spawner görünmüyor');
 }
 
@@ -148,8 +149,20 @@ async function checkRestart(history, id, won) {
     H.check('İki bakiye de tek çekimle uyumlu', await balance(ali) === 95000 && await balance(veli) === 95000);
     if (checkpoint) console.log('Açılışta blok=' + veli.blockAt(pos).name +
       ' Veli spawner=' + items(veli) + ' beklenen=' + Number(won));
-    H.check('Eski blok ve menüler geri gelmedi', [ali, veli].every(bot =>
-      bot.blockAt(pos).name === 'air' && !bot.currentWindow));
+    if (checkpoint === 'replace') {
+      H.check('Yeni blok iki botta da görünüyor ve eski menüler kapalı', [ali, veli].every(bot =>
+        bot.blockAt(pos).name === 'spawner' && !bot.currentWindow));
+      const menu = await open(veli, pos);
+      veli.closeWindow(menu);
+      const data = await H.cmdWait('minecraft:data get block ' + pos.toArray().join(' '),
+        /following block data|not a block entity/);
+      H.check('Aynı konumda işaretli yeni zombi spawner korundu',
+        data?.includes('"minecraft:zombie"') && /"paperlab:replacement":\s*1b\b/.test(data));
+      H.check('Yeni menüyü açıp kapatmak ücretsiz', await balance(veli) === 95000);
+    } else {
+      H.check('Eski blok ve menüler geri gelmedi', [ali, veli].every(bot =>
+        bot.blockAt(pos).name === 'air' && !bot.currentWindow));
+    }
     const reward = veli.inventory.items().find(i => i.name === 'spawner');
     H.check('Yeniden başlatmada ödül sayısı ve kimliği korundu', !items(ali) &&
       items(veli) === Number(won) && (!won || (id && H.text(reward.customLore).includes(id))));
@@ -166,8 +179,8 @@ async function checkRestart(history, id, won) {
 }
 
 (async () => {
-  if (checkpoint !== undefined && (!lost || !['before', 'logout', 'after'].includes(checkpoint))) {
-    throw new Error('VAULT_CRASH_SAVE için VAULT_LOST=1 ve before, logout veya after gerekli');
+  if (checkpoint !== undefined && (!lost || !['before', 'logout', 'after', 'replace'].includes(checkpoint))) {
+    throw new Error('VAULT_CRASH_SAVE için VAULT_LOST=1 ve before, logout, after veya replace gerekli');
   }
   if (lost && reject) throw new Error('Tek bir Vault hata senaryosu seçin');
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
@@ -209,7 +222,8 @@ async function checkRestart(history, id, won) {
         const mark = H.lines.length;
         veli.quit();
         if (!await H.waitLine(/Veli left the game/, 10000, mark)) throw new Error('Veli çıkmadı');
-      } else if (checkpoint === 'after') {
+      } else if (checkpoint === 'after' || checkpoint === 'replace') {
+        if (checkpoint === 'replace') await spawn([veli], pos, true);
         await saveWorld();
       }
       await H.crashServer();
