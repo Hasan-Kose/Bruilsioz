@@ -92,6 +92,41 @@ async function inspectNames(bot, original) {
   H.check('Tür değişimlerinde bakiye korundu', await balance(bot) === before);
 }
 
+// Aynı şablon iki açık menüde farklı bakiyeleri ve ana el bonuslarını göstermeli.
+async function inspectTogether(ali, veli) {
+  const bots = [ali, veli];
+  const pick = 'minecraft:diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]';
+  for (const owner of bots) {
+    for (const bot of bots) {
+      H.cmd('minecraft:item replace entity ' + bot.username + ' hotbar.8 with ' + (bot === owner ? pick : 'minecraft:air'));
+    }
+    await waitFor(() => bots.every(bot => bot === owner
+      ? bot.heldItem?.name === 'diamond_pickaxe' : !bot.heldItem), 'Kazma değişmedi');
+    const windows = await Promise.all(bots.map(bot => open(bot, pos)));
+    await waitFor(() => windows.every(w => w.slots[25]?.name === 'red_stained_glass_pane'), 'Göstergeler tamamlanmadı');
+    for (const [i, bot] of bots.entries()) {
+      const w = windows[i];
+      const win = bot === owner ? 75 : 65;
+      const lose = 100 - win;
+      const money = bot === ali ? '321' : '12.345';
+      H.check(bot.username + ' iki menü açıkken kendi bakiyesi', bot.currentWindow === w &&
+        H.text(w.slots[4].customName).trim() === 'Deneme ' + money + ' ⛃' &&
+        H.text(w.slots[4].customLore).includes('Deneme ' + money + ' ⛃'));
+      H.check(bot.username + ' kartlarda kendi şansı %' + win,
+        H.text(w.slots[13].customLore).includes('kazanma payı %' + win + '.') &&
+        H.text(w.slots[15].customLore).includes('kaybetme payı %' + lose + '.'));
+      H.check(bot.username + ' göstergede kendi şansı %' + win,
+        H.text(w.slots[19].customName).endsWith('%' + win) &&
+        H.text(w.slots[25].customName).endsWith('%' + lose));
+    }
+    await Promise.all(bots.map(bot => bot.clickWindow(40, 0, 0)));
+    await waitFor(() => bots.every(bot => !bot.currentWindow), 'Menüler kapanmadı');
+    H.check('İki iptalden sonra bakiyeler korundu', await balance(ali) === 321 && await balance(veli) === 12345);
+  }
+  H.cmd('minecraft:item replace entity ' + veli.username + ' hotbar.8 with minecraft:air');
+  await waitFor(() => !veli.heldItem, 'Kazma kaldırılmadı');
+}
+
 async function inspect(bot, amount, label) {
   H.cmd('eco set ' + bot.username + ' ' + amount);
   if (await balance(bot) !== amount) throw new Error('Test bakiyesi ayarlanamadı');
@@ -157,6 +192,7 @@ async function inspect(bot, amount, label) {
     await reload(customMessages(original));
     await inspect(ali, 321, 'Deneme');
     await inspect(veli, 12345, 'Deneme');
+    await inspectTogether(ali, veli);
     await inspectNames(ali, original);
     await reload(original);
     H.check('Bakiye değişince düşük bakiye menüsü aynı', await inspect(ali, 321) === b);
