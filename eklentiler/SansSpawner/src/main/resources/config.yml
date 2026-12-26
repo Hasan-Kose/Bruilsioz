@@ -87,7 +87,7 @@ cost-multipliers: {}
 sounds:
   menu-open: "block.bell.use 0.7 1.0"               # onay menüsü açılınca (geri alınamaz işlem uyarısı)
   menu-close: "ui.button.click 0.6 1.0"             # Vazgeç
-  confirm-prompt: "block.note_block.pling 0.8 1.2"  # CLICK_TWICE: ilk tık
+  confirm-prompt: "block.note_block.pling 0.8 1.2"  # CLICK_TWICE: ilk veya süresi dolunca yenilenen teklif
   hint: "block.note_block.pling 0.3 1.6"            # Shift'siz sağ tık ipucu
   success: "entity.player.levelup 1.0 1.0"          # kazanınca
   success-extra: "item.totem.use 0.5 1.1"
@@ -95,7 +95,7 @@ sounds:
   fail-extra: "block.glass.break 0.8 0.8"
   no-money: "entity.villager.no 1.0 1.0"            # bakiye yetersiz
   deny: "entity.villager.no 1.0 1.0"                # yetki yok, uzak, desteklenmeyen tür … (✘)
-  cooldown: "block.note_block.bass 1.0 0.8"         # spawner dinleniyor, onay süresi doldu (⌛)
+  cooldown: "block.note_block.bass 1.0 0.8"         # spawner dinlenirken yeniden deneme (⌛)
   warning: "block.bell.use 0.5 1.4"                 # kazma engeli, meşgul, koşullar değişti (⚠)
   pickup: "entity.experience_orb.pickup 0.8 1.0"    # İpeksi Dokunuş ile geri alma, yönetici komutları (✔)
 
