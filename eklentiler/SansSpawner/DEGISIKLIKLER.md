@@ -1,5 +1,19 @@
 # Şans Spawner · Değişiklikler
 
+## 1.2.2 · Ani kapanış sonrası tekrar onayı · 27 Aralık 2026
+
+Dünya kaydı geride kaldığında tüketilen doğal spawner için yeniden ödeme
+ve ödül verilmesi engellenir. Konuma özel işlem kaydı chunk içindeki kimlikle
+karşılaştırılır. Yeni `consumption/` dizinini dünyayla birlikte yedekleyin.
+Yarım kalan işlemler yönetici incelemesi gerektirebilir. Kaybolan ödüller ve
+geri gelen bloklar otomatik değiştirilmez. Şanslar ve ücretler değişmedi.
+Yeni uyarı eski mesaj dosyalarında JAR içindeki varsayılandan okunur.
+
+Sunucuyu kapatın ve önceki JAR’ı eklenti dizininden çıkarın. Yalnızca
+`dist/SansSpawner-1.2.2.jar` kullanılmalıdır. Java kaynak commit’i `62b3995`.
+Test paketinin SHA-256 değeri
+`f36951a4c2930a5eec72e222f8e0d49fe9036c82583f0b8472bef484a616c4d7`.
+
 ## 1.2.1 · Vault ödeme reddi · 26 Aralık 2026
 
 Vault bir ödemeyi reddettiğinde gerekçedeki satır sonları artık sohbette

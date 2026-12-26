@@ -5,16 +5,36 @@ Tasarım belgesi: *Paper 26.x Şans Spawner Sistemi Tasarım ve Teknik Doküman�
 
 - Hedef: Paper 26.1+ (Java 25, NMS'siz saf Paper API), `paper-plugin.yml`
 - Ekonomi: Vault (sunucuda sağlayıcı EssentialsX)
-- Hazır jar: `dist/SansSpawner-1.2.1.jar` → `plugins/` klasörüne kopyalayın
+- Hazır jar: `dist/SansSpawner-1.2.2.jar` → `plugins/` klasörüne kopyalayın
 - Ayarlar ve spawner türlerini düzenleme: [AYARLAR.md](AYARLAR.md)
 - Sürüm notları: [DEGISIKLIKLER.md](DEGISIKLIKLER.md)
 
 ## Kurulum
 
-1. `dist/SansSpawner-1.2.1.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
+1. `dist/SansSpawner-1.2.2.jar` dosyasını `plugins/` içine koyun (Vault zorunlu).
 2. Sunucuyu başlatın; `plugins/SansSpawner/config.yml`, `spawners.yml` ve `messages.yml` oluşur.
    Eski sürümden geçişte `config.yml`'deki `spawners:` bölümü kendiliğinden `spawners.yml`'e taşınır.
 3. Ayarları değiştirdikten sonra: `/sansspawner reload`.
+
+## Ani kapanışta tekrar onayı
+
+1.2.2 ile başlayan işlemlerde eklenti, doğal spawner için ödeme almadan önce
+`consumption/<dünya UUID>/<chunk X>_<chunk Z>/` altında konuma özel bir
+`.pending` dosyası oluşturur. Ödeme reddinde veya spawner yerinde kalan
+bekleme süresi sonucunda geçici dosya kaldırılır. Blok tüketildiğinde son
+işlem kimliği `X_Y_Z.id` dosyasında ve chunk içinde saklanır. Kazanımda bu
+kimlik ödülün UUID’sidir. İşlem günlüğü kapalıyken de koruma çalışır.
+
+Dünya eski bir kayda dönerse veya işlem yarım kalırsa eklenti şüpheli konumdaki
+yeni onayı ücret almadan durdurur. Geri gelen blok dünyada kalabilir. Otomatik
+blok silme, ödül tamamlama veya iade yapılmaz. Dünya kaydı ve tüketim kaydı
+uyumluysa aynı konumdaki yeni bir doğal spawner kullanılabilir.
+
+Dünya ile `consumption/` dizinini birlikte yedekleyin. Uyuşmazlık uyarısında
+sunucu kapalıyken yedekleri, konumu, işlem ve kimlik günlüklerini kontrol edin.
+Kayıtları topluca silmek korumayı kaldırabilir. Eski sürümdeki işlemler için
+geriye dönük kayıt üretilmez. Eklenti bir süreç kesintisi sonrası tekrar onayı
+denetler. Donanım arızasında veya eksik yedeklerde bütünlük garantisi yoktur.
 
 ## Güncelleme
 
@@ -229,7 +249,7 @@ Eklentiyi güncellerken eski `messages.yml` yedeklenip yenisiyle değiştirilir 
 
 ```bash
 gradle build        # Java 25 toolchain; paper-api 26.2.build.129-stable + VaultAPI 1.7.1 + PlaceholderAPI 2.12.3 + WorldGuard 7.0.19
-# çıktı: build/libs/SansSpawner-1.2.1.jar
+# çıktı: build/libs/SansSpawner-1.2.2.jar
 ```
 
 Depolar: `repo.papermc.io` (Paper API), `jitpack.io` (VaultAPI), `repo.extendedclip.com` (PlaceholderAPI).

@@ -203,14 +203,23 @@ bu senaryo için gerekli değildir.
   `save-all flush` çalıştırır.
 - `CHUNK_CRASH_SAVE=after node menu-replace.js` ikinci işlemden sonra da
   `save-all flush` çalıştırır.
+- `CHUNK_CRASH_SAVE=retry node menu-replace.js` iki işlem arasında kayıt alır.
+  Yeniden açılışta ikinci bloğun geri geldiğini doğrular. Önce Veli, sonra Ali
+  aynı bloğu onaylar. İki bot da kayıt uyarısı almalı, bakiye, ödüller ve günlükler
+  değişmemelidir. Blok geri gelmezse bu senaryo doğrulanamadığı için betik durur.
+  `VAULT_LOST`, `VAULT_REJECT` veya `VAULT_CRASH_SAVE` ile birlikte kullanmayın.
 
 Ali ilk spawner için ödeme yapar. Betik aynı konuma işaretli yeni bir zombi
 spawner koyar ve dünyayı kaydeder. Veli iki blok ötedeki ikinci spawner için
 ödeme yapar. Betik her iki botun çıkışını bekleyip kendi Paper sürecini
 normal kapanış yapmadan sonlandırır. Yeniden açılışta ilk konumdaki yeni blok
-korunmalı, ikinci konum boş kalmalıdır. Her bot yalnızca bir kez ödeme yapmalı
+korunmalıdır. `between` ve `after` ikinci konumun boş kaldığını denetler. Her bot yalnızca bir kez ödeme yapmalı
 ve kazanmışsa kendi işlemindeki kimliği taşıyan tek ödüle sahip olmalıdır.
 İşlem ve kimlik günlükleri ile sayaç dosyası ikinci açılışta değişmemelidir.
+
+1.2.2 tekrar onayını engeller ama dünyayı geri yüklemez. Bu yüzden `between`
+ve aşağıdaki `before` ile `logout` fiziksel tutarsızlığı hata olarak göstermeye
+devam edebilir. Bu kontrolleri `retry` sonucundan ayrı değerlendirin.
 
 1.2.1 ile Paper 26.2 build 129 üzerinde `between` denemesinde ikinci blok
 geri geldi. Bu durum testte hata olarak raporlanır. `after` denemesinde
