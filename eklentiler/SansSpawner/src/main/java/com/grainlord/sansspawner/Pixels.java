@@ -6,7 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 /**
- * Varsayılan Minecraft yazı tipinde yaklaşık piksel genişliği (araclar/px.py ile aynı tablo).
+ * Varsayılan yazı tipinde yaklaşık piksel genişliği (vanilla 1.21.4 referansı).
  * İki satırlık sohbet mesajının ikinci satırını önek genişliği kadar içeri almak için kullanılır.
  */
 public final class Pixels {
@@ -17,14 +17,17 @@ public final class Pixels {
     /** Karakterin genişliği, harf aralığı (+1) dâhil. */
     static int glyph(int c) {
         int base = switch (c) {
-            case 'i', 'l', '!', ':', ';', '\'', '|', '.', ',', 'ı' -> 1;
-            case '`' -> 2;
-            case 'I', '"', '[', ']', ' ', 'İ' -> 3;
-            case 'f', 'k', 't', '(', ')', '{', '}', '<', '>' -> 4;
-            case '@' -> 6;
+            case 'i', '·', '!', ':', ';', '\'', '|', '.', ',', 'ı' -> 1;
+            case '`', 'l', '•', '▪', '▸', '◂' -> 2;
+            case 'I', '"', '[', ']', ' ', 'İ', 'ɪ', '›', 't', '(', ')', '{', '}', '*', 'Î', 'î' -> 3;
+            case 'f', 'k', '<', '>', '⊘', '━', '◈', '♛', '♨', '✓', '✗', '⬥' -> 4;
+            case '…', '←', '→', '⌛', '◎', '☠', '⚔', '⚗', '⛃', '⛨', '✅', '✶', '❖' -> 7;
+            case '—', '↔', '─', '═', '⚜', '⛏', '✦', '✧', '✺', '➥' -> 8;
+            case '⚠' -> 9;
             default -> {
                 if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
-                        || "#$%^&*-_+=?/~\\çÇşŞğĞöÖüÜ".indexOf(c) >= 0) {
+                        || "#$%^&-_+=?/\\çÇşŞğĞöÖüÜÂÛâû§±×÷↑↓−≤≥■◆◇".indexOf(c) >= 0
+                        || "ǫɢɴʀʏʙʜʟғᴀᴄᴅᴇᴊᴋᴍᴏᴘᴛᴜᴠᴡᴢꜰꜱ".indexOf(c) >= 0) {
                     yield 5;
                 }
                 yield 6;

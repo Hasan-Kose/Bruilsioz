@@ -27,7 +27,7 @@ public final class LoreFrameTest {
     private static void checkAlignment(Component title) {
         // Tek ve çift genişliklerde kartın gerçek sınırını bazen çizgi, bazen düz satır belirler.
         for (int px = LoreFrame.MIN_WIDTH; px <= 300; px++) {
-            String suffix = px % 2 == 0 ? "" : "t";
+            String suffix = px % 2 == 0 ? "" : "f";
             String row = "i".repeat((px - Pixels.width(suffix)) / 2) + suffix;
             var result = LoreFrame.build(title, List.of("<cizgi:#FFD84D:#5CC8FF>", row,
                     "<orta>Bakiye", "<baslik:#FFD84D>ÖDÜL"), Component::text);
@@ -42,6 +42,12 @@ public final class LoreFrameTest {
     }
 
     public static void main(String[] args) {
+        // Sabit referans değerleri, hizalamanın kendi ölçüm hatasını gizlemesini önler.
+        check(Pixels.width("▸ › ❖") == 23, "Ayırıcıların genişliği yanlış");
+        check(Pixels.width("(⚠)") == 18 && Pixels.width("⛃") == 8, "Uyarı veya akçe genişliği yanlış");
+        check(Pixels.width("sol tıklayın") == 53, "Türkçe tıklama metni yanlış ölçüldü");
+        Component balance = Component.text("ʙᴀᴋɪʏᴇɴɪᴢ").decorate(TextDecoration.BOLD);
+        check(Pixels.width(balance) == 59, "Kalın bakiye başlığı yanlış ölçüldü");
         Component title = Component.text("ŞANS").decorate(TextDecoration.BOLD);
         List<String> lines = List.of("<cizgi:#FFD84D:#5CC8FF>", "<baslik:#FFD84D>ÖDÜL",
                 "<orta>Bakiye", "<cizgi:#5CC8FF:#FFD84D>");
