@@ -156,6 +156,21 @@ async function menuClick(bot, slot) {
     const bots = [bot, veli];
     await spawn(bots, pos);
     const last = await snapshot();
+
+    // Aynı modda yenileme, açık pencereleri veya süren animasyonları iptal etmemeli.
+    const windows = await Promise.all(bots.map(b => click(b, true)));
+    const meter = w => w.slots.slice(19, 26).map(it => it?.name);
+    await waitFor(() => windows.every(w => meter(w)[0] === 'lime_stained_glass_pane'),
+      'Göstergeler başlamadı');
+    H.check('Yenileme öncesi iki gösterge de yarım', windows.every(w => meter(w)[6] === 'gray_stained_glass_pane'));
+    await reload('GUI');
+    await waitFor(() => windows.every(w => meter(w)[6] === 'red_stained_glass_pane'),
+      'Yenilemeden sonra göstergeler tamamlanmadı');
+    H.check('İki pencere de korundu ve zombi göstergeleri tamamlandı', windows.every((w, i) =>
+      bots[i].currentWindow === w && meter(w).every((name, j) => name === (j < 5 ? 'lime' : 'red') + '_stained_glass_pane')));
+    await Promise.all(bots.map(b => menuClick(b, 40)));
+    await unchanged('Yenilemeden sonra vazgeçme', last);
+
     await Promise.all(bots.map(b => click(b, true)));
     await reload('CLICK_TWICE');
     await H.sleep(500);
