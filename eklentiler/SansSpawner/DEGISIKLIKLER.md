@@ -27,12 +27,22 @@ yaratık adının ölçümünü engellemiyor. Çerçeve, sunucunun çözümledi�
 eki ayrı ayrı hesaba katıyor. İstemcinin dili farklıysa metnin genişliği
 değişebilir. Oyuncunun kendi dilinde görebilmesi için çeviri etiketi korunuyor.
 
-Test paketi `1f87ecc` kaynaklarından derlendi. JAR içindeki
+### Menü hizalaması · 26 Aralık 2026
+
+Kalın küçük başlıklarda, Türkçe metinlerde ve durum simgelerinde karakter
+genişliklerini güncelledik. Dört farklı bakiyeyle alınan menü verilerinde
+vanilla 1.21.4 yazı tipi tablosuna göre en büyük merkez sapması 7 pikselden
+2 piksele düştü. En geniş bakiye kartı 268 pikseldi. Özel kaynak paketlerinde
+ve farklı istemci sürümlerinde sonuç değişebilir. Aynı ölçüm, iki satırlı
+sohbet mesajlarının önek girintisini de belirler.
+
+Test paketinde `Pixels.class` dosyası `8b8fb43` kaynaklarından yeniden
+derlendi. Diğer sınıflar ve yapılandırmalar korundu. JAR içindeki
 `META-INF/MANIFEST.MF` dosyasının `Build-Revision` alanı kaynak commit’inin
 tam kimliğini gösterir.
 
 `dist/SansSpawner-1.2.0.jar` için SHA-256 değeri
-`8b9bbfc41bceb3a85dac509092520c10c260b80e531b2f1409fb4bdc782a425c`.
+`ceb2dfa9cc90a899fbfb72313d8d1ba9cb359e0d649668f51b812999cb738651`.
 
 ## 1.1.0
 
