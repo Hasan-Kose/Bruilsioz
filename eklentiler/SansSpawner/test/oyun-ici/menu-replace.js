@@ -107,6 +107,55 @@ async function paymentAndDisconnect(ali, veli, window) {
   }
 }
 
+// PlaceholderAPI olmadan da diskteki sayaçların yeniden yüklendiğini doğrula.
+async function checkStats(won) {
+  for (const name of ['Ali', 'Veli', '']) {
+    const attempts = name === 'Ali' ? 0 : 1;
+    const wins = won ? attempts : 0;
+    const label = name || 'ᴛᴏᴘʟᴀᴍ';
+    const start = H.lines.length;
+    const header = label + ' › ' + attempts + ' deneme, %' + (wins * 100) + ' başarı.';
+    const detail = wins + ' kez tuttu, ' + (attempts ? '5.000' : '0') + ' ⛃ akçe ' +
+      (name ? 'harcadı.' : 'eridi.');
+    H.cmd(name ? 'sansspawner stats ' + name : 'sansspawner stats');
+    await waitFor(() => H.lines.slice(start).some(l => l.includes(header)),
+      label + ' sayacı beklenenden farklı');
+    const index = H.lines.findIndex((line, i) => i >= start && line.includes(header));
+    const line = await H.waitLine(/kez tuttu,/, 5000, index + 1);
+    H.check(label + ' yeniden yüklenen başarı ve harcama', line?.endsWith(detail), line);
+  }
+}
+
+async function checkRestart(history, id, won) {
+  const files = [audit, history, path.join(dir, 'stats.yml')];
+  const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  const before = files.map(read);
+  const start = H.lines.length;
+  await H.startServer();
+  await waitFor(() => H.lines.slice(start).some(l => l.includes('Test provider active: true')),
+    'VaultFaults yeniden etkinleşmedi');
+  const ali = await H.joinBot('Ali'), veli = await H.joinBot('Veli');
+  try {
+    await waitFor(() => [ali, veli].every(bot => hasStone(bot) && bot.blockAt(pos)),
+      'Yeniden başlatma sonrası dünya veya envanter yüklenmedi');
+    H.check('İki bakiye de tek çekimle uyumlu', await balance(ali) === 95000 && await balance(veli) === 95000);
+    H.check('Eski blok ve menüler geri gelmedi', [ali, veli].every(bot =>
+      bot.blockAt(pos).name === 'air' && !bot.currentWindow));
+    const reward = veli.inventory.items().find(i => i.name === 'spawner');
+    H.check('Yeniden başlatmada ödül sayısı ve kimliği korundu', !items(ali) &&
+      items(veli) === Number(won) && (!won || (id && H.text(reward.customLore).includes(id))));
+    await checkStats(won);
+  } finally {
+    ali.quit();
+    veli.quit();
+  }
+  await H.stopServer();
+  H.check('İkinci açılışta yeniden çekim çağrısı yok',
+    !H.lines.slice(start).some(l => l.includes('[VaultFaults] withdraw invoked')));
+  H.check('İşlem, kimlik ve istatistik dosyaları değişmedi',
+    before[0] && before[2] && files.every((file, i) => read(file) === before[i]));
+}
+
 (async () => {
   if (lost && reject) throw new Error('Tek bir Vault hata senaryosu seçin');
   const props = fs.readFileSync(path.join(srv, 'server.properties'), 'utf8');
@@ -129,8 +178,9 @@ async function paymentAndDisconnect(ali, veli, window) {
     H.cmd('eco set ' + bot.username + ' 100000');
   }
   if (vaultFault) {
+    if (lost) H.cmd('minecraft:give Veli minecraft:stone 1');
     H.cmd('minecraft:give Ali minecraft:stone 1');
-    await waitFor(() => hasStone(ali), 'Kontrol taşı gelmedi');
+    await waitFor(() => hasStone(ali) && (!lost || hasStone(veli)), 'Kontrol taşı gelmedi');
   }
   await spawn(bots, pos);
   const old = await open(ali, pos);
@@ -154,6 +204,7 @@ async function paymentAndDisconnect(ali, veli, window) {
       ? rewards.length === 1 && rewards[0].count === 1 && id && ids.length === 1 &&
         entry[1] === id && entry[2] === 'WIN' && entry[4] === 'Veli' && entry[6] === 'ZOMBIE'
       : log[1]?.endsWith(' | FAIL_DESTROY') && !ids.length && !rewards.length);
+    if (lost) await checkRestart(history, id, log[1]?.endsWith(' | SUCCESS'));
     process.exit(H.summary() ? 1 : 0);
   }
   await pay(veli, pos, 'Veli ilk işlemde');

@@ -209,6 +209,13 @@ Her iki Vault senaryosunda da kapanıştan sonra yalnızca Veli kazanmışsa tek
 kimlik kaydı bulunmalı ve bu kimlik eşyanın açıklamasındaki kimlikle eşleşmelidir.
 `VAULT_LOST` ve `VAULT_REJECT` seçeneklerini birlikte kullanmayın.
 
+Kayıp yanıt senaryosunda betik aynı geçici dünyayı yeniden açar ve iki botu da
+bağlar. İki bakiye de 95.000 akçede kalmalıdır. `/sansspawner stats` çıktısında
+Ali'nin denemesi ve harcaması sıfır olmalıdır. Veli ve sunucu toplamında yalnızca
+bir doğrulanmış deneme ve 5.000 akçe görünmelidir. Veli kazandıysa eşya aynı
+kimlikle geri gelmelidir. İkinci kapanışta işlem günlüğü, kimlik günlüğü ve
+`stats.yml` ilk kapanıştaki içerikle karşılaştırılır.
+
 `node no-drop-confirm.js` için her seferinde temiz bir yerel Paper sunucusu
 kullanın. WorldGuard, FAWE ve ExcellentEnchants kurulu olmalı. Önce sunucu
 dizininde `wg-hazirlik.sh` ile `koruma` bölgesini oluşturun. Veli, Ali'nin teklif
