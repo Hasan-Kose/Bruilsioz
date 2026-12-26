@@ -194,6 +194,28 @@ Diğer botun eski menüsü ücret almadan reddedilmeli, yeni menü ve farklı ko
 menü çalışmalıdır. Son olarak bir botun bakiyesi yetersiz kaldığında diğer botun
 açık menüsünden işlem yapılabildiği doğrulanır. Fiyat ve şans değiştirilmez.
 
+**Aynı chunk içinde iki işlem ve ani kapanış.** Her komutu ayrı, boş bir yerel
+Paper dizininde WorldGuard ve ExcellentEnchants birlikte açıkken çalıştırın.
+Normal Vault sağlayıcısını kullanın. VaultFaults ve ödeme hatası seçenekleri
+bu senaryo için gerekli değildir.
+
+- `CHUNK_CRASH_SAVE=between node menu-replace.js` yalnızca iki işlem arasında
+  `save-all flush` çalıştırır.
+- `CHUNK_CRASH_SAVE=after node menu-replace.js` ikinci işlemden sonra da
+  `save-all flush` çalıştırır.
+
+Ali ilk spawner için ödeme yapar. Betik aynı konuma işaretli yeni bir zombi
+spawner koyar ve dünyayı kaydeder. Veli iki blok ötedeki ikinci spawner için
+ödeme yapar. Betik her iki botun çıkışını bekleyip kendi Paper sürecini
+normal kapanış yapmadan sonlandırır. Yeniden açılışta ilk konumdaki yeni blok
+korunmalı, ikinci konum boş kalmalıdır. Her bot yalnızca bir kez ödeme yapmalı
+ve kazanmışsa kendi işlemindeki kimliği taşıyan tek ödüle sahip olmalıdır.
+İşlem ve kimlik günlükleri ile sayaç dosyası ikinci açılışta değişmemelidir.
+
+1.2.1 ile Paper 26.2 build 129 üzerinde `between` denemesinde ikinci blok
+geri geldi. Bu durum testte hata olarak raporlanır. `after` denemesinde
+ikinci konum boş kaldı. Her iki denemede de ilk konumdaki yeni blok korundu.
+
 `VAULT_REJECT=1 node menu-replace.js` ayrı bir senaryodur. Boş yerel sunucuda
 önce `bash vault-faults/build.sh` ile aşağıdaki test sağlayıcısını hazırlayın.
 İki botun da bakiyesi yeterliyken sağlayıcı Ali'nin ödemesini reddeder. Ali'nin

@@ -4,6 +4,7 @@ const path = require('path');
 const H = require('./harness');
 const srv = process.env.SRV;
 const lost = process.env.VAULT_LOST === '1';
+const series = process.env.CHUNK_CRASH_SAVE;
 const checkpoint = process.env.VAULT_CRASH_SAVE;
 const reject = process.env.VAULT_REJECT === '1';
 const vaultFault = lost ? 'lost' : (reject ? 'reject' : null);
@@ -11,6 +12,7 @@ const dir = path.join(srv, 'plugins/SansSpawner');
 const audit = path.join(dir, 'logs/spawner-transactions.log');
 const rows = () => fs.existsSync(audit) ? fs.readFileSync(audit, 'utf8').split(/\r?\n/).filter(Boolean) : [];
 const pos = new H.Vec3(0, -60, 2);
+const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/;
 const items = bot => bot.inventory.items().filter(i => i.name === 'spawner').reduce((n, i) => n + i.count, 0);
 
 async function waitFor(read, error) {
@@ -33,6 +35,12 @@ async function spawn(bots, at, replacement = false) {
   const tag = replacement ? ',PublicBukkitValues:{"paperlab:replacement":1b}' : '';
   H.cmd('minecraft:setblock ' + at.toArray().join(' ') + ' minecraft:spawner{SpawnData:{entity:{id:"minecraft:zombie"}}' + tag + '}');
   await waitFor(() => bots.every(b => b.blockAt(at)?.name === 'spawner'), 'Spawner görünmüyor');
+}
+
+async function isReplacement() {
+  const data = await H.cmdWait('minecraft:data get block ' + pos.toArray().join(' '),
+    /following block data|not a block entity/);
+  return data?.includes('"minecraft:zombie"') && /"paperlab:replacement":\s*1b\b/.test(data);
 }
 
 async function open(bot, at) {
@@ -154,10 +162,8 @@ async function checkRestart(history, id, won) {
         bot.blockAt(pos).name === 'spawner' && !bot.currentWindow));
       const menu = await open(veli, pos);
       veli.closeWindow(menu);
-      const data = await H.cmdWait('minecraft:data get block ' + pos.toArray().join(' '),
-        /following block data|not a block entity/);
       H.check('Aynı konumda işaretli yeni zombi spawner korundu',
-        data?.includes('"minecraft:zombie"') && /"paperlab:replacement":\s*1b\b/.test(data));
+        await isReplacement());
       H.check('Yeni menüyü açıp kapatmak ücretsiz', await balance(veli) === 95000);
     } else {
       H.check('Eski blok ve menüler geri gelmedi', [ali, veli].every(bot =>
@@ -178,7 +184,73 @@ async function checkRestart(history, id, won) {
     before[0] && before[2] && files.every((file, i) => read(file) === before[i]));
 }
 
+// İki normal ödeme aynı chunk içinde. İlk konumdaki yeni blok ikinci işlemden önce kaydedilir.
+async function chunkSeries(ali, veli) {
+  const other = pos.offset(2, 0, 0);
+  const bots = [ali, veli];
+  await spawn(bots, other);
+  await open(ali, pos);
+  await pay(ali, pos, 'Ali ilk konum');
+  await waitFor(() => veli.blockAt(pos)?.name === 'air', 'İlk blok kaldırılmadı');
+  await spawn(bots, pos, true);
+  await saveWorld();
+  await open(veli, other);
+  await pay(veli, other, 'Veli ikinci konum');
+  if (series === 'after') await saveWorld();
+
+  // Her iki envanter de kaydedilsin. İkinci dünya kaydı yalnızca "after" için istenir.
+  for (const bot of bots) {
+    const mark = H.lines.length;
+    bot.quit();
+    if (!await H.waitLine(new RegExp(bot.username + ' left the game'), 10000, mark)) {
+      throw new Error(bot.username + ' çıkmadı');
+    }
+  }
+  await H.crashServer();
+
+  const history = path.join(dir, 'logs/spawner-identities.log');
+  const read = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const files = [audit, history, path.join(dir, 'stats.yml')];
+  const before = files.map(read);
+  const log = rows();
+  const wins = log.filter(line => line.endsWith(' | SUCCESS')).map(line => line.split(' | '));
+  const ids = before[1].split(/\r?\n/).filter(Boolean).map(line => line.split(' | '));
+  H.check('İki işlem ve her kazanıma ayrı kimlik', log.length === 2 &&
+    ids.length === wins.length && new Set(ids.map(row => row[1])).size === wins.length);
+
+  await H.startServer();
+  const joined = [await H.joinBot('Ali'), await H.joinBot('Veli')];
+  try {
+    await waitFor(() => joined.every(b => hasStone(b) && b.blockAt(pos) && b.blockAt(other)),
+      'İki konum veya envanter yüklenmedi');
+    H.check('İlk konumdaki yeni spawner korundu', joined.every(b => b.blockAt(pos).name === 'spawner') &&
+      await isReplacement());
+    H.check('İkinci konumdaki tüketilen blok geri gelmedi',
+      joined.every(b => b.blockAt(other).name === 'air'), joined[1].blockAt(other).name);
+    for (const b of joined) {
+      const name = b.username;
+      const win = wins.find(row => row[2] === name);
+      const entry = ids.find(row => row[4] === name);
+      const reward = b.inventory.items().find(i => i.name === 'spawner');
+      H.check(name + ' yalnız bir kez ödedi', await balance(b) === 95000);
+      H.check(name + ' ödülü kendi işlemine ait', win
+        ? items(b) === 1 && entry?.[2] === 'WIN' && entry[5] === win[3] &&
+          entry[3] === win[1] && entry[6] === 'ZOMBIE' && entry[1] &&
+          H.text(reward.customLore).match(uuid)?.[0] === entry[1]
+        : !entry && !items(b));
+    }
+  } finally {
+    for (const b of joined) b.quit();
+  }
+  await H.stopServer();
+  H.check('İki işlemin günlükleri ve sayaçları değişmedi',
+    before[2] && files.every((file, i) => read(file) === before[i]));
+}
+
 (async () => {
+  if (series !== undefined && (vaultFault || checkpoint !== undefined || !['between', 'after'].includes(series))) {
+    throw new Error('CHUNK_CRASH_SAVE için Vault hata seçenekleri olmadan between veya after gerekli');
+  }
   if (checkpoint !== undefined && (!lost || !['before', 'logout', 'after', 'replace'].includes(checkpoint))) {
     throw new Error('VAULT_CRASH_SAVE için VAULT_LOST=1 ve before, logout, after veya replace gerekli');
   }
@@ -202,12 +274,16 @@ async function checkRestart(history, id, won) {
     H.cmd('minecraft:tp ' + bot.username + (bot === ali ? ' 0.5' : ' 1.5') + ' -60 0.5 0 0');
     H.cmd('eco set ' + bot.username + ' 100000');
   }
-  if (vaultFault) {
-    if (lost) H.cmd('minecraft:give Veli minecraft:stone 1');
-    H.cmd('minecraft:give Ali minecraft:stone 1');
-    await waitFor(() => hasStone(ali) && (!lost || hasStone(veli)), 'Kontrol taşı gelmedi');
+  if (vaultFault || series) {
+    const recipients = reject ? [ali] : bots;
+    for (const bot of recipients) H.cmd('minecraft:give ' + bot.username + ' minecraft:stone 1');
+    await waitFor(() => recipients.every(hasStone), 'Kontrol taşı gelmedi');
   }
   await spawn(bots, pos);
+  if (series) {
+    await chunkSeries(ali, veli);
+    process.exit(H.summary() ? 1 : 0);
+  }
   if (checkpoint) await saveWorld();
   const old = await open(ali, pos);
   const veliWindow = await open(veli, pos);
@@ -236,7 +312,6 @@ async function checkRestart(history, id, won) {
     const history = path.join(dir, 'logs/spawner-identities.log');
     const ids = fs.existsSync(history) ? fs.readFileSync(history, 'utf8').split(/\r?\n/).filter(Boolean) : [];
     const log = rows();
-    const uuid = /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/;
     const id = H.text(rewards[0]?.customLore).match(uuid)?.[0];
     const entry = ids[0]?.split(' | ');
     H.check('Kapanışta yalnızca iki işlem var', log.length === 2);
