@@ -278,15 +278,20 @@ eşleşir.
 | :--- | :--- | :--- |
 | `menu-open` | çan (`block.bell.use`) | Onay menüsü açılınca: geri alınamaz işlem uyarısı |
 | `menu-close` | düğme tıkı | Vazgeç |
-| `confirm-prompt` | pling | `CLICK_TWICE` modunda ilk tık |
+| `confirm-prompt` | pling | `CLICK_TWICE` modunda ilk tıkta veya süre dolduktan sonra yeni teklif gösterildiğinde |
 | `hint` | kısık pling | Shift'siz sağ tık ipucu |
 | `success`, `success-extra` | seviye atlama + totem | Kazanınca |
 | `fail`, `fail-extra` | örs kırılması + cam | Kaybedince |
 | `no-money` | köylü "hıh" | Bakiye yetersiz |
 | `deny` | köylü "hıh" | Yetki yok, uzak, desteklenmeyen tür, sahibi değil … (✘) |
-| `cooldown` | bas notası | Spawner dinleniyor, onay süresi doldu (⌛) |
+| `cooldown` | bas notası | Spawner dinlenirken tekrar denendiğinde (⌛) |
 | `warning` | tiz çan | Kazma engeli, meşgul, bedel/şans değişti (⚠) |
 | `pickup` | tecrübe küresi | İpeksi Dokunuş ile geri alma, yönetici komutları (✔) |
+
+`CLICK_TWICE` modunda onay süresi dolarsa bir sonraki tıklama yeni bir teklif
+gösterir ve ücret alınmaz. Spawner dinlenirken ikinci tıklama reddedilirse
+bekleyen teklif iptal edilir. Dinlenme bitince yeniden iki tıklama gerekir.
+Her iki bildirim sesini de yalnızca tıklayan oyuncu duyar.
 
 Kazanım duyurusunun sesi `announcements.broadcast.sound` altındadır (bölüm 8).
 
