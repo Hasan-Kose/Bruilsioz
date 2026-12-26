@@ -136,13 +136,25 @@ async function menuClick(bot, slot) {
     await reload('GUI', 5, true, 'COOLDOWN');
     await spawn([bot], pos);
     const before = await snapshot();
-    await click(bot, true);
+    const waiting = await click(bot, true);
+    const info = H.text(waiting.slots[4].customLore);
+    const cooldown = H.text(waiting.slots[15].customLore);
+    H.check('Teslim uyarısı ve renkten bağımsız risk yönlendirmesi',
+      info.includes('Envanter doluysa ödül yere bırakılır.') && info.includes('Başarısızlık kartı') &&
+      !info.includes('kırmızı kart'));
+    H.check('Bekleme kartı blok, süre ve iadeyi açıklıyor', waiting.slots[15].name === 'clock' &&
+      cooldown.includes('blok yerinde kalır.') && cooldown.includes('30 dk boyunca dinlenir.') &&
+      cooldown.includes('Ödediğiniz akçe iade edilmez.') && cooldown.includes('(⌛)'));
     await reload('GUI');
     const from = bot.chatLog.length;
     await menuClick(bot, 31);
     H.check('Ağırlaşan koşullar reddedildi', bot.chatLog.slice(from).some(s => s.includes('Başarısızlık koşulları değişti')));
     await unchanged('Risk değişimi', before);
-    await click(bot, true);
+    const destroy = await click(bot, true);
+    const risk = H.text(destroy.slots[15].customLore);
+    H.check('Kırılma kartı blok kaybını ve iadeyi açıklıyor', destroy.slots[15].name === 'tnt' &&
+      risk.includes('spawner yok olur.') && risk.includes('Ödediğiniz akçe iade edilmez. (⚠)') &&
+      !risk.includes('dinlenir'));
     await reload('GUI', 2);
     await menuClick(bot, 31);
     await paid('Çift tık süresi menüyü etkilemedi', before);
